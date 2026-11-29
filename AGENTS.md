@@ -20,6 +20,7 @@ This is a small personal project shared with friends. Keep the workflow relaxed,
 ## Checking work
 
 - For a code or guide change, run the relevant lightweight checks when available, and manually check the affected behavior when practical.
+- After every app code or guide change, rebuild the local EXE with `Build_EXE.bat` so `Launch.bat` runs the latest version for testing. Report any build failure clearly.
 - For changes that affect packaging, run `Build_EXE.bat` and report whether it succeeded. Do not claim checks were run if they were not.
 - Review `git diff` before committing. Make sure the change contains only intended files and does not include secrets, personal logs, or local progress data.
 
