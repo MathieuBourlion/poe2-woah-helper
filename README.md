@@ -2,6 +2,10 @@
 
 A small always-on-top helper for the Path of Exile 2 campaign. It shows the next area and objectives from the included guide, remembers your progress, and can follow area changes from the game's `Client.txt` log.
 
+## Want to help?
+
+You do not need to be a developer to contribute. You can suggest a missing objective, correct a translation, report a problem, or edit a small piece of guide text right from the GitHub website. Start with [the beginner contribution guide](CONTRIBUTING.md).
+
 ## For players: use the EXE
 
 Download `PoE2_Leveling_Assistant.exe` from the [latest release](https://github.com/MathieuBourlion/poe2-woah-helper/releases/latest). Put it in any folder and double-click it to start. You do **not** need Python, a terminal, or the rest of this repository.
