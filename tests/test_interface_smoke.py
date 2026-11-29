@@ -45,9 +45,13 @@ with tempfile.TemporaryDirectory() as temporary:
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
+    app['options'].geometry('440x300')
     app['options'].deiconify()
-    root.update_idletasks()
+    app['options'].update()
     assert app['settings_canvas'].cget('scrollregion')
+    app['settings_canvas'].yview_moveto(1)
+    app['scroll_wheel'](SimpleNamespace(widget=app['settings_canvas'], delta=120000))
+    assert app['settings_canvas'].yview()[0] == 0.0
     game_log = Path(temporary) / 'game' / 'logs' / 'Client.txt'
     app['poll'].__globals__['log'] = str(game_log)
     app['poll']()

@@ -25,6 +25,8 @@ font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(val
 def scroll_wheel(event):
  target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
  target.yview_scroll(-int(event.delta/120),'units')
+ if target is settings_canvas:
+  clamp_settings_scroll()
 root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
@@ -192,7 +194,21 @@ if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_con
 options=tk.Toplevel(root)
 options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'440x{min(780,root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
 settings_canvas=tk.Canvas(options,bg='#211c18',highlightthickness=0);settings_scroll=ttk.Scrollbar(options,orient='vertical',command=settings_canvas.yview);settings_canvas.configure(yscrollcommand=settings_scroll.set);settings_scroll.pack(side='right',fill='y');settings_canvas.pack(side='left',fill='both',expand=True)
-settings=ttk.Frame(settings_canvas,padding=18);settings_window=settings_canvas.create_window((0,0),window= settings,anchor='nw');settings.bind('<Configure>',lambda e:settings_canvas.configure(scrollregion=settings_canvas.bbox('all')));settings_canvas.bind('<Configure>',lambda e:settings_canvas.itemconfigure(settings_window,width=e.width))
+settings=ttk.Frame(settings_canvas,padding=18);settings_window=settings_canvas.create_window((0,0),window= settings,anchor='nw')
+def clamp_settings_scroll():
+ bounds=settings_canvas.bbox(settings_window)
+ if not bounds:return
+ top,bottom=bounds[1],bounds[3]
+ viewport_top=settings_canvas.canvasy(0)
+ viewport_bottom=settings_canvas.canvasy(settings_canvas.winfo_height())
+ if bottom-top<=settings_canvas.winfo_height() or viewport_top<top:
+  settings_canvas.yview_moveto(0)
+ elif viewport_bottom>bottom:
+  settings_canvas.yview_moveto(1)
+def update_settings_scrollregion(event=None):
+ settings_canvas.configure(scrollregion=settings_canvas.bbox('all'))
+ clamp_settings_scroll()
+settings.bind('<Configure>',update_settings_scrollregion);settings_canvas.bind('<Configure>',lambda e:settings_canvas.itemconfigure(settings_window,width=e.width))
 def reveal_setting_focus(event):
  widget=event.widget
  if widget.winfo_toplevel()!=options:return
