@@ -10,6 +10,9 @@
 <style>
 .grid{grid-template-columns:repeat(2,minmax(300px,420px));gap:30px}.compact .inner{padding:10px 14px 12px}.compact .top{padding:0 0 6px;gap:4px}.compact .top .kicker{flex:1}.icon{border:0;background:transparent;min-width:32px;min-height:32px;padding:2px;font-size:1.1rem}.compact .zone{padding:8px 0}.compact .zone h2{font-size:1.35rem;margin:2px 0 6px}.compact select{min-height:34px;padding:4px 8px}.compact .section-head{padding:2px 0 5px}.compact .task{padding:7px 2px;gap:9px}.compact .task small{display:inline;margin-left:6px}.compact .route{padding-top:8px}.compact .route p{margin:0 0 6px}.compact .actions button{min-height:34px;padding:4px 10px}.compact .status{margin-top:8px;padding-top:7px}.stepper{display:flex;align-items:center;gap:9px}.stepper button{min-width:38px;min-height:38px;padding:3px}.stepper output{min-width:2ch;text-align:center}.setup-logo{width:112px;height:112px;object-fit:contain}.setup-intro{display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.setup-intro h2{font-size:1.5rem}.setup-intro p{color:var(--muted);font-size:.9rem}.setup-body p{color:var(--muted);font-size:.9rem;margin:8px 0}.setup-body label{display:block;margin-top:15px}.setup-actions{display:flex;gap:8px;margin-top:10px}.setup-actions button{flex:1}.setup-footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.setup-footer button{flex:1}.resize-note{font-size:.75rem;color:var(--muted);text-align:right}.setup-details{margin-top:12px;color:var(--muted);font-size:.85rem}@media(max-width:800px){.grid{grid-template-columns:minmax(0,420px)}}
 </style>
+<style>
+.compact .zone select{font:700 1.35rem Georgia,serif;color:var(--text);padding:6px 8px}
+</style>
 </head>
 <body>
 <main class="page">
@@ -17,7 +20,7 @@
  <div class="grid">
   <section aria-labelledby="overlay-caption"><p class="caption" id="overlay-caption">01 / Main overlay · primary journey</p><div class="window compact"><div class="inner">
    <header class="top"><div class="kicker">Act I · Current area</div><button class="icon" type="button" aria-label="Open settings" title="Settings" onclick="document.getElementById('settings').scrollIntoView({behavior:'smooth'});document.getElementById('settings-heading').focus()">⚙</button><button class="icon" type="button" aria-label="Hide assistant" title="Hide assistant" onclick="this.closest('.window').querySelector('.status').textContent='Mockup: press F8 to show or hide the assistant.'">×</button></header>
-   <div class="zone"><h2>The Grelwood</h2><select id="area" aria-label="Choose an area"><option>Act I · The Grelwood</option><option>Act I · Clearfell</option><option>Act I · Red Vale</option></select></div>
+   <div class="zone"><select id="area" aria-label="Current area; choose an area"><option>The Grelwood</option><option>Clearfell</option><option>Red Vale</option></select></div>
    <div class="section-head"><h3>Objectives</h3><span id="count" aria-live="polite">1 of 3 complete</span></div>
    <label class="task"><input type="checkbox" checked><span><strong>Find the Tree of Souls</strong><small>Main objective</small></span></label>
    <label class="task"><input type="checkbox"><span><strong>Collect the Tree's spirit</strong><small>Permanent reward</small></span></label>
