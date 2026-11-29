@@ -1,9 +1,14 @@
 {
   "metadata": {
-    "guide_version": "0.5.5 campaign checklist v1",
-    "game_version": "Path of Exile 2 Early Access 0.5.5h (campaign data introduced in 0.5.5)",
+    "guide_version": "First-character campaign checklist v2",
+    "game_version": "Path of Exile 2 campaign route (evergreen first-character focus)",
     "reviewed_on": "2026-11-29",
     "sources": [
+      {
+        "name": "Domistae Act 1 leveling route",
+        "url": "https://domistae.github.io/poe2-leveling/poe2_act1_guide.html",
+        "scope": "Act 1 route order, rewards, expected levels, navigation cues, and first-character steps; league and patch-specific notes excluded"
+      },
       {
         "name": "PoE2DB Quest reference",
         "url": "https://poe2db.tw/us/Quest",
@@ -20,8 +25,8 @@
         "scope": "Current hotfix context; patch notes list bug fixes, not campaign reward changes"
       }
     ],
-    "audit_status": "Partial cross-check against PoE2DB and the 0.5 interlude guide. The published permanent-reward checklist was compared for key rewards; route directions, optional drops, vendor claims, and patch-sensitive details remain unverified. Tasks carrying audit=review are reward/route claims that should be confirmed in-game, including return trips and order-dependent rewards.",
-    "game_version_note": "The version label identifies the 0.5.5-era campaign data; it does not certify every objective for later hotfixes or the announced 1.0 release."
+    "audit_status": "Act 1 follows the cited route's order, rewards, expected levels, and navigation cues, with time-limited league and version-specific instructions omitted. Tasks carrying audit=review are reward or route claims that should be confirmed in-game.",
+    "game_version_note": "This guide intentionally omits time-limited league mechanics and patch-specific unlocks. Check in-game if a reward or quest requirement changes in a later release."
   },
   "zones": [
     {
@@ -33,9 +38,9 @@
           "fr": "Parler à Wounded Man, équiper arme de départ"
         },
         {
-          "text": "Loot Large Chests, equip items + skills",
+          "text": "Open Large Chests; equip useful items and skills.",
           "kind": "normal",
-          "fr": "Récupérer Large Chests, équiper objets et compétences"
+          "fr": "Ouvrir les grands coffres ; équiper les objets et compétences utiles."
         },
         {
           "text": "Kill The Bloated Miller",
@@ -49,6 +54,7 @@
         }
       ],
       "label": "Riverbank",
+      "expected_level": "Lvl 1",
       "area_names": [
         "Riverbank"
       ]
@@ -57,9 +63,9 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Talk to Renly Skill Gem Lv1",
+          "text": "Talk to Renly — Skill Gem Lv1.",
           "kind": "gem",
-          "fr": "Parler à Renly gemme de compétence Lv1"
+          "fr": "Parler à Renly — gemme de compétence niv. 1."
         },
         {
           "text": "Enter Clearfell",
@@ -68,6 +74,7 @@
         }
       ],
       "label": "Clearfell Encampment",
+      "expected_level": "Lvl 2",
       "area_names": [
         "Clearfell Encampment"
       ]
@@ -76,19 +83,29 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Kill Beira of the Rotten Pack (north) +10% Cold Res",
-          "kind": "normal",
-          "fr": "Tuer Beira of the Rotten Pack (nord) +10% résistance au froid"
+          "text": "Defeat Beira of the Rotten Pack in the north — +10% Cold Resistance.",
+          "kind": "permanent",
+          "fr": "Vaincre Beira of the Rotten Pack au nord — +10 % de résistance au froid."
         },
         {
-          "text": "(Opt) Mud Burrow → The Devourer Skill Gem Lv2+A waypoint sits right next to Mud Burrow; the bridge onward leads to The GrelwoodAfter the kill, talk to Renly in town for a Support Gem Lv1",
+          "text": "(Optional) Enter Mud Burrow, defeat The Devourer — Skill Gem Lv2",
           "kind": "optional",
-          "fr": "(Facultatif) Mud Burrow → The Devourer gemme de compétence Lv2+A waypoint sits right next to Mud Burrow; the bridge onward leads to The GrelwoodAfter the tuer, parler à Renly en ville for a gemme de soutien Lv1"
+          "fr": "(Facultatif) Entrer dans Mud Burrow, vaincre The Devourer — gemme de compétence niv. 2"
         },
         {
-          "text": "(Opt) Abandoned Stash (inside the Mysterious Campsite) Skill Gem Lv1",
+          "text": "Navigation: Mud Burrow is beside a waypoint; the bridge beyond it leads to The Grelwood.",
+          "kind": "cue",
+          "fr": "Repère : Mud Burrow est près d’un point de passage ; le pont après lui mène à The Grelwood."
+        },
+        {
+          "text": "After The Devourer, return to Renly in town for a Support Gem Lv1.",
+          "kind": "gem",
+          "fr": "Après The Devourer, retourner voir Renly en ville pour une gemme de soutien niv. 1."
+        },
+        {
+          "text": "(Optional) Find the Abandoned Stash inside the Mysterious Campsite — Skill Gem Lv1.",
           "kind": "optional",
-          "fr": "(Facultatif) Abandoned Stash (inside the Mysterious Campsite) gemme de compétence Lv1"
+          "fr": "(Facultatif) Trouver l’Abandoned Stash dans le Mysterious Campsite — gemme de compétence niv. 1."
         },
         {
           "text": "Enter The Grelwood",
@@ -97,6 +114,7 @@
         }
       ],
       "label": "Clearfell",
+      "expected_level": "Lvl 2–3",
       "area_names": [
         "Clearfell"
       ]
@@ -105,14 +123,19 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Find/summon/talk Una",
-          "kind": "normal",
-          "fr": "Trouver/summon/talk Una"
+          "text": "Navigation: glowing roots all point toward the Tree of Souls. To find Red Vale, follow the river upstream.",
+          "kind": "cue",
+          "fr": "Repère : les racines lumineuses indiquent toutes l’Arbre des âmes. Pour Red Vale, remonter la rivière."
         },
         {
-          "text": "Take waypoint",
+          "text": "Find Una, summon her, and talk to her.",
           "kind": "normal",
-          "fr": "Prendre waypoint"
+          "fr": "Trouver Una, l’invoquer et lui parler."
+        },
+        {
+          "text": "Activate the waypoint.",
+          "kind": "normal",
+          "fr": "Activer le point de passage."
         },
         {
           "text": "Enter Grim Tangle → take WP → return",
@@ -125,14 +148,14 @@
           "fr": "Entrer dans The Red Vale → prendre le point de passage → revenir"
         },
         {
-          "text": "(Opt) Kill Gerung, the Brambleghast Skill Gem Lv2",
+          "text": "(Optional) Defeat Gerung, the Brambleghast — Skill Gem Lv2.",
           "kind": "optional",
-          "fr": "(Facultatif) Tuer Gerung, the Brambleghast gemme de compétence Lv2"
+          "fr": "(Facultatif) Vaincre Gerung, the Brambleghast — gemme de compétence niv. 2."
         },
         {
-          "text": "(Opt) Hut with Cauldron (medium life + mana flasks) → Areagne Support Gem Lv1+Areagne is the hardest early fight — frost bomb chills her, makes it manageable",
+          "text": "(Optional) The cauldron hut has medium life and mana flasks. Defeat Areagne for a Support Gem Lv1; chilling her makes this difficult early fight safer.",
           "kind": "optional",
-          "fr": "(Facultatif) Hut with Cauldron (medium life + mana flasks) → Areagne gemme de soutien Lv1+Areagne is the hardest early fight — frost bomb chills her, makes it manageable"
+          "fr": "(Facultatif) La cabane au chaudron contient des fioles de vie et mana moyennes. Vaincre Areagne pour une gemme de soutien niv. 1 ; la ralentir avec du froid rend le combat plus sûr."
         },
         {
           "text": "Enter The Red Vale",
@@ -141,6 +164,7 @@
         }
       ],
       "label": "The Grelwood",
+      "expected_level": "Lvl 3–5",
       "area_names": [
         "The Grelwood"
       ]
@@ -149,22 +173,23 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Find 3 Obelisks of Rust, loot Runed Girdle each",
+          "text": "Find all 3 Obelisks of Rust; each contains a Runed Girdle.",
           "kind": "normal",
-          "fr": "Trouver 3 Obelisks of Rust, récupérer Runed Girdle each"
+          "fr": "Trouver les 3 Obelisks of Rust ; chacun contient une Runed Girdle."
         },
         {
-          "text": "The Rust King spawns on last obelisk Skill Gem Lv3+Kite mobs under his feet for AoE damage uptime",
+          "text": "The final Obelisk summons The Rust King — Skill Gem Lv3. Keep enemies under him to maintain area damage.",
           "kind": "gem",
           "fr": "The Rust King spawns on last obelisk gemme de compétence Lv3+Kite mobs under his feet for AoE damage uptime"
         },
         {
-          "text": "TP back to town",
-          "kind": "normal",
+          "text": "TP to Clearfell Encampment",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Red Vale",
+      "expected_level": "Lvl 5–6",
       "area_names": [
         "The Red Vale"
       ]
@@ -173,13 +198,13 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Talk to Renly, get Runed Spikes",
+          "text": "Talk to Renly and collect the Runed Spikes.",
           "kind": "normal",
-          "fr": "Parler à Renly, get Runed Spikes"
+          "fr": "Parler à Renly et récupérer les Runed Spikes."
         },
         {
-          "text": "TP to Grelwood",
-          "kind": "normal",
+          "text": "TP to The Grelwood",
+          "kind": "travel",
           "fr": "Se téléporter vers Grelwood"
         }
       ],
@@ -202,8 +227,8 @@
           "fr": "Parler à Una"
         },
         {
-          "text": "TP back to town",
-          "kind": "normal",
+          "text": "TP to Clearfell Encampment",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
@@ -222,7 +247,7 @@
         },
         {
           "text": "TP to Grim Tangle",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers Grim Tangle"
         }
       ],
@@ -235,9 +260,14 @@
       "act": "1",
       "tasks": [
         {
-          "text": "(Opt) Kill Ervig, the Rotted Druid Support Gem",
+          "text": "Navigation: ground mushrooms point toward the Druid; a separate trail of caskets leads to the Cemetery. Follow the trail matching your objective.",
+          "kind": "cue",
+          "fr": "Repère : les champignons au sol indiquent le Druide ; une autre piste de cercueils mène au Cimetière. Suivre la piste de l’objectif visé."
+        },
+        {
+          "text": "(Optional) Defeat Ervig, the Rotted Druid — Support Gem.",
           "kind": "optional",
-          "fr": "(Facultatif) Tuer Ervig, the Rotted Druid gemme de soutien"
+          "fr": "(Facultatif) Vaincre Ervig, the Rotted Druid — gemme de soutien."
         },
         {
           "text": "Enter Cemetery of the Eternals",
@@ -246,6 +276,7 @@
         }
       ],
       "label": "Grim Tangle",
+      "expected_level": "Lvl 6",
       "area_names": [
         "Grim Tangle"
       ]
@@ -259,29 +290,44 @@
           "fr": "Parler à Lachlann the Lost"
         },
         {
-          "text": "(Opt) Ancient Ruins (sarcophagus near checkpoint) Iron or Lazuli Ring",
+          "text": "(Optional) Search Ancient Ruins by the checkpoint sarcophagus for an Iron or Lazuli Ring.",
           "kind": "optional",
-          "fr": "(Facultatif) Ancient Ruins (sarcophagus près du point de contrôle) Iron or Lazuli Ring"
+          "fr": "(Facultatif) Fouiller les Ancient Ruins près du sarcophage du point de contrôle pour une Iron ou Lazuli Ring."
         },
         {
-          "text": "Mausoleum of the Praetor → Draven → Draven's Memorial Key Piece, TP back",
+          "text": "Enter Mausoleum of the Praetor, defeat Draven, and take Draven's Memorial Key Piece.",
           "kind": "normal",
-          "fr": "Mausoleum of the Praetor → Draven → Draven's Memorial Key Piece, Se téléporter en arrière"
+          "fr": "Entrer dans le Mausoleum of the Praetor, vaincre Draven et prendre Draven's Memorial Key Piece."
         },
         {
-          "text": "(Opt) Mausoleum of the Praetor — Forgotten Riches hidden cache Support Gem 1 Loot Gold",
+          "text": "TP back to the Cemetery waypoint",
+          "kind": "travel",
+          "fr": "Se téléporter au point de passage du Cimetière"
+        },
+        {
+          "text": "(Optional) Find the Forgotten Riches cache for gold, rare chests, and a Support Gem Lv1.",
           "kind": "optional",
-          "fr": "(Facultatif) Mausoleum of the Praetor — Forgotten Riches hidden cache gemme de soutien 1 Récupérer Gold"
+          "fr": "(Facultatif) Trouver la cache Forgotten Riches pour de l’or, des coffres rares et une gemme de soutien niv. 1."
         },
         {
-          "text": "Tomb of the Consort → Asinia → Asinia's Memorial Key Piece, TP back",
+          "text": "Navigation: the Forgotten Riches switch is on a nearby pillar and glows when you approach. The cache is behind a large sarcophagus near a checkpoint.",
+          "kind": "cue",
+          "fr": "Repère : l’interrupteur de Forgotten Riches est sur un pilier proche et brille à l’approche. La cache est derrière un grand sarcophage près d’un point de contrôle."
+        },
+        {
+          "text": "Enter Tomb of the Consort, defeat Asinia, and take Asinia's Memorial Key Piece.",
           "kind": "normal",
-          "fr": "Tomb of the Consort → Asinia → Asinia's Memorial Key Piece, Se téléporter en arrière"
+          "fr": "Entrer dans Tomb of the Consort, vaincre Asinia et prendre Asinia's Memorial Key Piece."
         },
         {
-          "text": "(Opt) Haunted Treasure secret Support Gem Lv1",
+          "text": "TP back to the Cemetery waypoint",
+          "kind": "travel",
+          "fr": "Se téléporter au point de passage du Cimetière"
+        },
+        {
+          "text": "(Optional) Find the Haunted Treasure secret — Support Gem Lv1.",
           "kind": "optional",
-          "fr": "(Facultatif) Haunted Treasure secret gemme de soutien Lv1"
+          "fr": "(Facultatif) Trouver le secret Haunted Treasure — gemme de soutien niv. 1."
         },
         {
           "text": "Open Memorial Gate next to Lachlann",
@@ -294,17 +340,18 @@
           "fr": "Tuer Lachlann, récupérer Ring gemme de compétence Lv3"
         },
         {
-          "text": "Exit to Hunting Grounds — take Waypoint WP",
+          "text": "Exit to Hunting Grounds and activate its waypoint.",
           "kind": "normal",
-          "fr": "Exit to Hunting Grounds — take point de passage WP"
+          "fr": "Sortir vers Hunting Grounds et activer son point de passage."
         },
         {
-          "text": "TP to town",
-          "kind": "normal",
-          "fr": "Se téléporter vers town"
+          "text": "TP to Clearfell Encampment",
+          "kind": "travel",
+          "fr": "Se téléporter à Clearfell Encampment"
         }
       ],
       "label": "Cemetery of the Eternals",
+      "expected_level": "Lvl 6–9",
       "area_names": [
         "Cemetery of the Eternals"
       ]
@@ -313,9 +360,14 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Talk to Finn, Una, The Hooded One+Revival The Hooded One revives upon return — Identify is now available",
+          "text": "Talk to Finn, Una, and The Hooded One.",
           "kind": "normal",
-          "fr": "Parler à Finn, Una, The Hooded One+Revival The Hooded One revives upon revenir — Identify is now available"
+          "fr": "Parler à Finn, Una et The Hooded One."
+        },
+        {
+          "text": "The Hooded One has returned; item identification is now available.",
+          "kind": "normal",
+          "fr": "The Hooded One est revenu ; l’identification d’objets est maintenant disponible."
         }
       ],
       "label": "Clearfell Encampment",
@@ -327,37 +379,43 @@
       "act": "1",
       "tasks": [
         {
-          "text": "(Opt) Talk to Delwyn — starts the wisp mechanic only",
+          "text": "Navigation: after the small ritual, follow the locusts to Freythorn. Blood trails from crowbells lead to The Crowbell; the road sign points to Ogham Farmlands before Ogham Village.",
+          "kind": "cue",
+          "fr": "Repère : après le petit rituel, suivre les criquets vers Freythorn. Les traces de sang des corbeaux mènent à The Crowbell ; le panneau indique Ogham Farmlands avant Ogham Village."
+        },
+        {
+          "text": "(Optional) Talk to Delwyn to start the wisp mechanic only.",
           "kind": "optional",
-          "fr": "(Facultatif) Parler à Delwyn — starts the wisp mechanic only"
+          "fr": "(Facultatif) Parler à Delwyn, uniquement pour démarrer la mécanique des feux follets."
         },
         {
-          "text": "Kill The Crowbell +2 Skill Points+Watch slam attacks — can one-shot. Boss flees at low HP, kite carefully",
+          "text": "Defeat The Crowbell — +2 Skill Points. Avoid its heavy slams; it flees at low health, so pursue carefully.",
+          "kind": "permanent",
+          "fr": "Vaincre The Crowbell — +2 points de compétence. Éviter ses lourdes frappes ; il fuit à faible vie, le poursuivre prudemment."
+        },
+        {
+          "text": "Enter Freythorn, activate its waypoint, then return.",
           "kind": "normal",
-          "fr": "Tuer The Crowbell +2 points de compétence+Watch slam attacks — can one-shot. Boss flees at low HP, kite carefully"
+          "fr": "Entrer dans Freythorn, activer son point de passage, puis revenir."
         },
         {
-          "text": "Enter Freythorn → take WP → return",
+          "text": "Enter Ogham Farmlands, activate its waypoint, then return.",
           "kind": "normal",
-          "fr": "Entrer dans Freythorn → prendre le point de passage → revenir"
+          "fr": "Entrer dans Ogham Farmlands, activer son point de passage, puis revenir."
         },
         {
-          "text": "Enter Ogham Farmlands → take WP → return",
-          "kind": "normal",
-          "fr": "Entrer dans Ogham Farmlands → prendre le point de passage → revenir"
-        },
-        {
-          "text": "Small ritual event (not near the start of the zone) — do this one, it spawns the locust trail Support Gem Lv1",
+          "text": "Complete the small ritual away from the zone entrance — Support Gem Lv1 and the locust trail.",
           "kind": "gem",
-          "fr": "Small ritual event (not near the start of the zone) — do this one, it spawns the locust trail gemme de soutien Lv1"
+          "fr": "Terminer le petit rituel loin de l’entrée de zone — gemme de soutien niv. 1 et piste de criquets."
         },
         {
           "text": "TP to Freythorn",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers Freythorn"
         }
       ],
       "label": "Hunting Grounds",
+      "expected_level": "Lvl 10",
       "area_names": [
         "Hunting Grounds"
       ]
@@ -366,27 +424,33 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Activate 3 small Ritual Altars",
+          "text": "Navigation: smoke from the central altar reaches toward each small Ritual Altar. Follow a smoke trail instead of searching the whole zone.",
+          "kind": "cue",
+          "fr": "Repère : la fumée de l’autel central s’étire vers chaque petit autel rituel. Suivre une traînée de fumée au lieu de fouiller toute la zone."
+        },
+        {
+          "text": "Activate the 3 small Ritual Altars.",
           "kind": "normal",
-          "fr": "Activer 3 small Ritual Altars"
+          "fr": "Activer les 3 petits autels rituels."
         },
         {
-          "text": "Big Ritual Altar → kill The King in the Mists +30 Spirit Spirit Gem Lv4 (Persistent Buff)+Aoife spawns in this fight (Druid class only?) and drops a spirit gemPhase 2: dodge totem summons + curses (stand still vs keep moving differ)",
-          "kind": "gem",
-          "fr": "Big Ritual Altar → tuer The King in the Mists +30 Spirit gemme d’esprit Lv4 (Persistent Buff)+Aoife spawns in this fight (Druid class only?) and drops a spirit gemPhase 2: dodge totem summons + curses (stand still vs keep moving differ)"
+          "text": "Use the large Ritual Altar and defeat The King in the Mists — +30 Spirit and Spirit Gem Lv4 (persistent buff). In phase 2, avoid the totem summons and curses.",
+          "kind": "permanent",
+          "fr": "Utiliser le grand autel rituel et vaincre The King in the Mists — +30 Esprit et gemme d’esprit niv. 4 (amélioration persistante). En phase 2, éviter les invocations de totems et les malédictions."
         },
         {
-          "text": "(Opt) Ominous Altars → cleanse, then claim a Charm from Finn in town Ruby/Sapphire/Topaz Charm",
+          "text": "(Optional) Cleanse Ominous Altars, then claim a Ruby, Sapphire, or Topaz Charm from Finn in town.",
           "kind": "optional",
-          "fr": "(Facultatif) Ominous Altars → cleanse, then claim a Charm from Finn en ville Ruby/Sapphire/Topaz Charm"
+          "fr": "(Facultatif) Purifier les Ominous Altars, puis récupérer auprès de Finn en ville un charme rubis, saphir ou topaze."
         },
         {
           "text": "TP to Ogham Farmlands",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers Ogham Farmlands"
         }
       ],
       "label": "Freythorn",
+      "expected_level": "Lvl 11–12",
       "area_names": [
         "Freythorn"
       ]
@@ -395,16 +459,31 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Una's Lute Box in house near checkpoint → Una's Lute +2 Skill Points+Deliver to Una in town for the reward",
+          "text": "Find Una's Lute Box in the house near the checkpoint and take Una's Lute.",
           "kind": "normal",
-          "fr": "Una's Lute Box in house près du point de contrôle → Una's Lute +2 points de compétence+Deliver to Una en ville for the reward",
+          "fr": "Trouver la boîte du luth d’Una dans la maison près du point de contrôle et prendre le luth d’Una.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
-          "text": "(Opt) Rare dogs in crop circle Skill Gem Lv4",
+          "text": "TP to Clearfell Encampment",
+          "kind": "travel",
+          "fr": "Se téléporter à Clearfell Encampment"
+        },
+        {
+          "text": "Give Una the lute — +2 Skill Points.",
+          "kind": "permanent",
+          "fr": "Donner le luth à Una — +2 points de compétence."
+        },
+        {
+          "text": "TP back to Ogham Farmlands",
+          "kind": "travel",
+          "fr": "Se téléporter à Ogham Farmlands"
+        },
+        {
+          "text": "(Optional) Defeat the rare dogs in the crop circle — Skill Gem Lv4.",
           "kind": "optional",
-          "fr": "(Facultatif) Rare dogs in crop circle gemme de compétence Lv4"
+          "fr": "(Facultatif) Vaincre les chiens rares dans le cercle de culture — gemme de compétence niv. 4."
         },
         {
           "text": "Enter Ogham Village",
@@ -413,6 +492,7 @@
         }
       ],
       "label": "Ogham Farmlands",
+      "expected_level": "Lvl 12",
       "area_names": [
         "Ogham Farmlands"
       ]
@@ -421,24 +501,29 @@
       "act": "1",
       "tasks": [
         {
-          "text": "(1st char) Smithing Tools in house Salvage Bench",
-          "kind": "normal",
-          "fr": "(1st char) Smithing Tools in house Salvage Bench"
+          "text": "Navigation: follow the paved cobble road through the village. It leads directly to the smithing house and Blacksmith's Chest.",
+          "kind": "cue",
+          "fr": "Repère : suivre la route pavée à travers le village. Elle mène directement à la maison du forgeron et au coffre du forgeron."
         },
         {
-          "text": "(Opt) Blacksmith's Chest same house Blank Rune + Artificer's Orb",
+          "text": "(1st character) Collect the Smithing Tools in the house — unlocks the Salvage Bench.",
+          "kind": "first_character",
+          "fr": "(1er personnage) Récupérer les outils de forge dans la maison — débloque l’établi de récupération."
+        },
+        {
+          "text": "(Optional) Open the Blacksmith's Chest in the same house — Blank Rune and Artificer's Orb.",
           "kind": "optional",
-          "fr": "(Facultatif) Blacksmith's Chest same house Blank Rune + Artificer's Orb"
+          "fr": "(Facultatif) Ouvrir le coffre du forgeron dans la même maison — rune vierge et orbe d’artificier."
         },
         {
-          "text": "Kill The Executioner Support Gem Lv1+Fight is mostly in the north of the village",
+          "text": "Defeat The Executioner in the north of the village — Support Gem Lv1.",
           "kind": "gem",
-          "fr": "Tuer The Executioner gemme de soutien Lv1+Fight is mostly in the nord of the village"
+          "fr": "Vaincre The Executioner au nord du village — gemme de soutien niv. 1."
         },
         {
-          "text": "Upstairs → Lever → talk to Leitis",
+          "text": "Go upstairs, use the lever, and talk to Leitis.",
           "kind": "normal",
-          "fr": "Monter → Lever → parler à Leitis"
+          "fr": "Monter, actionner le levier et parler à Leitis."
         },
         {
           "text": "Enter The Manor Ramparts",
@@ -447,6 +532,7 @@
         }
       ],
       "label": "Ogham Village",
+      "expected_level": "Lvl 12–13",
       "area_names": [
         "Ogham Village"
       ]
@@ -455,9 +541,14 @@
       "act": "1",
       "tasks": [
         {
-          "text": "(Opt) Gallows secret (rope on hanging man, near checkpoint) Support Gem Lv1+Confirm Lvl 10 flask + Lvl 11 chest piece before entering Manor — much safer",
+          "text": "(Optional) Pull the rope on the hanged man near the checkpoint for the Gallows secret — Support Gem Lv1.",
           "kind": "optional",
-          "fr": "(Facultatif) Gallows secret (rope on hanging man, près du point de contrôle) gemme de soutien Lv1+Confirm niv. 10 flask + niv. 11 chest piece before entering Manor — much safer"
+          "fr": "(Facultatif) Tirer la corde du pendu près du point de contrôle pour le secret Gallows — gemme de soutien niv. 1."
+        },
+        {
+          "text": "Before the Manor, equip at least a level 10 flask and level 11 body armour if available.",
+          "kind": "cue",
+          "fr": "Avant le Manoir, équiper si possible au moins une fiole niv. 10 et une armure de torse niv. 11."
         },
         {
           "text": "Enter Ogham Manor",
@@ -466,6 +557,7 @@
         }
       ],
       "label": "The Manor Ramparts",
+      "expected_level": "Lvl 13",
       "area_names": [
         "The Manor Ramparts"
       ]
@@ -474,22 +566,33 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Kill Candlemass (1st floor) +20 Max Life+Usually after the first walkway (when you first see the Count), sometimes earlier — drops Essence + double-res belt",
-          "kind": "normal",
-          "fr": "Tuer Candlemass (1st floor) +20 vie maximale+Usually after the first walkway (when you first see the Count), sometimes earlier — drops Essence + double-res belt"
+          "text": "Defeat Candlemass on the first floor — +20 Maximum Life.",
+          "kind": "permanent",
+          "fr": "Vaincre Candlemass au premier étage — +20 vie maximale."
         },
         {
-          "text": "Downstairs → kill Geonor (Act Boss)+Manor descent: take each floor heading the opposite direction from the floor above — retrace how you crossed the walkwayPhase 2: dodge roll under his sword. Frost bomb at start of Phase 2 chills him",
-          "kind": "normal",
-          "fr": "Descendre → tuer Geonor (boss de l’acte)+Manor descent: take each floor heading the opposite direction from the floor above — retrace how you crossed the walkwayPhase 2: dodge roll under his sword. Frost bomb at start of Phase 2 chills him"
+          "text": "Navigation: Candlemass is usually just after the first walkway where you see the Count, but can appear earlier. It also drops an Essence and a two-resistance belt.",
+          "kind": "cue",
+          "fr": "Repère : Candlemass est généralement après la première passerelle où l’on voit le Comte, mais peut apparaître plus tôt. Il laisse aussi une Essence et une ceinture à deux résistances."
         },
         {
-          "text": "TP back to town",
+          "text": "Descend and defeat Geonor, the Act boss.",
           "kind": "normal",
-          "fr": "Se téléporter en ville"
+          "fr": "Descendre et vaincre Geonor, le boss de l’acte."
+        },
+        {
+          "text": "Navigation and fight: on each lower floor, head opposite to the previous floor’s direction. In phase 2, dodge-roll under Geonor's sword; chilling him at the start helps.",
+          "kind": "cue",
+          "fr": "Repère et combat : à chaque étage inférieur, partir à l’opposé de la direction prise à l’étage précédent. En phase 2, rouler sous l’épée de Geonor ; le ralentir au froid au début aide."
+        },
+        {
+          "text": "TP to Clearfell Encampment",
+          "kind": "travel",
+          "fr": "Se téléporter à Clearfell Encampment"
         }
       ],
       "label": "Ogham Manor",
+      "expected_level": "Lvl 13–14",
       "area_names": [
         "Ogham Manor"
       ]
@@ -498,14 +601,19 @@
       "act": "1",
       "tasks": [
         {
-          "text": "Talk to all NPCs",
+          "text": "Talk to all NPCs.",
           "kind": "normal",
-          "fr": "Parler à all NPCs"
+          "fr": "Parler à tous les PNJ."
         },
         {
-          "text": "Talk to The Hooded One → \"Follow the Beast's Trail\"",
+          "text": "Talk to The Hooded One and choose “Follow the Beast's Trail.”",
           "kind": "normal",
-          "fr": "Parler à The Hooded One → \"Follow the Beast's Trail\""
+          "fr": "Parler à The Hooded One et choisir « Follow the Beast's Trail »."
+        },
+        {
+          "text": "Claim the Act reward — +4 Weapon Set Skill Points.",
+          "kind": "permanent",
+          "fr": "Récupérer la récompense de l’acte — +4 points de compétence d’ensemble d’armes."
         }
       ],
       "label": "Clearfell Encampment (End of Act)",

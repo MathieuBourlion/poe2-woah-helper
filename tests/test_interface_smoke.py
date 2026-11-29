@@ -13,8 +13,9 @@ with tempfile.TemporaryDirectory() as temporary:
     root = app['root']
     root.update_idletasks()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
+    assert 'Lvl 1' in app['actlabel'].cget('text')
     assert app['tasks'].winfo_children()
-    for kind in ('normal', 'optional', 'permanent'):
+    for kind in ('normal', 'optional', 'permanent', 'gem', 'cue', 'travel', 'first_character'):
         app['move'](next(i for i, area in enumerate(app['GUIDE']) if any(t['kind'] == kind for t in area['tasks'])))
         task_index = next(j for j, task in enumerate(app['GUIDE'][app['idx'].get()]['tasks']) if task['kind'] == kind)
         row = app['tasks'].winfo_children()[task_index]
