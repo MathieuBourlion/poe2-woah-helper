@@ -1,4 +1,4 @@
-# PoE2 Leveling Assistant
+# poe2-woah-helper
 
 A small always-on-top helper for the Path of Exile 2 campaign. It shows the next area and objectives from the included guide, remembers your progress, and can follow area changes from the game's `Client.txt` log.
 
@@ -18,7 +18,7 @@ The images below are design mockups; the Windows app's controls and layout may d
 
    ![Setup mockup showing the language, installation type and game folder](docs/setup.png)
 
-2. If you haven't launched the game yet, the log may not exist. Woah remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
+2. If you haven't launched the game yet, the log may not exist. poe2-woah-helper remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
 3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically.
 
    ![Overlay mockup showing the area selector, objectives and navigation](docs/overlay.png)
