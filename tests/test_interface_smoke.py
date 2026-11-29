@@ -29,6 +29,22 @@ with tempfile.TemporaryDirectory() as temporary:
     app['combo'].event_generate('<<ComboboxSelected>>')
     assert app['idx'].get() == 1
     assert app['combo'].get() == app['D'][1][0]
+    assert app['tool_toggle'].cget('text') == '≫'
+    app['toggle_tools']()
+    root.update_idletasks()
+    assert app['tools_panel'].winfo_manager() == 'pack'
+    assert app['tool_toggle'].cget('text') == '≪'
+    assert app['tool_mode'].get() == 'regex'
+    app['regex_terms'].set('life, fire resistance')
+    app['create_regex']()
+    assert app['regex_output'].get() == 'life|fire resistance'
+    app['copy_regex']()
+    assert root.clipboard_get() == app['regex_output'].get()
+    app['tool_selector'].set('Build tool')
+    app['choose_tool']()
+    assert app['tool_mode'].get() == 'build'
+    app['toggle_tools']()
+    assert not app['tools_panel'].winfo_manager()
     app['move'](0)
     app['fit_enabled'].set(False)
     app['auto_size']()
@@ -54,8 +70,10 @@ with tempfile.TemporaryDirectory() as temporary:
     app['switch_language']()
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
+    assert app['tool_selector'].get() == 'Outil de build'
     app['language'].set('en')
     app['switch_language']()
+    assert app['tool_selector'].get() == 'Build tool'
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
