@@ -19,7 +19,7 @@ DEFAULT_FIT_WINDOW_TO_CONTENT=True
 root=tk.Tk(); root.title('PoE2 Leveling Assistant V3.1 FR/EN'); root.geometry(state.get('geometry','420x420+80+80')); root.overrideredirect(True); root.configure(bg='#211c18'); root.attributes('-topmost',True)
 try:root.iconbitmap(default=str(Path(__file__).with_name('assistant.ico')))
 except tk.TclError:pass
-style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db')
+style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 TASK_KINDS={
@@ -33,7 +33,16 @@ TASK_KINDS={
 }
 f=ttk.Frame(root,padding=10); f.pack(fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",DEFAULT_AUTO_DETECTION)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
-font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); tasks.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
+font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); task_scroll_visible=True
+def update_task_scrollbar(event=None):
+ if canvas.winfo_height() <= 1:return
+ needs_scroll=tasks.winfo_reqheight()>canvas.winfo_height()+1
+ global task_scroll_visible
+ if needs_scroll==task_scroll_visible:return
+ task_scroll_visible=needs_scroll
+ if needs_scroll:scroll.pack(side='right',fill='y')
+ else:scroll.pack_forget();canvas.yview_moveto(0)
+tasks.bind('<Configure>',lambda e:(canvas.configure(scrollregion=canvas.bbox('all')),update_task_scrollbar()))
 def scroll_wheel(event):
  target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
  target.yview_scroll(-int(event.delta/120),'units')
@@ -51,26 +60,34 @@ def save():
  try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
- i=idx.get(); expected_level=GUIDE[i].get('expected_level',''); actlabel.config(text="ACT "+ACT[i]+"  ·  "+tr('CURRENT AREA')+("  ·  "+expected_level if expected_level else "")); combo.set(D[i][0]); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
+ i=idx.get(); expected_level=GUIDE[i].get('expected_level',''); actlabel.config(text="ACT "+ACT[i]+"  ·  "+tr('CURRENT AREA')+("  ·  "+expected_level if expected_level else "")); combo.set(D[i][0]); combo.selection_clear(); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
  for j,t in enumerate(D[i][1]):
   kind=GUIDE[i]['tasks'][j]['kind']
   if fast.get() and kind=='optional':continue
-  k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#a99c8e' if v.get() else '#f2e9db'
+  is_navigation_cue=kind=='cue'; k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#a99c8e' if v.get() else '#f2e9db'
   kind_text,kind_color,kind_background=TASK_KINDS[kind]
   row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x');accent=tk.Frame(row,bg=kind_color,width=3);accent.pack(side='left',fill='y',padx=(0,7));accent.pack_propagate(False);line=tk.Frame(row,bg='#211c18');line.pack(side='left',fill='x',expand=True)
-  c=tk.Checkbutton(line,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
+  if is_navigation_cue:
+   tk.Label(line,text='↳',bg='#211c18',fg=kind_color,font=('Segoe UI',font_size.get(),'bold'),width=2,anchor='w').pack(side='left',anchor='n',pady=6)
+  else:
+   c=tk.Checkbutton(line,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
   content=tk.Frame(line,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
   label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
   if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
-  label=tk.Label(content,text=label_text,bg='#211c18',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
-  detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
-  label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+  label_font=('Segoe UI',font_size.get(),'italic') if is_navigation_cue else ('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold')
+  label=tk.Label(content,text=label_text,bg='#211c18',fg=kind_color if is_navigation_cue else color,font=label_font,wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
+  if not is_navigation_cue:
+   detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+   label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
   ttk.Separator(row,orient='horizontal').pack(fill='x')
- visible=[j for j,t in enumerate(D[i][1]) if not (fast.get() and GUIDE[i]['tasks'][j]['kind']=='optional')];done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit()
+ visible=[j for j,t in enumerate(D[i][1]) if GUIDE[i]['tasks'][j]['kind']!='cue' and not (fast.get() and GUIDE[i]['tasks'][j]['kind']=='optional')];done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit();root.after_idle(update_task_scrollbar)
 def mark(k,v):checks[k]=v.get();render()
 def move(i):
  global frontier
  idx.set(max(0,min(i,len(D)-1)));frontier=max(frontier,idx.get());render()
+def keyboard_move(delta):
+ move(idx.get()+delta)
+ return 'break'
 def reset_campaign():
  global frontier,pos,carry
  if not messagebox.askyesno(tr('Reset campaign'),tr('Clear all checked objectives and restart at Riverbank? Settings will be kept.'),parent=options):return
@@ -88,7 +105,7 @@ def normalize(name):
  name=re.sub(r"^the\s+", "", name.strip(), flags=re.I)
  return re.sub(r"[^\w]+", " ", name.casefold(), flags=re.UNICODE).strip()
 def pick_area(matches,current,high,protect,area):
- def pending(i):return any(not checks.get(f'{i}:{j}',False) for j in range(len(D[i][1])))
+ def pending(i):return any(task['kind']!='cue' and not checks.get(f'{i}:{j}',False) for j,task in enumerate(GUIDE[i]['tasks']))
  if not protect:return min(matches,key=lambda i:(not pending(i),abs(i-current)))
  future=[i for i in matches if i>high]
  if future:return min(future)
@@ -160,6 +177,7 @@ def resized(e):
   width=max(80,e.width-38)
   if int(w.label.cget("wraplength"))!=width:w.label.configure(wraplength=width)
  nxt.configure(wraplength=max(200,e.width))
+ root.after_idle(update_task_scrollbar)
 canvas.bind('<Configure>',resized)
 def update_lock_controls():
  is_locked=locked.get()
@@ -232,6 +250,7 @@ lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='righ
 lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
 ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,5))
 combo=ttk.Combobox(f,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(fill='x',pady=(0,8));combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
+root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right');ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,0))
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0));ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(8,6));ttk.Label(footer,textvariable=status,wraplength=360,foreground='#c0b1a0',font=('Segoe UI',9)).pack(anchor='w')
 # Windows global hotkey, no keyboard hook or game injection.
