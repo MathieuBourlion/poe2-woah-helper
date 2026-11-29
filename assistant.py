@@ -107,7 +107,7 @@ def schedule_fit():
 def fit():
  global fit_job
  fit_job=None
- if manual.get():return
+ if manual.get() or locked.get():return
  height=min(max(65,tasks.winfo_reqheight()),max(150,root.winfo_screenheight()-380))
  if int(canvas.cget('height'))!=height:canvas.configure(height=height)
  target=min(root.winfo_screenheight()-80,max(260,f.winfo_reqheight()))
@@ -135,6 +135,15 @@ def resized(e):
   if int(w.label.cget("wraplength"))!=width:w.label.configure(wraplength=width)
  nxt.configure(wraplength=max(200,e.width))
 canvas.bind('<Configure>',resized)
+def update_lock_controls():
+ is_locked=locked.get()
+ lock_button.configure(text='🔒' if is_locked else '🔓')
+ grip.configure(fg='#806b4d' if is_locked else '#e5c28d',cursor='arrow' if is_locked else ('size_nw_se' if os.name=='nt' else 'bottom_right_corner'))
+def toggle_lock():
+ locked.set(not locked.get())
+ update_lock_controls()
+ if not locked.get():schedule_fit()
+ save()
 def toggle_options():
  if options.state()=='withdrawn':
   options.deiconify(); options.lift()
@@ -145,6 +154,7 @@ for w in (header,actlabel):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
 ttk.Button(header,text='×',width=3,style='Icon.TButton',command=root.destroy).pack(side='right')
 ttk.Button(header,text='⚙',width=3,style='Icon.TButton',command=toggle_options).pack(side='right')
+lock_button=ttk.Button(header,width=3,style='Icon.TButton',command=toggle_lock);lock_button.pack(side='right')
 combo=ttk.Combobox(f,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(fill='x',pady=(4,0));combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=6);nxt=ttk.Label(footer,foreground='#d9b477',wraplength=360);nxt.pack(anchor='w');progress=ttk.Label(footer);progress.pack(anchor='w');bar=ttk.Frame(footer);bar.pack(fill='x',pady=4);ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left');ttk.Button(bar,text='Next ›',command=lambda:move(idx.get()+1)).pack(side='right');ttk.Label(footer,textvariable=status,wraplength=360,foreground='#aab3c2').pack(anchor='w')
 # Windows global hotkey, no keyboard hook or game injection.
@@ -163,6 +173,7 @@ if os.name=='nt':
   root.protocol('WM_DELETE_WINDOW',lambda:(user32.UnregisterHotKey(None,1),root.destroy()))
 root.attributes('-alpha',float(state.get('opacity',0.94)))
 grip=tk.Label(root,text='◢',bg='#211c18',fg='#e5c28d',cursor='size_nw_se' if os.name=='nt' else 'bottom_right_corner');grip.place(relx=1,rely=1,anchor='se');grip.bind('<ButtonPress-1>',resize_start);grip.bind('<B1-Motion>',resize_move);grip.bind('<ButtonRelease-1>',lambda e:save())
+update_lock_controls()
 for w in (header,actlabel):w.bind('<ButtonRelease-1>',lambda e:save())
 if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_configure(fill='both',expand=True)
 options=tk.Toplevel(root)
@@ -182,7 +193,6 @@ UI.update({'Reset campaign':'Réinitialiser la campagne','Clear all checked obje
 setting(ttk.Button,'Select Client.txt',command=choose)
 setting(ttk.Button,'Reset campaign',command=reset_campaign)
 setting(ttk.Checkbutton,'Prevent backward tracking',variable=backward,command=save)
-setting(ttk.Checkbutton,'Lock window',variable=locked,command=save)
 setting(ttk.Checkbutton,'Fit window to content',variable=fit_enabled,command=auto_size)
 setting(ttk.Checkbutton,'Automatic detection',variable=auto,command=save)
 setting(ttk.Checkbutton,'Hide optional objectives',variable=fast,command=render)

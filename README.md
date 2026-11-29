@@ -23,7 +23,7 @@ The images below are design mockups; the Windows app's controls and layout may d
 
    ![Overlay mockup showing the area selector, objectives and navigation](docs/overlay.png)
 
-4. Press `F8` to show or hide the helper. Open the gear menu to adjust text size with − and +, opacity, and other settings. With **Fit window to content** enabled, the window adjusts its height up to the screen limit and scrolls longer lists. Turn it off to keep a manual size; dragging the corner grip also turns it off. Lock the window to prevent accidental moves or resizing.
+4. Press `F8` to show or hide the helper. Use the lock button beside the gear to prevent accidental moves or resizing; click it again to unlock the window. Open the gear menu to adjust text size with − and +, opacity, and other settings. With **Fit window to content** enabled, the window adjusts its height up to the screen limit and scrolls longer lists. Turn it off to keep a manual size; dragging the corner grip also turns it off.
 
    ![Settings mockup showing text size, automatic fit and other options](docs/settings.png)
 
