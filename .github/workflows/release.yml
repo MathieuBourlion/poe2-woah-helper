@@ -33,3 +33,17 @@ jobs:
           }
           gh release create $tag dist/PoE2_Leveling_Assistant.exe --target "${{ github.sha }}" --title "Windows build $($env:GITHUB_SHA.Substring(0, 7))" --generate-notes
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove superseded build releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $currentTag = "build-${{ github.sha }}"
+          $oldTags = gh release list --limit 100 --json tagName |
+            ConvertFrom-Json |
+            Where-Object { $_.tagName -like 'build-*' -and $_.tagName -ne $currentTag } |
+            ForEach-Object { $_.tagName }
+          foreach ($oldTag in $oldTags) {
+            gh release delete $oldTag --yes --cleanup-tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
