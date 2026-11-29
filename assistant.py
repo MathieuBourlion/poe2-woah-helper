@@ -2,8 +2,10 @@ import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import json,re,os
-GUIDE=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
-D=[(r['zone'],[x['text'] for x in r['tasks']],GUIDE[i+1]['zone'] if i+1<len(GUIDE) else 'Endgame') for i,r in enumerate(GUIDE)]
+_guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
+GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
+GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
+D=[(r.get('label',r.get('zone','')), [x['text'] for x in r['tasks']], GUIDE[i+1].get('label',GUIDE[i+1].get('zone','Endgame')) if i+1<len(GUIDE) else 'Endgame') for i,r in enumerate(GUIDE)]
 ACT=[r['act'] for r in GUIDE]
 
 P=Path(os.getenv('APPDATA',str(Path.home())))/'PoE2Assistant'; P.mkdir(exist_ok=True); S=P/'progress_v24.json'
@@ -35,7 +37,9 @@ def render():
   k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#999999' if v.get() else {'optional':'#82b5ef','permanent':'#81d69b','gem':'#c6a0f6','normal':'#e5c28d'}[kind]
   row=tk.Frame(tasks,bg='#161b23'); row.pack(fill='x',pady=4)
   c=tk.Checkbutton(row,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#161b23',activebackground='#161b23',selectcolor='#252a32',fg=color,activeforeground=color,highlightthickness=0,bd=0); c.var=v;c.pack(side='left',anchor='n')
-  label=tk.Label(row,text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t,bg='#161b23',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'normal'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=2);label.pack(side='left',fill='x',expand=True);row.label=label
+  label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
+  if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
+  label=tk.Label(row,text=label_text,bg='#161b23',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'normal'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=2);label.pack(side='left',fill='x',expand=True);row.label=label
   label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
  done=sum(bool(checks.get(f'{q}:{j}')) for q,d in enumerate(D) if ACT[q]==ACT[i] for j,t in enumerate(d[1])); total=sum(len(d[1]) for q,d in enumerate(D) if ACT[q]==ACT[i]); progress.config(text=f'{done}/{total}'+tr(' objectives'));save();schedule_fit()
 def mark(k,v):checks[k]=v.get();render()
@@ -56,20 +60,16 @@ def choose():
   if not valid_log(p):messagebox.showerror('Client.txt',tr('Invalid Client.txt'));return
   log=p;pos=0;carry=b'';save()
 def normalize(name):
- return re.sub(r'^the ', '', re.sub(r' \(.*?\)$| — Hideout$| ⚠$', '', name,flags=re.I).casefold()).strip()
-TOWNS={'clearfell encampment','ardura caravan','ziggurat encampment','kingsmarch','the refuge','refuge','khari bazaar','the glade','glade'}
-def pick_area(matches,current,high,protect,town):
+ name=re.sub(r"^the\s+", "", name.strip(), flags=re.I)
+ return re.sub(r"[^\w]+", " ", name.casefold(), flags=re.UNICODE).strip()
+def pick_area(matches,current,high,protect,area):
  def pending(i):return any(not checks.get(f'{i}:{j}',False) for j in range(len(D[i][1])))
  if not protect:return min(matches,key=lambda i:(not pending(i),abs(i-current)))
- if town:return None
- if current in matches and pending(current):return current
- if high in matches:return high
  future=[i for i in matches if i>high]
- old=[i for i in matches if i<high and pending(i)]
- if old and future:return min(old+future,key=lambda i:abs(i-high))
  if future:return min(future)
- if old:return max(old)
- return None
+ if current in matches and pending(current):return current
+ old=[i for i in matches if i<high and pending(i)]
+ return max(old) if old else None
 def poll():
  global pos,carry
  if log:
@@ -91,9 +91,9 @@ def poll():
      m=re.search(r'You have entered\s+(.+?)\.?\s*$',text,re.I)
      if m:found=m.group(1).strip().rstrip('.')
    if found:
-    matches=[i for i,d in enumerate(D) if normalize(d[0])==normalize(found)];status.set(tr('Detected area: ')+found)
+    matches=[i for i,row in enumerate(GUIDE) if any(normalize(alias)==normalize(found) for alias in row.get('area_names',[row.get('zone','')]) if alias)];status.set(tr('Detected area: ')+found)
     if matches and auto.get():
-     target=pick_area(matches,idx.get(),frontier,backward.get(),normalize(found) in TOWNS)
+     target=pick_area(matches,idx.get(),frontier,backward.get(),normalize(found))
      if target is not None and target!=idx.get():move(target)
    elif status.get().startswith('Select'):status.set(tr('Log connected — waiting for area'))
   except OSError:status.set(tr('Cannot access log — check path'))
@@ -166,6 +166,9 @@ if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_con
 options=tk.Toplevel(root)
 options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#161b23'); options.attributes('-topmost',True); options.resizable(False,False); options.protocol('WM_DELETE_WINDOW',options.withdraw)
 settings=ttk.Frame(options,padding=14); settings.pack(fill='both',expand=True)
+if GUIDE_META:
+ ttk.Label(settings,text=f"Guide {GUIDE_META.get('guide_version','')} · game data {GUIDE_META.get('game_version','')} · reviewed {GUIDE_META.get('reviewed_on','')}",wraplength=340,justify='left').pack(anchor='w',pady=(0,8))
+ ttk.Label(settings,text='⚠ marks reward or route claims needing in-game confirmation.',wraplength=340,justify='left',foreground='#e5c28d').pack(anchor='w',pady=(0,8))
 localized=[]
 for w,original in zip(bar.winfo_children(),('‹ Previous','Next ›')): localized.append((w,original))
 UI.update({'‹ Previous':'‹ Précédent','Next ›':'Suivant ›'})
