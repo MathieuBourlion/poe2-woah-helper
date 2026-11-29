@@ -4,7 +4,7 @@ A small always-on-top helper for the Path of Exile 2 campaign. It shows the next
 
 ## For players: use the EXE
 
-Download `PoE2_Leveling_Assistant.exe` from the project's release or from a friend who built it. Put it in any folder and double-click it to start. You do **not** need Python, a terminal, or the rest of this repository.
+Download `PoE2_Leveling_Assistant.exe` from the [latest release](https://github.com/MathieuBourlion/poe2-woah-helper/releases/latest). Put it in any folder and double-click it to start. You do **not** need Python, a terminal, or the rest of this repository.
 
 The app saves its settings and progress in `%APPDATA%\PoE2Assistant`, so replacing the EXE will not reset your campaign progress.
 
@@ -29,6 +29,8 @@ Requirements: Windows and Python 3. Python only needs to be installed on the com
 4. Test that EXE, then share that single file with players.
 
 `Launch.bat` starts the built EXE for local convenience. It intentionally no longer runs `assistant.py`; use the EXE so local testing matches what players receive.
+
+Every push or merge to `main` also builds a Windows EXE and publishes a GitHub release automatically. Check the repository's Actions tab if a new release does not appear; the workflow needs permission to write repository contents.
 
 ## Project files
 

@@ -1,0 +1,35 @@
+name: Build and release Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller==6.22.3
+      - name: Build EXE
+        run: python -m PyInstaller --noconfirm --clean --onefile --noupx --windowed --name PoE2_Leveling_Assistant --icon assistant.ico --add-data "guide.json;." --add-data "logo.png;." --add-data "assistant.ico;." assistant.py
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.sha }}"
+          gh release view $tag --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $tag already exists."
+            exit 0
+          }
+          gh release create $tag dist/PoE2_Leveling_Assistant.exe --target "${{ github.sha }}" --title "Windows build $($env:GITHUB_SHA.Substring(0, 7))" --generate-notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
