@@ -17,11 +17,18 @@ root=tk.Tk(); root.title('PoE2 Leveling Assistant V3.1 FR/EN'); root.geometry(st
 try:root.iconbitmap(default=str(Path(__file__).with_name('assistant.ico')))
 except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('Icon.TButton',padding=2,background='#211c18',borderwidth=0); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db')
+style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
+style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 f=ttk.Frame(root,padding=10); f.pack(fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",True)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
-font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',True)); manual=tk.BooleanVar(value=state.get('manual',False)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); tasks.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all'))); canvas.bind_all('<MouseWheel>',lambda e:canvas.yview_scroll(-int(e.delta/120),'units'))
+font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',True)); manual=tk.BooleanVar(value=state.get('manual',False)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); tasks.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
+def scroll_wheel(event):
+ target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
+ target.yview_scroll(-int(event.delta/120),'units')
+root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
+UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 def switch_language(event=None):
  for w,original in localized:w.configure(text=tr(original))
@@ -30,18 +37,21 @@ def save():
  try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
- i=idx.get(); actlabel.config(text="ACT "+ACT[i]); combo.current(i); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
+ i=idx.get(); actlabel.config(text="ACT "+ACT[i]+"  ·  "+tr('CURRENT AREA')); combo.set(D[i][0]); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
  for j,t in enumerate(D[i][1]):
   kind=GUIDE[i]['tasks'][j]['kind']
   if fast.get() and kind=='optional':continue
-  k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#999999' if v.get() else {'optional':'#82b5ef','permanent':'#81d69b','gem':'#c6a0f6','normal':'#e5c28d'}[kind]
-  row=tk.Frame(tasks,bg='#211c18'); row.pack(fill='x',pady=2)
-  c=tk.Checkbutton(row,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#302720',fg=color,activeforeground=color,highlightthickness=0,bd=0); c.var=v;c.pack(side='left',anchor='n')
+  k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#a99c8e' if v.get() else '#f2e9db'
+  row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x');line=tk.Frame(row,bg='#211c18');line.pack(fill='x')
+  c=tk.Checkbutton(line,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
+  content=tk.Frame(line,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
   label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
   if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
-  label=tk.Label(row,text=label_text,bg='#211c18',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'normal'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=2);label.pack(side='left',fill='x',expand=True);row.label=label
+  label=tk.Label(content,text=label_text,bg='#211c18',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
+  detail=tk.Label(content,text=tr({'normal':'Main objective','optional':'Optional','permanent':'Permanent reward','gem':'Gem reward'}[kind]),bg='#211c18',fg='#c0b1a0',font=('Segoe UI',max(8,font_size.get()-2)),anchor='w');detail.pack(fill='x');detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
   label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
- done=sum(bool(checks.get(f'{q}:{j}')) for q,d in enumerate(D) if ACT[q]==ACT[i] for j,t in enumerate(d[1])); total=sum(len(d[1]) for q,d in enumerate(D) if ACT[q]==ACT[i]); progress.config(text=f'{done}/{total}'+tr(' objectives'));save();schedule_fit()
+  ttk.Separator(row,orient='horizontal').pack(fill='x')
+ visible=[j for j,t in enumerate(D[i][1]) if not (fast.get() and GUIDE[i]['tasks'][j]['kind']=='optional')];done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit()
 def mark(k,v):checks[k]=v.get();render()
 def move(i):
  global frontier
@@ -109,7 +119,8 @@ def fit():
  fit_job=None
  if manual.get() or locked.get():return
  height=min(max(65,tasks.winfo_reqheight()),max(150,root.winfo_screenheight()-380))
- if int(canvas.cget('height'))!=height:canvas.configure(height=height)
+ if int(canvas.cget('height'))!=height:
+  canvas.configure(height=height);root.update_idletasks()
  target=min(root.winfo_screenheight()-80,max(260,f.winfo_reqheight()))
  if abs(root.winfo_height()-target)>2:root.geometry(f'{max(320,root.winfo_width())}x{target}')
  root.after(100,save)
@@ -149,14 +160,16 @@ def toggle_options():
   options.deiconify(); options.lift()
  else: options.withdraw()
 header=ttk.Frame(f);header.pack(fill='x')
-actlabel=ttk.Label(header,foreground='#d9b477',font=('Georgia',12,'bold'));actlabel.pack(side='left')
+actlabel=ttk.Label(header,style='Heading.TLabel');actlabel.pack(side='left')
 for w in (header,actlabel):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
 ttk.Button(header,text='×',width=3,style='Icon.TButton',command=root.destroy).pack(side='right')
 ttk.Button(header,text='⚙',width=3,style='Icon.TButton',command=toggle_options).pack(side='right')
 lock_button=ttk.Button(header,width=3,style='Icon.TButton',command=toggle_lock);lock_button.pack(side='right')
-combo=ttk.Combobox(f,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(fill='x',pady=(4,0));combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
-footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=6);nxt=ttk.Label(footer,foreground='#d9b477',wraplength=360);nxt.pack(anchor='w');progress=ttk.Label(footer);progress.pack(anchor='w');bar=ttk.Frame(footer);bar.pack(fill='x',pady=4);ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left');ttk.Button(bar,text='Next ›',command=lambda:move(idx.get()+1)).pack(side='right');ttk.Label(footer,textvariable=status,wraplength=360,foreground='#aab3c2').pack(anchor='w')
+ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,5))
+combo=ttk.Combobox(f,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(fill='x',pady=(0,8));combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
+objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right');ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,0))
+footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0));ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(8,6));ttk.Label(footer,textvariable=status,wraplength=360,foreground='#c0b1a0',font=('Segoe UI',9)).pack(anchor='w')
 # Windows global hotkey, no keyboard hook or game injection.
 if os.name=='nt':
  import ctypes
@@ -177,29 +190,47 @@ update_lock_controls()
 for w in (header,actlabel):w.bind('<ButtonRelease-1>',lambda e:save())
 if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_configure(fill='both',expand=True)
 options=tk.Toplevel(root)
-options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.resizable(False,False); options.protocol('WM_DELETE_WINDOW',options.withdraw)
-settings=ttk.Frame(options,padding=14); settings.pack(fill='both',expand=True)
-if GUIDE_META:
- ttk.Label(settings,text=f"Guide {GUIDE_META.get('guide_version','')} · game data {GUIDE_META.get('game_version','')} · reviewed {GUIDE_META.get('reviewed_on','')}",wraplength=340,justify='left').pack(anchor='w',pady=(0,8))
- ttk.Label(settings,text='⚠ marks reward or route claims needing in-game confirmation.',wraplength=340,justify='left',foreground='#e5c28d').pack(anchor='w',pady=(0,8))
+options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'440x{min(780,root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
+settings_canvas=tk.Canvas(options,bg='#211c18',highlightthickness=0);settings_scroll=ttk.Scrollbar(options,orient='vertical',command=settings_canvas.yview);settings_canvas.configure(yscrollcommand=settings_scroll.set);settings_scroll.pack(side='right',fill='y');settings_canvas.pack(side='left',fill='both',expand=True)
+settings=ttk.Frame(settings_canvas,padding=18);settings_window=settings_canvas.create_window((0,0),window= settings,anchor='nw');settings.bind('<Configure>',lambda e:settings_canvas.configure(scrollregion=settings_canvas.bbox('all')));settings_canvas.bind('<Configure>',lambda e:settings_canvas.itemconfigure(settings_window,width=e.width))
+def reveal_setting_focus(event):
+ widget=event.widget
+ if widget.winfo_toplevel()!=options:return
+ top=widget.winfo_rooty()-settings_canvas.winfo_rooty();bottom=top+widget.winfo_height();height=settings_canvas.winfo_height()
+ if top<0 or bottom>height:
+  total=settings.winfo_reqheight();offset=settings_canvas.canvasy(0)+(top if top<0 else bottom-height);settings_canvas.yview_moveto(max(0,offset)/max(1,total))
+options.bind_all('<FocusIn>',reveal_setting_focus,add='+')
 localized=[]
+localized.append((objective_title,'OBJECTIVES'))
 for w,original in zip(bar.winfo_children(),('‹ Previous','Next ›')): localized.append((w,original))
 UI.update({'‹ Previous':'‹ Précédent','Next ›':'Suivant ›'})
-langrow=ttk.Frame(settings);langrow.pack(fill='x',pady=(0,10));ttk.Label(langrow,text='Language / Langue').pack(side='left'); selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
-def setting(cls,text,**kw):
- w=cls(settings,text=tr(text),**kw);localized.append((w,text));w.pack(fill='x' if cls==ttk.Button else 'none',anchor='w',pady=3)
+def local_label(parent,text,**kw):
+ w=ttk.Label(parent,text=tr(text),**kw);localized.append((w,text));return w
+settings_header=ttk.Frame(settings);settings_header.pack(fill='x');local_label(settings_header,'Settings',font=('Georgia',19,'bold')).pack(side='left');done_button=ttk.Button(settings_header,text=tr('Done'),command=options.withdraw);done_button.pack(side='right');localized.append((done_button,'Done'));ttk.Separator(settings,orient='horizontal').pack(fill='x',pady=(10,4))
+def group(text):local_label(settings,text,style='Heading.TLabel').pack(anchor='w',pady=(14,5))
+def setting(text,description,variable,command):
+ row=ttk.Frame(settings);row.pack(fill='x',pady=4);toggle=ttk.Checkbutton(row,variable=variable,command=command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
+group('GUIDE')
+langrow=ttk.Frame(settings);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
+setting('Hide optional objectives','Show only essential objectives',fast,render)
+group('AREA DETECTION')
+setting('Automatic detection','Follow areas from Client.txt',auto,save)
+setting('Prevent backward tracking','Keep your place when revisiting areas',backward,save)
+choose_button=ttk.Button(settings,text=tr('Choose Client.txt…'),command=choose);choose_button.pack(fill='x',pady=4);localized.append((choose_button,'Choose Client.txt…'))
+group('WINDOW')
+setting('Fit window to content','Automatically adjust height up to the screen limit',fit_enabled,auto_size)
 
 UI.update({'Reset campaign':'Réinitialiser la campagne','Clear all checked objectives and restart at Riverbank? Settings will be kept.':'Effacer toutes les cases cochées et recommencer à Riverbank ? Les réglages seront conservés.','Campaign reset — waiting for next area':'Campagne réinitialisée — en attente de la prochaine zone'})
-setting(ttk.Button,'Select Client.txt',command=choose)
-setting(ttk.Button,'Reset campaign',command=reset_campaign)
-setting(ttk.Checkbutton,'Prevent backward tracking',variable=backward,command=save)
-setting(ttk.Checkbutton,'Fit window to content',variable=fit_enabled,command=auto_size)
-setting(ttk.Checkbutton,'Automatic detection',variable=auto,command=save)
-setting(ttk.Checkbutton,'Hide optional objectives',variable=fast,command=render)
 opacity=ttk.Frame(settings);opacity.pack(fill='x',pady=5);ol=ttk.Label(opacity,text=tr('Opacity'));ol.pack(side='left');localized.append((ol,'Opacity'));ttk.Scale(opacity,from_=0.55,to=1.0,value=float(state.get('opacity',0.94)),command=lambda v:(root.attributes('-alpha',float(v)),save())).pack(side='right',fill='x',expand=True)
 def change_font(delta):
  font_size.set(max(9,min(18,font_size.get()+delta)));render()
 fonts=ttk.Frame(settings);fonts.pack(fill='x',pady=5);fl=ttk.Label(fonts,text=tr('Text size'));fl.pack(side='left');localized.append((fl,'Text size'));ttk.Button(fonts,text='+',width=3,command=lambda:change_font(1)).pack(side='right');ttk.Label(fonts,textvariable=font_size,width=3,anchor='center').pack(side='right');ttk.Button(fonts,text='−',width=3,command=lambda:change_font(-1)).pack(side='right')
+group('CAMPAIGN')
+reset_button=ttk.Button(settings,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
+setup_button=ttk.Button(settings,text=tr('Setup / Welcome'),command=lambda:open_setup());setup_button.pack(fill='x',pady=4);localized.append((setup_button,'Setup / Welcome'))
+if GUIDE_META:
+ ttk.Label(settings,text=f"Guide {GUIDE_META.get('guide_version','')} · {GUIDE_META.get('game_version','')} · {GUIDE_META.get('reviewed_on','')}",style='Muted.TLabel',wraplength=340).pack(anchor='w',pady=(8,0))
+ local_label(settings,'⚠ marks claims needing in-game confirmation.',style='Muted.TLabel',wraplength=340).pack(anchor='w')
 UI.update({'Fit window to content':'Adapter la fenêtre au contenu','Waiting for Client.txt — launch the game once':'En attente de Client.txt — lance le jeu une première fois'})
 
 def valid_log(path):
@@ -237,23 +268,26 @@ def discover_logs(install_type):
 
 UI.update({'Setup / Welcome':'Configuration / Bienvenue','Invalid Client.txt':'Fichier Client.txt inaccessible ou incorrect','Welcome to Woah!':'Bienvenue sur Woah !','Choose your language and select the PoE2 log to enable automatic area detection.':'Choisis ta langue et sélectionne le journal PoE2 pour activer la détection automatique.','Steam: Library > Path of Exile 2 > Manage > Browse local files > logs > Client.txt':'Steam : Bibliothèque > Path of Exile 2 > Gérer > Parcourir les fichiers locaux > logs > Client.txt','Standalone: open your game installation folder > logs > Client.txt':'Client indépendant : ouvre le dossier du jeu > logs > Client.txt','Search automatically':'Rechercher automatiquement','Browse manually':'Parcourir manuellement','Finish setup':'Terminer la configuration','Continue without detection':'Continuer sans détection','No file found. Browse manually.':'Aucun fichier trouvé. Sélectionne-le manuellement.','Select a detected file or browse manually.':'Sélectionne un fichier détecté ou parcours les dossiers.','Select a readable Client.txt first.':'Sélectionne d’abord un Client.txt accessible.'})
 UI.update({'Choose your installation and game folder to enable automatic area detection.':'Choisis ton installation et le dossier du jeu pour activer la détection automatique.','Installation type':'Type d’installation','Game installation folder':'Dossier d’installation du jeu','Browse folder':'Choisir un dossier','No installation found. Browse for the game folder.':'Installation introuvable. Choisis le dossier du jeu.','Choose an installation folder first.':'Choisis d’abord un dossier d’installation.','Log found and ready.':'Journal trouvé et prêt.','Log not created yet. Launch the game once; Woah will connect automatically.':'Journal pas encore créé. Lance le jeu une fois ; Woah se connectera automatiquement.','Select a readable game installation folder.':'Choisis un dossier d’installation du jeu accessible.'})
+UI.update({'Welcome!':'Bienvenue !','Log not created yet. Launch the game once; the helper will connect automatically.':'Journal pas encore créé. Lance le jeu une fois ; l’assistant se connectera automatiquement.'})
 setup=None
 def open_setup():
  global setup
  if setup is not None and setup.winfo_exists():setup.lift();return
- setup=tk.Toplevel(root);setup.title('Woah — Setup / Configuration');setup.configure(bg='#211c18');setup.attributes('-topmost',True);setup.resizable(False,False)
+ setup=tk.Toplevel(root);setup.title('poe2-woah-helper — Setup / Configuration');setup.configure(bg='#211c18');setup.attributes('-topmost',True);setup.resizable(False,False)
  body=ttk.Frame(setup,padding=18);body.pack(fill='both',expand=True)
- try:
-  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png')));ttk.Label(body,image=setup.logo).pack()
- except tk.TclError:pass
  widgets=[]
+ intro=ttk.Frame(body);intro.pack(fill='x')
+ try:
+  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png'))).subsample(2,2);ttk.Label(intro,image=setup.logo).pack(side='left',padx=(0,14))
+ except tk.TclError:pass
+ intro_text=ttk.Frame(intro);intro_text.pack(side='left',fill='x',expand=True)
+ welcome=ttk.Label(intro_text,text=tr('Welcome!'),font=('Georgia',17,'bold'));welcome.pack(anchor='w');widgets.append((welcome,'Welcome!'))
+ subtitle=ttk.Label(intro_text,text=tr('Choose your installation and game folder to enable automatic area detection.'),style='Muted.TLabel',wraplength=265,justify='left');subtitle.pack(anchor='w',pady=(5,0));widgets.append((subtitle,'Choose your installation and game folder to enable automatic area detection.'))
+ ttk.Separator(body,orient='horizontal').pack(fill='x',pady=(12,8))
  def label(text):
   w=ttk.Label(body,text=tr(text),wraplength=460,justify='left');w.pack(fill='x',pady=4);widgets.append((w,text))
- def button(text,command):
-  w=ttk.Button(body,text=tr(text),command=command);w.pack(fill='x',pady=3);widgets.append((w,text))
- label('Welcome to Woah!')
- lang=ttk.Combobox(body,textvariable=language,values=('en','fr'),state='readonly',width=8);lang.pack()
- label('Choose your installation and game folder to enable automatic area detection.')
+ label('Language / Langue')
+ lang=ttk.Combobox(body,textvariable=language,values=('en','fr'),state='readonly',width=8);lang.pack(fill='x')
  label('Installation type')
  install_type=tk.StringVar(value='Steam');kind=ttk.Combobox(body,textvariable=install_type,values=('Steam','Standalone'),state='readonly');kind.pack(fill='x')
  label('Game installation folder')
@@ -264,11 +298,11 @@ def open_setup():
   found=[str(Path(p).parent.parent) for p in discover_logs(install_type.get())];paths.configure(values=found)
   if found:selected.set(found[0])
   else:selected.set('')
-  note.set(tr('Log found and ready.' if found and valid_log(str(Path(found[0])/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; Woah will connect automatically.' if found else 'No installation found. Browse for the game folder.'))
+  note.set(tr('Log found and ready.' if found and valid_log(str(Path(found[0])/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.' if found else 'No installation found. Browse for the game folder.'))
  def browse():
   path=filedialog.askdirectory(parent=setup,title=tr('Game installation folder'))
   if path:
-   selected.set(path);note.set(tr('Log found and ready.' if valid_log(str(Path(path)/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; Woah will connect automatically.'))
+   selected.set(path);note.set(tr('Log found and ready.' if valid_log(str(Path(path)/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.'))
  def finish():
   global log,pos,carry
   if not selected.get() or not Path(selected.get()).is_dir():note.set(tr('Select a readable game installation folder.'));return
@@ -278,14 +312,19 @@ def open_setup():
  def change(event=None):
   switch_language()
   for w,t in widgets:w.configure(text=tr(t))
-  if selected.get():note.set(tr('Log found and ready.' if valid_log(str(Path(selected.get())/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; Woah will connect automatically.'))
+  if selected.get():note.set(tr('Log found and ready.' if valid_log(str(Path(selected.get())/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.'))
+  else:note.set(tr('No installation found. Browse for the game folder.'))
  lang.bind('<<ComboboxSelected>>',change)
  kind.bind('<<ComboboxSelected>>',lambda e:search())
- button('Search automatically',search);button('Browse folder',browse);button('Finish setup',finish);button('Continue without detection',skip)
+ actions=ttk.Frame(body);actions.pack(fill='x',pady=(4,0))
+ for text,command in (('Search automatically',search),('Browse folder',browse)):
+  w=ttk.Button(actions,text=tr(text),command=command);w.pack(side='left',fill='x',expand=True,padx=3);widgets.append((w,text))
+ final_actions=ttk.Frame(body);final_actions.pack(fill='x',pady=(12,0))
+ for text,command,button_style in (('Continue without detection',skip,'TButton'),('Finish setup',finish,'Primary.TButton')):
+  w=ttk.Button(final_actions,text=tr(text),command=command,style=button_style);w.pack(side='left',fill='x',expand=True,padx=3);widgets.append((w,text))
  if not selected.get():search()
  setup.lift()
 
-setting(ttk.Button,'Setup / Welcome',command=open_setup)
 for w,original in localized:w.configure(text=tr(original))
 render();root.deiconify();root.lift();root.after(300,poll)
 if not state.get('setup_done',bool(log)):root.after(500,open_setup)

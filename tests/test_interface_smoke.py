@@ -4,6 +4,7 @@ import runpy
 import tempfile
 import tkinter as tk
 from pathlib import Path
+from types import SimpleNamespace
 
 with tempfile.TemporaryDirectory() as temporary:
     os.environ['APPDATA'] = temporary
@@ -11,22 +12,42 @@ with tempfile.TemporaryDirectory() as temporary:
     app = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'assistant.py'))
     root = app['root']
     root.update_idletasks()
+    assert app['objective_title'].cget('text') == 'OBJECTIVES'
+    assert app['tasks'].winfo_children()
+    app['checks']['0:0'] = True
+    app['render']()
+    assert app['progress'].cget('text').startswith('1 of ')
+    assert app['tasks'].winfo_children()[0].label.cget('font')
+    app['combo'].current(1)
+    app['combo'].event_generate('<<ComboboxSelected>>')
+    assert app['idx'].get() == 1
+    assert app['combo'].get() == app['D'][1][0]
+    app['move'](0)
     app['fit_enabled'].set(False)
     app['auto_size']()
     assert app['manual'].get()
     app['fit_enabled'].set(True)
     app['auto_size']()
     assert not app['manual'].get()
+    app['resize_start'](SimpleNamespace(x_root=100, y_root=100))
+    app['resize_move'](SimpleNamespace(x_root=120, y_root=120))
+    assert app['manual'].get() and not app['fit_enabled'].get()
+    app['fit_enabled'].set(True)
+    app['auto_size']()
     app['change_font'](1)
     assert app['font_size'].get() == 12
     app['language'].set('fr')
     app['switch_language']()
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
+    assert app['objective_title'].cget('text') == 'OBJECTIFS'
     app['language'].set('en')
     app['switch_language']()
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
+    app['options'].deiconify()
+    root.update_idletasks()
+    assert app['settings_canvas'].cget('scrollregion')
     game_log = Path(temporary) / 'game' / 'logs' / 'Client.txt'
     app['poll'].__globals__['log'] = str(game_log)
     app['poll']()
