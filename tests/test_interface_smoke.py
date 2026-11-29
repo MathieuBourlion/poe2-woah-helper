@@ -14,6 +14,12 @@ with tempfile.TemporaryDirectory() as temporary:
     root.update_idletasks()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
     assert app['tasks'].winfo_children()
+    for kind in ('normal', 'optional', 'permanent'):
+        app['move'](next(i for i, area in enumerate(app['GUIDE']) if any(t['kind'] == kind for t in area['tasks'])))
+        task_index = next(j for j, task in enumerate(app['GUIDE'][app['idx'].get()]['tasks']) if task['kind'] == kind)
+        row = app['tasks'].winfo_children()[task_index]
+        assert row.winfo_children()[0].cget('bg') == app['TASK_KINDS'][kind][1]
+    app['move'](0)
     app['checks']['0:0'] = True
     app['render']()
     assert app['progress'].cget('text').startswith('1 of ')
@@ -29,6 +35,13 @@ with tempfile.TemporaryDirectory() as temporary:
     app['fit_enabled'].set(True)
     app['auto_size']()
     assert not app['manual'].get()
+    app['locked'].set(True)
+    app['update_lock_controls']()
+    assert app['lock_status'].winfo_manager() == 'pack'
+    assert app['lock_status'].cget('text').strip() == 'LOCKED'
+    app['locked'].set(False)
+    app['update_lock_controls']()
+    assert not app['lock_status'].winfo_manager()
     app['resize_start'](SimpleNamespace(x_root=100, y_root=100))
     app['resize_move'](SimpleNamespace(x_root=120, y_root=120))
     assert app['manual'].get() and not app['fit_enabled'].get()

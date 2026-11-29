@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
-import json,re,os
+import json,re,os,math
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -19,9 +19,15 @@ DEFAULT_FIT_WINDOW_TO_CONTENT=True
 root=tk.Tk(); root.title('PoE2 Leveling Assistant V3.1 FR/EN'); root.geometry(state.get('geometry','420x420+80+80')); root.overrideredirect(True); root.configure(bg='#211c18'); root.attributes('-topmost',True)
 try:root.iconbitmap(default=str(Path(__file__).with_name('assistant.ico')))
 except tk.TclError:pass
-style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('Icon.TButton',padding=2,background='#211c18',borderwidth=0); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db')
+style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
+TASK_KINDS={
+ 'normal':('Main objective','#dfbf8c','#493821'),
+ 'optional':('Optional','#a8c5dc','#283b4a'),
+ 'permanent':('Permanent reward','#a8d6a3','#294330'),
+ 'gem':('Gem reward','#cbb7e8','#403259'),
+}
 f=ttk.Frame(root,padding=10); f.pack(fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",DEFAULT_AUTO_DETECTION)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
 font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); tasks.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
@@ -32,7 +38,7 @@ def scroll_wheel(event):
   clamp_settings_scroll()
 root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
-UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
+UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 def switch_language(event=None):
@@ -47,13 +53,14 @@ def render():
   kind=GUIDE[i]['tasks'][j]['kind']
   if fast.get() and kind=='optional':continue
   k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#a99c8e' if v.get() else '#f2e9db'
-  row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x');line=tk.Frame(row,bg='#211c18');line.pack(fill='x')
+  kind_text,kind_color,kind_background=TASK_KINDS[kind]
+  row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x');accent=tk.Frame(row,bg=kind_color,width=3);accent.pack(side='left',fill='y',padx=(0,7));accent.pack_propagate(False);line=tk.Frame(row,bg='#211c18');line.pack(side='left',fill='x',expand=True)
   c=tk.Checkbutton(line,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
   content=tk.Frame(line,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
   label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
   if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
   label=tk.Label(content,text=label_text,bg='#211c18',fg=color,font=('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold'),wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
-  detail=tk.Label(content,text=tr({'normal':'Main objective','optional':'Optional','permanent':'Permanent reward','gem':'Gem reward'}[kind]),bg='#211c18',fg='#c0b1a0',font=('Segoe UI',max(8,font_size.get()-2)),anchor='w');detail.pack(fill='x');detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+  detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
   label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
   ttk.Separator(row,orient='horizontal').pack(fill='x')
  visible=[j for j,t in enumerate(D[i][1]) if not (fast.get() and GUIDE[i]['tasks'][j]['kind']=='optional')];done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit()
@@ -153,7 +160,11 @@ def resized(e):
 canvas.bind('<Configure>',resized)
 def update_lock_controls():
  is_locked=locked.get()
- lock_button.configure(text='🔒' if is_locked else '🔓')
+ lock_button.redraw('lock' if is_locked else 'unlock',active=is_locked)
+ if is_locked:
+  lock_status.configure(text='  '+tr('Locked').upper()+'  ')
+  lock_status.pack(side='right',padx=(0,6))
+ else:lock_status.pack_forget()
  grip.configure(fg='#806b4d' if is_locked else '#e5c28d',cursor='arrow' if is_locked else ('size_nw_se' if os.name=='nt' else 'bottom_right_corner'))
 def toggle_lock():
  locked.set(not locked.get())
@@ -164,13 +175,58 @@ def toggle_options():
  if options.state()=='withdrawn':
   options.deiconify(); options.lift()
  else: options.withdraw()
+
+# Draw the title-bar controls instead of relying on platform emoji glyphs.  Windows
+# renders the lock, gear and close emoji with different colours and baselines.
+def icon_button(parent,icon,command):
+ canvas=tk.Canvas(parent,width=28,height=28,bg='#211c18',highlightthickness=0,bd=0,takefocus=1,cursor='hand2')
+ state={'hover':False,'focus':False,'icon':icon,'active':False}
+ def redraw(icon=None,active=None):
+  if icon is not None:state['icon']=icon
+  if active is not None:state['active']=active
+  canvas.delete('all')
+  active=state['active']
+  if active or state['hover'] or state['focus']:
+   canvas.create_rectangle(2,2,26,26,fill='#694a2c' if active else '#302720',outline='#dfbf8c' if active else '#66513a',width=2 if active else 1)
+  color='#fff0c7' if active else ('#f0c98e' if state['hover'] or state['focus'] else '#b89769')
+  kind=state['icon']
+  if kind in ('lock','unlock'):
+   if kind=='lock':canvas.create_arc(8,5,20,17,start=0,extent=180,style='arc',outline=color,width=2)
+   else:
+    canvas.create_arc(7,5,19,17,start=25,extent=235,style='arc',outline=color,width=2)
+    canvas.create_line(18,11,22,11,fill=color,width=2)
+   canvas.create_rectangle(7,12,21,22,outline=color,width=2)
+   canvas.create_oval(13,15,15,17,fill=color,outline=color)
+   canvas.create_line(14,17,14,20,fill=color,width=2)
+  elif kind=='settings':
+   for angle in range(0,360,45):
+    x=math.cos(math.radians(angle));y=math.sin(math.radians(angle))
+    canvas.create_line(14+x*6,14+y*6,14+x*9,14+y*9,fill=color,width=2)
+   canvas.create_oval(8,8,20,20,outline=color,width=2)
+   canvas.create_oval(12,12,16,16,outline=color,width=2)
+  else:
+   canvas.create_line(9,9,19,19,fill=color,width=2)
+   canvas.create_line(19,9,9,19,fill=color,width=2)
+ def set_hover(value):
+  state['hover']=value;redraw()
+ canvas.bind('<Enter>',lambda event:set_hover(True))
+ canvas.bind('<Leave>',lambda event:set_hover(False))
+ canvas.bind('<FocusIn>',lambda event:(state.__setitem__('focus',True),redraw()))
+ canvas.bind('<FocusOut>',lambda event:(state.__setitem__('focus',False),redraw()))
+ canvas.bind('<Button-1>',lambda event:command())
+ canvas.bind('<Return>',lambda event:command())
+ canvas.bind('<space>',lambda event:command())
+ canvas.redraw=redraw
+ redraw()
+ return canvas
 header=ttk.Frame(f);header.pack(fill='x')
 actlabel=ttk.Label(header,style='Heading.TLabel');actlabel.pack(side='left')
 for w in (header,actlabel):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
-ttk.Button(header,text='×',width=3,style='Icon.TButton',command=root.destroy).pack(side='right')
-ttk.Button(header,text='⚙',width=3,style='Icon.TButton',command=toggle_options).pack(side='right')
-lock_button=ttk.Button(header,width=3,style='Icon.TButton',command=toggle_lock);lock_button.pack(side='right')
+close_button=icon_button(header,'close',root.destroy);close_button.pack(side='right')
+settings_button=icon_button(header,'settings',toggle_options);settings_button.pack(side='right',padx=2)
+lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='right',padx=(0,2))
+lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
 ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,5))
 combo=ttk.Combobox(f,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(fill='x',pady=(0,8));combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right');ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,0))
