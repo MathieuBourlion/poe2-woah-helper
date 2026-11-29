@@ -208,8 +208,19 @@ def local_label(parent,text,**kw):
  w=ttk.Label(parent,text=tr(text),**kw);localized.append((w,text));return w
 settings_header=ttk.Frame(settings);settings_header.pack(fill='x');local_label(settings_header,'Settings',font=('Georgia',19,'bold')).pack(side='left');done_button=ttk.Button(settings_header,text=tr('Done'),command=options.withdraw);done_button.pack(side='right');localized.append((done_button,'Done'));ttk.Separator(settings,orient='horizontal').pack(fill='x',pady=(10,4))
 def group(text):local_label(settings,text,style='Heading.TLabel').pack(anchor='w',pady=(14,5))
+def settings_toggle(parent,variable,command):
+ canvas=tk.Canvas(parent,width=18,height=18,bg='#211c18',highlightthickness=0,bd=0,takefocus=1,cursor='hand2')
+ def redraw(*_):
+  canvas.delete('all');canvas.create_rectangle(2,2,15,15,fill='#f2e9db',outline='#c0b1a0')
+  if variable.get():
+   canvas.create_line(5,9,8,12,13,6,fill='#211c18',width=2)
+ def invoke(event=None):
+  variable.set(not variable.get());command()
+ canvas.bind('<Button-1>',invoke);canvas.bind('<Return>',invoke);canvas.bind('<space>',invoke)
+ canvas.invoke=invoke;variable.trace_add('write',redraw);redraw()
+ return canvas
 def setting(text,description,variable,command):
- row=ttk.Frame(settings);row.pack(fill='x',pady=4);toggle=ttk.Checkbutton(row,variable=variable,command=command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
+ row=ttk.Frame(settings);row.pack(fill='x',pady=4);toggle=settings_toggle(row,variable,command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
 group('GUIDE')
 langrow=ttk.Frame(settings);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
 setting('Hide optional objectives','Show only essential objectives',fast,render)
