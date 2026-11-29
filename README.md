@@ -12,16 +12,22 @@ When Windows shows a SmartScreen warning for an unsigned download, select **More
 
 ## How to use it
 
+The images below are design mockups; the Windows app's controls and layout may differ slightly.
+
 1. Start the EXE. In setup, choose your language and whether you use **Steam** or **Standalone**. Search for the installation or browse to the Path of Exile 2 game folder, then select **Finish setup**. If the game is not installed yet, choose **Continue without detection** and return to **Settings → Setup / Welcome** later.
+
+   ![Setup mockup showing the language, installation type and game folder](docs/setup.png)
+
 2. If you haven't launched the game yet, the log may not exist. Woah remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
 3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically.
+
+   ![Overlay mockup showing the area selector, objectives and navigation](docs/overlay.png)
+
 4. Press `F8` to show or hide the helper. Open the gear menu to adjust text size with − and +, opacity, and other settings. With **Fit window to content** enabled, the window adjusts its height up to the screen limit and scrolls longer lists. Turn it off to keep a manual size; dragging the corner grip also turns it off. Lock the window to prevent accidental moves or resizing.
 
+   ![Settings mockup showing text size, automatic fit and other options](docs/settings.png)
+
 English and French are available in the settings window.
-
-![Design mockups showing the overlay, settings and setup](docs/design-mockups.png)
-
-The image is a design mockup; the Windows app's controls and layout may differ slightly.
 
 ## Building the EXE (maintainers)
 
