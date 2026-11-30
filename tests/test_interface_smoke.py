@@ -5,6 +5,7 @@ import tempfile
 import tkinter as tk
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 with tempfile.TemporaryDirectory() as temporary:
     os.environ['APPDATA'] = temporary
@@ -68,9 +69,14 @@ with tempfile.TemporaryDirectory() as temporary:
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
     assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
-    *preset_buttons, confirmation = regex_content.winfo_children()
+    *preset_buttons, custom_button, confirmation = regex_content.winfo_children()
     assert [button.cget('text') for button in preset_buttons] == ['Speed boots', 'Life', 'Spirit']
     assert len({button.winfo_y() for button in preset_buttons}) == 1
+    assert custom_button.winfo_y() > preset_buttons[0].winfo_y()
+    assert custom_button.cget('text') == 'Define custom ↗'
+    with patch('webbrowser.open_new_tab') as open_tab:
+        custom_button.invoke()
+        open_tab.assert_called_once_with('https://poe2.re/vendor')
     assert confirmation.cget('text') == ''
     for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
         assert copy_button.cget('image')
@@ -133,8 +139,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil regex' in regex_button.cget('text')
-    *french_presets, confirmation = regex_content.winfo_children()
+    *french_presets, custom_button, confirmation = regex_content.winfo_children()
     assert [button.cget('text') for button in french_presets] == ['Bottes rapides', 'Vie', 'Esprit']
+    assert custom_button.cget('text') == 'Créer une regex ↗'
     french_presets[-1].invoke()
     assert root.clipboard_get() == '"o sp"'
     assert confirmation.cget('text') == 'Copiée — colle-la dans le jeu.'
