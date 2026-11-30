@@ -31,27 +31,20 @@ except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
-style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
+style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 style.configure('Overlay.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
 style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],
  background=[('pressed','#302720'),('active','#302720')],
  bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
-style.layout('Overlay.Vertical.TScrollbar',[
+style.layout('Vertical.TScrollbar',[
  ('Vertical.Scrollbar.trough',{'sticky':'ns','children':[('Vertical.Scrollbar.thumb',{'sticky':'nswe'})]})
 ])
-style.configure('Overlay.Vertical.TScrollbar',background='#806e58',troughcolor='#302720',
+style.configure('Vertical.TScrollbar',background='#806e58',troughcolor='#302720',
  bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0)
-style.map('Overlay.Vertical.TScrollbar',background=[('pressed','#a68e71'),('active','#a68e71')],
+style.map('Vertical.TScrollbar',background=[('pressed','#a68e71'),('active','#a68e71')],
  lightcolor=[('pressed','#a68e71'),('active','#a68e71')],
  darkcolor=[('pressed','#a68e71'),('active','#a68e71')])
 style.configure('ComboboxPopdownFrame',bordercolor='#66513a')
-
-def style_dropdown(combo):
- # Tk creates the popdown scrollbar separately from the combobox.
- popdown=combo.tk.call('ttk::combobox::PopdownWindow',combo)
- scrollbar=f'{popdown}.f.sb'
- if combo.tk.call('winfo','exists',scrollbar):
-  combo.tk.call(scrollbar,'configure','-style','Overlay.Vertical.TScrollbar')
 
 style.configure('Objective.TCheckbutton',background='#211c18',indicatorsize=14,
  indicatormargin=(0,0,8,0),indicatorbackground='#211c18',indicatorforeground='#211c18',
@@ -301,7 +294,6 @@ def render_tool_panel():
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
  preset=ttk.Combobox(tool_content,state='readonly',style='Overlay.TCombobox',values=[tr(name) for name, pattern in REGEX_PRESETS])
- preset.configure(postcommand=lambda:style_dropdown(preset))
  preset.current(regex_selection)
  preset.pack(fill='x',pady=(0,8))
  preset.bind('<<ComboboxSelected>>',lambda event:select_regex(event.widget))
@@ -375,7 +367,6 @@ lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='righ
 lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
 actlabel=ttk.Label(header,style='Muted.TLabel',anchor='w')
 combo=ttk.Combobox(header,state='readonly',style='Overlay.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)])
-combo.configure(postcommand=lambda:style_dropdown(combo))
 combo.pack(side='left',fill='x',expand=True,padx=(0,8))
 combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 area_source=ttk.Label(f,style='Muted.TLabel',anchor='w')

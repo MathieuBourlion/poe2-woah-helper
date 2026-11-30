@@ -26,7 +26,11 @@ with tempfile.TemporaryDirectory() as temporary:
     root.tk.call('ttk::combobox::Post', app['combo'])
     root.update()
     dropdown_scrollbar = str(app['combo']) + '.popdown.f.sb'
-    assert root.tk.call(dropdown_scrollbar, 'cget', '-style') == 'Overlay.Vertical.TScrollbar'
+    for scrollbar in (dropdown_scrollbar, app['scroll'], app['settings_scroll']):
+        assert str(root.tk.call(scrollbar, 'cget', '-orient')) == 'vertical'
+        assert not root.tk.call(scrollbar, 'cget', '-style')
+    scrollbar_layout = app['style'].layout('Vertical.TScrollbar')
+    assert scrollbar_layout[0][1]['children'] == [('Vertical.Scrollbar.thumb', {'sticky': 'nswe'})]
     assert root.tk.call('winfo', 'ismapped', dropdown_scrollbar)
     assert app['style'].lookup('Overlay.TCombobox', 'background', ('pressed',)) == '#302720'
     root.tk.call('ttk::combobox::Unpost', app['combo'])
