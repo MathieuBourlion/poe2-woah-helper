@@ -35,7 +35,7 @@ style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 style.configure('Overlay.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
 style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],
  background=[('pressed','#302720'),('active','#302720')],
- bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
+ bordercolor=[('pressed','#dfbf8c'),('active','#66513a')])
 style.layout('Vertical.TScrollbar',[
  ('Vertical.Scrollbar.trough',{'sticky':'ns','children':[('Vertical.Scrollbar.thumb',{'sticky':'nswe'})]})
 ])

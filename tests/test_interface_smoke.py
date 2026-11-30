@@ -53,6 +53,7 @@ with tempfile.TemporaryDirectory() as temporary:
     app['combo'].current(1)
     app['combo'].event_generate('<<ComboboxSelected>>')
     assert app['idx'].get() == 1
+    assert app['style'].lookup('Overlay.TCombobox', 'bordercolor', ('focus', 'readonly')) == '#211c18'
     assert app['previous'].cget('text') == '‹ ' + app['D'][0][0]
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
     regex_button, _, regex_content = app['tool_sections']['regex']
