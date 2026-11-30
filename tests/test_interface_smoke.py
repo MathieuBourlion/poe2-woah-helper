@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert not app['actlabel'].cget('text')
     assert app['previous'].cget('state') == 'disabled'
     assert app['nxt'].cget('text') == app['D'][1][0] + ' ›'
+    assert app['fit_enabled'].get()
     assert app['area_source'].cget('text') == 'Manual'
     assert all(app[name].winfo_manager() == 'pack' for name in ('lock_button', 'settings_button', 'close_button'))
     assert app['combo'].get().startswith('A1 · ')
@@ -81,6 +82,26 @@ with tempfile.TemporaryDirectory() as temporary:
     app['fit_enabled'].set(False)
     app['auto_size']()
     assert app['manual'].get()
+    root.geometry('420x600')
+    root.update()
+    objective_canvas = app['canvas']
+    assert app['tasks'].winfo_reqheight() < objective_canvas.winfo_height()
+    assert not app['scroll'].winfo_manager()
+    for delta in (120, -120):
+        app['scroll_wheel'](SimpleNamespace(widget=objective_canvas, delta=delta))
+        assert objective_canvas.canvasy(0) == 0
+    longest_area = max(range(len(app['GUIDE'])), key=lambda i: len(app['GUIDE'][i]['tasks']))
+    app['move'](longest_area)
+    root.geometry('420x260')
+    root.update()
+    assert app['scroll'].winfo_manager() == 'pack'
+    app['scroll_wheel'](SimpleNamespace(widget=objective_canvas, delta=-120))
+    assert objective_canvas.canvasy(0) > 0
+    root.geometry('420x600')
+    app['move'](0)
+    root.update()
+    assert not app['scroll'].winfo_manager()
+    assert objective_canvas.canvasy(0) == 0
     app['fit_enabled'].set(True)
     app['auto_size']()
     assert not app['manual'].get()

@@ -85,17 +85,23 @@ regex_selection=0
 regex_output=tk.StringVar(value=REGEX_PRESETS[regex_selection][1])
 regex_message=tk.StringVar()
 def update_task_scrollbar(event=None):
- if canvas.winfo_height() <= 1:return
- needs_scroll=tasks.winfo_reqheight()>canvas.winfo_height()+1
  global task_scroll_visible
+ viewport_height=canvas.winfo_height()
+ if viewport_height<=1:return
+ content_height=tasks.winfo_reqheight()
+ needs_scroll=content_height>viewport_height
+ # A scroll region shorter than the viewport lets Tk shift its contents away from the top.
+ canvas.configure(scrollregion=(0,0,canvas.winfo_width(),max(content_height,viewport_height)))
+ if not needs_scroll:canvas.yview_moveto(0)
  if needs_scroll==task_scroll_visible:return
  task_scroll_visible=needs_scroll
  if needs_scroll:scroll.pack(side='right',fill='y')
- else:scroll.pack_forget();canvas.yview_moveto(0)
-tasks.bind('<Configure>',lambda e:(canvas.configure(scrollregion=canvas.bbox('all')),update_task_scrollbar()))
+ else:scroll.pack_forget()
+tasks.bind('<Configure>',update_task_scrollbar)
 def scroll_wheel(event):
  if isinstance(event.widget,str):return
  target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
+ if target is canvas and tasks.winfo_reqheight()<=canvas.winfo_height():return
  target.yview_scroll(-int(event.delta/120),'units')
  if target is settings_canvas:
   clamp_settings_scroll()
