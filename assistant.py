@@ -474,6 +474,7 @@ UI.update({
  'Other tools':'Autres outils',
  'Item filter (sync to your account) ↗':'Filtre d’objets (synchroniser avec ton compte) ↗',
  'Crafting solver ↗':'Solveur de craft ↗',
+ 'Trade Tool ↗':'Outil de commerce ↗',
 })
 ttk.Separator(footer,orient='horizontal').pack(fill='x')
 other_tools_panel=ttk.Frame(footer);other_tools_panel.pack(fill='x')
@@ -486,6 +487,7 @@ other_tool_links=[]
 for label,url in (
  ('Item filter (sync to your account) ↗','https://poe2filter.com/presets'),
  ('Crafting solver ↗','https://poecraftingsolver.com/'),
+ ('Trade Tool ↗','https://kvan7.github.io/Exiled-Exchange-2/download'),
 ):
  link=ttk.Button(other_tools_content,text=tr(label),style='Regex.Tool.TButton',
   command=lambda url=url:webbrowser.open_new_tab(url))
