@@ -32,11 +32,10 @@ TASK_KINDS={
  'first_character':('1st character','#f5d58b','#5b4722'),
 }
 app_body=ttk.Frame(root); app_body.pack(fill='both',expand=True)
-tools_panel=ttk.Frame(app_body,padding=(0,10,10,10),width=310); tools_panel.pack_propagate(False)
 f=ttk.Frame(app_body,padding=10); f.pack(side='left',fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",DEFAULT_AUTO_DETECTION)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
 font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); task_scroll_visible=True
-tools_open=tk.BooleanVar(value=state.get('tools_open',False)); tool_mode=tk.StringVar(value='regex'); regex_terms=tk.StringVar(); regex_output=tk.StringVar(); regex_message=tk.StringVar()
+regex_terms=tk.StringVar(); regex_output=tk.StringVar(); regex_message=tk.StringVar()
 def update_task_scrollbar(event=None):
  if canvas.winfo_height() <= 1:return
  needs_scroll=tasks.winfo_reqheight()>canvas.winfo_height()+1
@@ -56,15 +55,22 @@ language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Build tool':'Outil de build','Create a regex from item text':'Créer une regex à partir du texte d’un objet','Separate alternatives with commas, for example: life, fire resistance':'Sépare les alternatives par des virgules, par exemple : vie, résistance au feu','Item text to find':'Texte d’objet à trouver','Create regex':'Créer la regex','Copy regex':'Copier la regex','Add item text first.':'Ajoute d’abord du texte d’objet.','Ready to copy and paste in the game.':'Prête à copier et coller dans le jeu.','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Predefined searches will be added here.':'Les recherches prédéfinies seront ajoutées ici.','Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.':'La planification de build arrivera plus tard. Elle utilisera un lien PoB ou un fichier .build pour suggérer les prochaines compétences, passifs, ascendances et équipements.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
+status.set(tr(status.get()))
 def switch_language(event=None):
+ current_status=status.get()
+ for english,french in UI.items():
+  if current_status.startswith(english) or current_status.startswith(french):
+   prefix=english if current_status.startswith(english) else french
+   status.set(tr(english)+current_status[len(prefix):]);break
  for w,original in localized:w.configure(text=tr(original))
- if 'tools_title' in globals():tools_title.configure(text=tr('TOOLS'))
- refresh_tool_selector();render_tool_panel();render()
+ for button,title,content in tool_sections.values():
+  button.configure(text=('▾ ' if content.winfo_manager() else '▸ ')+tr(title))
+ render_tool_panel();render()
 def save():
- try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'tools_open':tools_open.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
+ try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
- i=idx.get(); expected_level=GUIDE[i].get('expected_level',''); actlabel.config(text="ACT "+ACT[i]+"  ·  "+tr('CURRENT AREA')+("  ·  "+expected_level if expected_level else "")); combo.set(D[i][0]); combo.selection_clear(); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
+ i=idx.get(); combo.current(i); combo.selection_clear(); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
  for j,t in enumerate(D[i][1]):
   kind=GUIDE[i]['tasks'][j]['kind']
   if fast.get() and kind=='optional':continue
@@ -154,7 +160,9 @@ def fit():
  global fit_job
  fit_job=None
  if manual.get() or locked.get():return
- height=min(max(65,tasks.winfo_reqheight()),max(150,root.winfo_screenheight()-380))
+ root.update_idletasks()
+ other_height=app_body.winfo_reqheight()-canvas.winfo_reqheight()
+ height=min(max(65,tasks.winfo_reqheight()),max(65,root.winfo_screenheight()-80-other_height))
  if int(canvas.cget('height'))!=height:
   canvas.configure(height=height);root.update_idletasks()
  target=min(root.winfo_screenheight()-80,max(260,app_body.winfo_reqheight()))
@@ -201,13 +209,6 @@ def toggle_options():
   options.deiconify(); options.lift()
  else: options.withdraw()
 
-def tool_choice_labels():
- return {tr('Regex tool'):'regex',tr('Build tool'):'build'}
-def refresh_tool_selector():
- if 'tool_selector' not in globals():return
- choices=tool_choice_labels();tool_selector.configure(values=list(choices));tool_selector.set(next(label for label,value in choices.items() if value==tool_mode.get()))
-def choose_tool(event=None):
- tool_mode.set(tool_choice_labels().get(tool_selector.get(),'regex'));render_tool_panel()
 def create_regex():
  terms=[term.strip() for term in regex_terms.get().split(',') if term.strip()]
  if not terms:
@@ -221,38 +222,36 @@ def copy_regex():
  root.clipboard_clear();root.clipboard_append(regex_output.get());root.update()
  regex_message.set(tr('Copied — paste it in the game.'));render_tool_panel()
 def render_tool_panel():
- if 'tool_content' not in globals():return
- for child in tool_content.winfo_children():child.destroy()
- if tool_mode.get()=='regex':
-  ttk.Label(tool_content,text=tr('Create a regex from item text'),style='Heading.TLabel').pack(anchor='w',pady=(0,4))
-  ttk.Label(tool_content,text=tr('Separate alternatives with commas, for example: life, fire resistance'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(0,10))
-  ttk.Label(tool_content,text=tr('Item text to find')).pack(anchor='w')
-  terms_entry=ttk.Entry(tool_content,textvariable=regex_terms);terms_entry.pack(fill='x',pady=(3,8));terms_entry.bind('<Return>',lambda event:create_regex())
-  actions=ttk.Frame(tool_content);actions.pack(fill='x')
-  ttk.Button(actions,text=tr('Create regex'),command=create_regex).pack(side='left',fill='x',expand=True,padx=(0,3))
-  copy_button=ttk.Button(actions,text=tr('Copy regex'),command=copy_regex);copy_button.pack(side='right',fill='x',expand=True,padx=(3,0))
-  if not regex_output.get():copy_button.state(['disabled'])
-  ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,4))
-  output=ttk.Entry(tool_content,textvariable=regex_output,state='readonly',font=('Consolas',10));output.pack(fill='x')
-  ttk.Separator(tool_content,orient='horizontal').pack(fill='x',pady=(15,10))
-  ttk.Label(tool_content,text=tr('Predefined searches will be added here.'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w')
- else:
-  ttk.Label(tool_content,text=tr('Build tool'),style='Heading.TLabel').pack(anchor='w',pady=(0,4))
-  ttk.Label(tool_content,text=tr('Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w')
-def set_tools_panel_visibility(resize=False):
- f.pack_forget();tools_panel.pack_forget()
- if tools_open.get():
-  tools_panel.pack(side='right',fill='both');f.pack(side='left',fill='both',expand=True)
-  if 'tool_toggle' in globals():tool_toggle.configure(text='≪')
-  if resize:
-   root.update_idletasks();root.geometry(f'{root.winfo_width()+tools_panel.winfo_width()}x{root.winfo_height()}')
- else:
-  f.pack(side='left',fill='both',expand=True)
-  if 'tool_toggle' in globals():tool_toggle.configure(text='≫')
-  if resize:
-   root.update_idletasks();root.geometry(f'{max(320,root.winfo_width()-310)}x{root.winfo_height()}')
-def toggle_tools():
- tools_open.set(not tools_open.get());set_tools_panel_visibility(resize=True);save()
+ if 'tool_sections' not in globals():return
+ for key in ('regex','build'):
+  tool_content=tool_sections[key][2]
+  for child in tool_content.winfo_children():child.destroy()
+  if key=='regex':
+   ttk.Label(tool_content,text=tr('Create a regex from item text'),style='Heading.TLabel').pack(anchor='w',pady=(0,4))
+   ttk.Label(tool_content,text=tr('Separate alternatives with commas, for example: life, fire resistance'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(0,10))
+   ttk.Label(tool_content,text=tr('Item text to find')).pack(anchor='w')
+   terms_entry=ttk.Entry(tool_content,textvariable=regex_terms);terms_entry.pack(fill='x',pady=(3,8));terms_entry.bind('<Return>',lambda event:create_regex())
+   actions=ttk.Frame(tool_content);actions.pack(fill='x')
+   ttk.Button(actions,text=tr('Create regex'),command=create_regex).pack(side='left',fill='x',expand=True,padx=(0,3))
+   copy_button=ttk.Button(actions,text=tr('Copy regex'),command=copy_regex);copy_button.pack(side='right',fill='x',expand=True,padx=(3,0))
+   if not regex_output.get():copy_button.state(['disabled'])
+   ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,4))
+   output=ttk.Entry(tool_content,textvariable=regex_output,state='readonly',font=('Consolas',10));output.pack(fill='x')
+   ttk.Separator(tool_content,orient='horizontal').pack(fill='x',pady=(15,10))
+   ttk.Label(tool_content,text=tr('Predefined searches will be added here.'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w')
+  else:
+   ttk.Label(tool_content,text=tr('Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.'),style='Muted.TLabel',wraplength=340,justify='left').pack(anchor='w')
+def toggle_tool(key):
+ button,title,content=tool_sections[key]
+ root.update_idletasks();before=footer.winfo_reqheight()
+ if content.winfo_manager():content.pack_forget()
+ else:content.pack(fill='x',padx=6,pady=6)
+ button.configure(text=('▾ ' if content.winfo_manager() else '▸ ')+tr(title))
+ root.update_idletasks()
+ if manual.get() or locked.get():
+  height=min(root.winfo_screenheight()-80,max(260,root.winfo_height()+footer.winfo_reqheight()-before))
+  root.geometry(f'{root.winfo_width()}x{height}');save()
+ else:schedule_fit()
 
 # Draw the title-bar controls instead of relying on platform emoji glyphs.  Windows
 # renders the lock, gear and close emoji with different colours and baselines.
@@ -298,25 +297,25 @@ def icon_button(parent,icon,command):
  redraw()
  return canvas
 header=ttk.Frame(f);header.pack(fill='x')
-actlabel=ttk.Label(header,style='Heading.TLabel');actlabel.pack(side='left')
-for w in (header,actlabel):
- w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
 close_button=icon_button(header,'close',root.destroy);close_button.pack(side='right')
 settings_button=icon_button(header,'settings',toggle_options);settings_button.pack(side='right',padx=2)
 lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='right',padx=(0,2))
 lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
+actlabel=ttk.Label(header,textvariable=status,style='Heading.TLabel',anchor='w');actlabel.pack(side='left',fill='x',expand=True)
+for w in (header,actlabel):
+ w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
 ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,5))
 area_selector=ttk.Frame(f);area_selector.pack(fill='x',pady=(0,8))
-combo=ttk.Combobox(area_selector,state='readonly',font=('Georgia',14,'bold'),values=[ACT[i]+' · '+d[0] for i,d in enumerate(D)]);combo.pack(side='left',fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
-tool_toggle=ttk.Button(area_selector,text='≫',width=3,command=toggle_tools);tool_toggle.pack(side='right',padx=(6,0))
+combo=ttk.Combobox(area_selector,state='readonly',font=('Georgia',11,'bold'),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
-ttk.Separator(tools_panel,orient='horizontal').pack(fill='x',pady=(3,8))
-tools_title=ttk.Label(tools_panel,text=tr('TOOLS'),style='Heading.TLabel');tools_title.pack(anchor='w')
-tool_selector=ttk.Combobox(tools_panel,state='readonly');tool_selector.pack(fill='x',pady=(4,12));tool_selector.bind('<<ComboboxSelected>>',choose_tool)
-tool_content=ttk.Frame(tools_panel);tool_content.pack(fill='both',expand=True)
-refresh_tool_selector();render_tool_panel();set_tools_panel_visibility()
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right');ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,0))
-footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0));ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(8,6));ttk.Label(footer,textvariable=status,wraplength=360,foreground='#c0b1a0',font=('Segoe UI',9)).pack(anchor='w')
+footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0))
+tool_sections={}
+for key,title in (('regex','Regex tool'),('build','Build tool')):
+ section=ttk.Frame(footer);section.pack(fill='x',pady=(5,0))
+ button=ttk.Button(section,text='▸ '+tr(title),command=lambda key=key:toggle_tool(key));button.pack(fill='x')
+ content=ttk.Frame(section);tool_sections[key]=(button,title,content)
+render_tool_panel()
 # Windows global hotkey, no keyboard hook or game injection.
 if os.name=='nt':
  import ctypes

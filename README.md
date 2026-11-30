@@ -23,7 +23,7 @@ The images below are design mockups; the Windows app's controls and layout may d
    ![Setup mockup showing the language, installation type and game folder](docs/setup.png)
 
 2. If you haven't launched the game yet, the log may not exist. poe2-woah-helper remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
-3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically. Select `≫` beside the area dropdown to open the tools panel. Its Regex tool turns comma-separated item text into a regex and copies it with one click; the Build tool is a placeholder for future PoB and `.build` guidance.
+3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically. Expand the Regex tool below the guide to turn comma-separated item text into a regex and copy it with one click. The Build tool is a placeholder for future PoB and `.build` guidance.
 
    ![Overlay mockup showing the area selector, objectives and navigation](docs/overlay.png)
 

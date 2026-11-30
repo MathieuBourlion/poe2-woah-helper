@@ -13,7 +13,9 @@ with tempfile.TemporaryDirectory() as temporary:
     root = app['root']
     root.update_idletasks()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
-    assert 'Lvl 1' in app['actlabel'].cget('text')
+    assert app['actlabel'].cget('textvariable') == str(app['status'])
+    assert app['combo'].get().startswith('A1 · ')
+    assert 'Lvl 1' in app['combo'].get()
     assert app['tasks'].winfo_children()
     for kind in ('normal', 'optional', 'permanent', 'gem', 'cue', 'travel', 'first_character'):
         app['move'](next(i for i, area in enumerate(app['GUIDE']) if any(t['kind'] == kind for t in area['tasks'])))
@@ -28,23 +30,28 @@ with tempfile.TemporaryDirectory() as temporary:
     app['combo'].current(1)
     app['combo'].event_generate('<<ComboboxSelected>>')
     assert app['idx'].get() == 1
-    assert app['combo'].get() == app['D'][1][0]
-    assert app['tool_toggle'].cget('text') == '≫'
-    app['toggle_tools']()
+    assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
+    regex_button, _, regex_content = app['tool_sections']['regex']
+    build_button, _, build_content = app['tool_sections']['build']
+    assert not regex_content.winfo_manager() and not build_content.winfo_manager()
+    original_width = root.winfo_width()
+    app['toggle_tool']('regex')
     root.update_idletasks()
-    assert app['tools_panel'].winfo_manager() == 'pack'
-    assert app['tool_toggle'].cget('text') == '≪'
-    assert app['tool_mode'].get() == 'regex'
+    assert regex_content.winfo_manager() == 'pack'
+    assert root.winfo_width() == original_width
     app['regex_terms'].set('life, fire resistance')
     app['create_regex']()
     assert app['regex_output'].get() == 'life|fire resistance'
     app['copy_regex']()
     assert root.clipboard_get() == app['regex_output'].get()
-    app['tool_selector'].set('Build tool')
-    app['choose_tool']()
-    assert app['tool_mode'].get() == 'build'
-    app['toggle_tools']()
-    assert not app['tools_panel'].winfo_manager()
+    app['toggle_tool']('build')
+    assert build_content.winfo_manager() == 'pack'
+    app['fit']()
+    root.update_idletasks()
+    assert build_button.winfo_rooty() + build_button.winfo_height() <= root.winfo_rooty() + root.winfo_height()
+    assert build_content.winfo_rooty() + build_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
+    app['toggle_tool']('regex')
+    assert not regex_content.winfo_manager()
     app['move'](0)
     app['fit_enabled'].set(False)
     app['auto_size']()
@@ -70,10 +77,10 @@ with tempfile.TemporaryDirectory() as temporary:
     app['switch_language']()
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
-    assert app['tool_selector'].get() == 'Outil de build'
+    assert 'Outil de build' in build_button.cget('text')
     app['language'].set('en')
     app['switch_language']()
-    assert app['tool_selector'].get() == 'Build tool'
+    assert 'Build tool' in build_button.cget('text')
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
@@ -92,6 +99,12 @@ with tempfile.TemporaryDirectory() as temporary:
     game_log.write_text('', encoding='utf-8')
     app['poll']()
     assert 'Log connected' in app['status'].get()
+    game_log.write_text('You have entered Clearfell.\n', encoding='utf-8')
+    app['poll']()
+    assert app['status'].get() == 'Detected area: Clearfell'
+    app['language'].set('fr')
+    app['switch_language']()
+    assert app['status'].get() == 'Zone détectée : Clearfell'
     app['save']()
     assert (Path(temporary) / 'PoE2Assistant' / 'progress_v24.json').is_file()
     root.destroy()
