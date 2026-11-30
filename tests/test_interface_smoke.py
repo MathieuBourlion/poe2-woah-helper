@@ -114,6 +114,17 @@ with tempfile.TemporaryDirectory() as temporary:
     assert passive_list.winfo_children()[0].cget('text') == (
         'Estimated level 42 · 47 points · 41 from levels + 6 from quests'
     )
+    prison = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == 'Abandoned Prison')
+    app['move'](prison, detected=True)
+    baseline = passive_list.winfo_children()[0].cget('text')
+    assert baseline.startswith('Estimated level 44 · 49 points')
+    journey = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == "Journey's End")
+    app['move'](journey)
+    assert passive_list.winfo_children()[0].cget('text').startswith('Estimated level 48 · 55 points')
+    app['move'](caverns)
+    assert passive_list.winfo_children()[0].cget('text') == baseline
+    app['move'](prison)
+    assert passive_list.winfo_children()[0].cget('text') == baseline
     app['move'](1)
     build_button.invoke()
     app['remove_build']()

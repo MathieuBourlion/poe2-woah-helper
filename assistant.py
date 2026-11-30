@@ -3,7 +3,7 @@ from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import json,re,os,math
 import webbrowser
-from build_plan import load_build, build_text, gem_name, passive_rows, estimated_level, campaign_points
+from build_plan import load_build, build_text, gem_name, passive_rows, zone_level, estimated_level, campaign_points
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -149,6 +149,8 @@ UI.update({'Speed boots':'Bottes rapides','Life':'Vie','Spirit':'Esprit','Define
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time':'Afficher un seul objectif non coché à la fois','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
 UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False
+last_detected_zone=None
+last_detected_level=None
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 status.set(tr(status.get()))
 def switch_language(event=None):
@@ -203,10 +205,21 @@ def render():
  update_build_passives()
  done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit();root.after_idle(update_task_scrollbar)
 def mark(k,v):checks[k]=v.get();render()
+def remember_detected_zone(i):
+ global last_detected_zone,last_detected_level
+ last_detected_zone=i
+ last_detected_level=zone_level(GUIDE[i]) or last_detected_level
+
+def clear_detected_level():
+ global last_detected_zone,last_detected_level
+ last_detected_zone=last_detected_level=None
+
 def move(i, detected=False):
  global frontier,area_detected
  area_detected=detected
- idx.set(max(0,min(i,len(D)-1)));frontier=max(frontier,idx.get());render()
+ idx.set(max(0,min(i,len(D)-1)));frontier=max(frontier,idx.get())
+ if detected:remember_detected_zone(idx.get())
+ render()
 def keyboard_move(delta):
  move(idx.get()+delta)
  return 'break'
@@ -214,6 +227,7 @@ def reset_campaign():
  global frontier,pos,carry,area_detected
  if not messagebox.askyesno(tr('Reset campaign'),tr('Clear all checked objectives and restart at Riverbank? Settings will be kept.'),parent=options):return
  area_detected=False
+ clear_detected_level()
  checks.clear();frontier=0;idx.set(0);carry=b''
  try:pos=Path(log).stat().st_size if log else 0
  except OSError:pos=0
@@ -223,7 +237,8 @@ def choose():
  p=filedialog.askopenfilename(title='Select Client.txt',filetypes=[('PoE2 log','*.txt'),('All files','*.*')]);
  if p:
   if not valid_log(p):messagebox.showerror('Client.txt',tr('Invalid Client.txt'));return
-  log=p;pos=0;carry=b'';auto.set(True);status.set(tr('Log connected — waiting for area'));save()
+  if p!=log:clear_detected_level()
+  log=p;pos=0;carry=b'';auto.set(True);status.set(tr('Log connected — waiting for area'));render()
 def normalize(name):
  name=re.sub(r"^the\s+", "", name.strip(), flags=re.I)
  return re.sub(r"[^\w]+", " ", name.casefold(), flags=re.UNICODE).strip()
@@ -260,6 +275,10 @@ def poll():
     if matches and auto.get():
      target=pick_area(matches,idx.get(),frontier,backward.get(),normalize(found))
      if target is not None and (target!=idx.get() or not area_detected):move(target,detected=True)
+     else:
+      anchor=last_detected_zone if last_detected_zone is not None else idx.get()
+      remember_detected_zone(target if target is not None else min(matches,key=lambda i:abs(i-anchor)))
+      update_build_passives()
    elif status.get() in (tr('Select Client.txt to enable detection'),tr('Waiting for Client.txt — launch the game once'),tr('Cannot access log — check path')):status.set(tr('Log connected — waiting for area'))
   except FileNotFoundError:status.set(tr('Waiting for Client.txt — launch the game once'))
   except OSError:status.set(tr('Cannot access log — check path'))
@@ -538,7 +557,7 @@ def update_build_passives(*_):
  for widget in passive_list.winfo_children():widget.destroy()
  level_text=build_level.get()
  entered=level_text.isascii() and level_text.isdecimal() and 1<=int(level_text)<=100
- level=int(level_text) if entered else estimated_level(GUIDE,idx.get())
+ level=int(level_text) if entered else estimated_level(GUIDE,idx.get(),last_detected_level)
  points=campaign_points(GUIDE,idx.get())
  earned=level-1
  budget=earned+points
@@ -895,7 +914,9 @@ def open_setup():
  def finish():
   global log,pos,carry
   if not selected.get() or not Path(selected.get()).is_dir():show_note('Select a readable game installation folder.');return
-  log=str(Path(selected.get())/'logs'/'Client.txt');pos=0;carry=b'';auto.set(True);state['setup_done']=True;status.set(tr('Log connected — waiting for area') if valid_log(log) else tr('Waiting for Client.txt — launch the game once'));save();setup.destroy()
+  selected_log=str(Path(selected.get())/'logs'/'Client.txt')
+  if selected_log!=log:clear_detected_level()
+  log=selected_log;pos=0;carry=b'';auto.set(True);state['setup_done']=True;status.set(tr('Log connected — waiting for area') if valid_log(log) else tr('Waiting for Client.txt — launch the game once'));render();setup.destroy()
 
  def skip():
   auto.set(False);state['setup_done']=True;save();setup.destroy()
