@@ -622,12 +622,12 @@ def update_build_passives(*_):
   if step in ascendancy_steps:
    build_label(row,tr('Ascendancy'),'Muted.TLabel')
 
-def build_page(title):
+def build_page(title,hide_unused_scrollbar=False):
  page=ttk.Frame(build_tabs)
  build_tabs.add(page,text=tr(title))
  view=tk.Canvas(page,bg='#211c18',height=1,width=270,highlightthickness=0)
  bar=ttk.Scrollbar(page,orient='vertical',command=view.yview)
- bar.pack(side='right',fill='y')
+ if not hide_unused_scrollbar:bar.pack(side='right',fill='y')
  view.pack(side='left',fill='both',expand=True)
  view.configure(yscrollcommand=bar.set)
  body=ttk.Frame(view,padding=(4,4))
@@ -636,7 +636,11 @@ def build_page(title):
   content_height=body.winfo_height()
   viewport_height=view.winfo_height()
   view.configure(scrollregion=(0,0,view.winfo_width(),max(content_height,viewport_height)))
-  if content_height<=viewport_height:view.yview_moveto(0)
+  needs_scroll=content_height>viewport_height
+  if not needs_scroll:view.yview_moveto(0)
+  if hide_unused_scrollbar and viewport_height>1:
+   if needs_scroll and not bar.winfo_manager():bar.pack(side='right',fill='y',before=view)
+   elif not needs_scroll and bar.winfo_manager():bar.pack_forget()
  def resize_body(event):
   view.itemconfigure(item,width=event.width)
   update_scrollregion()
@@ -741,7 +745,7 @@ def render_build():
  tabs_bar=ttk.Frame(build_content);tabs_bar.pack(fill='x',pady=(4,4))
  build_tabs=ttk.Notebook(build_content,style='Build.TNotebook',height=1)
  build_tabs.pack(fill='x')
- skills=build_page('Skills')
+ skills=build_page('Skills',hide_unused_scrollbar=True)
  passives=build_page('Passives')
  gear=build_page('Gear')
  open_skill=None

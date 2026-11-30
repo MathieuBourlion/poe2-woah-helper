@@ -124,6 +124,8 @@ with tempfile.TemporaryDirectory() as temporary:
     tab_buttons[0].invoke()
     root.update()
     collapsed_skills_height = skill_view.winfo_height()
+    _, skill_scrollbar = skill_view.master.winfo_children()
+    assert not skill_scrollbar.winfo_manager()
     details, skill_button = skill_row.winfo_children()
     assert not details.winfo_manager()
     skill_button.invoke()
@@ -132,10 +134,15 @@ with tempfile.TemporaryDirectory() as temporary:
     root.update()
     assert skill_view.winfo_height() == collapsed_skills_height
     assert skill_view.yview()[1] < 1
+    assert skill_scrollbar.winfo_ismapped()
     second_details, second_button = second_skill.winfo_children()
     second_button.invoke()
     assert second_details.winfo_manager()
     assert not details.winfo_manager()
+    second_button.invoke()
+    root.update()
+    assert not skill_scrollbar.winfo_manager()
+    assert skill_view.yview() == (0, 1)
     gear_view = tabs.nametowidget(tabs.tabs()[2]).build_scroll
     tab_buttons[2].invoke()
     root.update()
