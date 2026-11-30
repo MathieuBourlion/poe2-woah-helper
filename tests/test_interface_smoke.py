@@ -32,8 +32,8 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['idx'].get() == 1
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
     regex_button, _, regex_content = app['tool_sections']['regex']
-    build_button, _, build_content = app['tool_sections']['build']
-    assert not regex_content.winfo_manager() and not build_content.winfo_manager()
+    assert set(app['tool_sections']) == {'regex'}
+    assert not regex_content.winfo_manager()
     original_width = root.winfo_width()
     app['toggle_tool']('regex')
     root.update_idletasks()
@@ -50,12 +50,10 @@ with tempfile.TemporaryDirectory() as temporary:
         copy_button.invoke()
         assert root.clipboard_get() == pattern
 
-    app['toggle_tool']('build')
-    assert build_content.winfo_manager() == 'pack'
     app['fit']()
     root.update_idletasks()
-    assert build_button.winfo_rooty() + build_button.winfo_height() <= root.winfo_rooty() + root.winfo_height()
-    assert build_content.winfo_rooty() + build_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
+    assert regex_button.winfo_rooty() + regex_button.winfo_height() <= root.winfo_rooty() + root.winfo_height()
+    assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     app['toggle_tool']('regex')
     assert not regex_content.winfo_manager()
     app['move'](0)
@@ -83,13 +81,13 @@ with tempfile.TemporaryDirectory() as temporary:
     app['switch_language']()
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
-    assert 'Outil de build' in build_button.cget('text')
+    assert 'Outil regex' in regex_button.cget('text')
     french_preset = regex_content.winfo_children()[0]
     assert list(french_preset['values']) == ['Bottes avec vitesse de déplacement', 'Objet avec de la vie', 'Objet avec de l’esprit']
     assert french_preset.current() == 2
     app['language'].set('en')
     app['switch_language']()
-    assert 'Build tool' in build_button.cget('text')
+    assert 'Regex tool' in regex_button.cget('text')
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
