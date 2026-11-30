@@ -130,7 +130,8 @@ with tempfile.TemporaryDirectory() as temporary:
     assert details.winfo_children()[0].cget('text') == 'Heft'
     assert details.winfo_manager()
     root.update()
-    assert skill_view.winfo_height() > collapsed_skills_height
+    assert skill_view.winfo_height() == collapsed_skills_height
+    assert skill_view.yview()[1] < 1
     second_details, second_button = second_skill.winfo_children()
     second_button.invoke()
     assert second_details.winfo_manager()
@@ -153,6 +154,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert gear_view.winfo_height() == collapsed_gear_height
     assert gear_view.yview()[1] < 1
     tab_buttons[1].invoke()
+    assert int(tabs.cget('height')) == passive_body.winfo_reqheight()
     root.update()
     assert passive_view.winfo_height() == passive_body.winfo_reqheight()
     assert passive_view.winfo_height() > collapsed_gear_height

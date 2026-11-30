@@ -285,12 +285,12 @@ def schedule_fit():
  global fit_job
  if fit_job is not None:root.after_cancel(fit_job)
  fit_job=root.after(120,fit)
-def fit(extra_height=0):
+def fit(extra_height=0,settle=True):
  global fit_job
  if fit_job is not None:root.after_cancel(fit_job)
  fit_job=None
  if not mini_mode.get() and (manual.get() or locked.get()):return
- root.update_idletasks()
+ if settle:root.update_idletasks()
  other_height=app_body.winfo_reqheight()-canvas.winfo_reqheight()+extra_height
  minimum_task_height=1 if mini_mode.get() else 65
  height=min(max(minimum_task_height,tasks.winfo_reqheight()),max(minimum_task_height,root.winfo_screenheight()-80-other_height))
@@ -645,10 +645,14 @@ def build_page(title):
  page.build_scroll=view
  return body
 
-def build_tab_bar(bar,notebook,resize):
+def build_tab_bar(bar,notebook,resize,fit_page):
+ def select(tab):
+  if tab==notebook.select():return
+  fit_page(notebook.index(tab))
+  notebook.select(tab)
  buttons=[]
  for tab in notebook.tabs():
-  button=tk.Button(bar,text=notebook.tab(tab,'text'),command=lambda tab=tab:notebook.select(tab),
+  button=tk.Button(bar,text=notebook.tab(tab,'text'),command=lambda tab=tab:select(tab),
    bg='#211c18',fg='#c0b1a0',activebackground='#302720',activeforeground='#f2e9db',
    highlightbackground='#211c18',highlightcolor='#dfbf8c',highlightthickness=1,
    relief='flat',bd=0,padx=11,pady=4,font=('Segoe UI',9,'bold'),cursor='hand2')
@@ -784,31 +788,34 @@ def render_build():
   nonlocal resize_job
   if resize_job is not None:return
   resize_job=notebook.after_idle(fit_selected_page)
- def fit_selected_page():
-  nonlocal resize_job,initialized
-  if not notebook.winfo_exists():return
-  body=bodies[notebook.index('current')]
-  if body is gear:
-   # Only category headers contribute to the height, even when details are open.
-   height=8+sum(row.winfo_children()[-1].winfo_reqheight() for row in gear.winfo_children())
-  else:
+ def fit_page(index):
+  nonlocal initialized
+  body=bodies[index]
+  if body is passives:
    height=body.winfo_reqheight()
+  else:
+   # Only the collapsed row buttons contribute to Skills and Gear height.
+   height=8+sum(row.winfo_children()[-1].winfo_reqheight() for row in body.winfo_children())
   height=min(height,root.winfo_screenheight()//2)
-  if height!=int(notebook.cget('height')):
-   old_height=build_content.winfo_reqheight()
+  extra_height=height-int(notebook.cget('height'))
+  if extra_height:
+   # Request the window and tab heights together, before Tk redraws either.
+   if initialized and build_content.winfo_ismapped():
+    if manual.get() or locked.get():
+     target=min(root.winfo_screenheight()-80,max(260,root.winfo_height()+extra_height))
+     if target!=root.winfo_height():root.geometry(f'{root.winfo_width()}x{target}')
+     root.after_idle(save)
+    else:fit(extra_height,settle=False)
    notebook.configure(height=height)
-   if initialized:fit_tool_content(build_content,old_height)
-   else:notebook.update_idletasks()
   initialized=True
+ def fit_selected_page():
+  nonlocal resize_job
   resize_job=None
-  # Wrapping can change the requested height during the window resize.
-  if body is not gear and min(body.winfo_reqheight(),root.winfo_screenheight()//2)!=height:
-   resize()
- for body in bodies:
-  body.bind('<Configure>',lambda event:resize(),add='+')
+  fit_page(notebook.index('current'))
+ passives.bind('<Configure>',lambda event:resize(),add='+')
  notebook.bind('<Destroy>',lambda event:notebook.after_cancel(resize_job) if resize_job is not None else None)
  notebook.select(selected)
- build_tab_bar(tabs_bar,notebook,resize)
+ build_tab_bar(tabs_bar,notebook,resize,fit_page)
 
 build_level.trace_add('write',update_build_passives)
 render_build()
