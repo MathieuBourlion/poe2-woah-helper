@@ -24,7 +24,7 @@
         #10090d;
       border-bottom: 1px solid #57322b;
     }
-    .hero-inner, .preview {
+    .hero-inner {
       width: min(72rem, 100% - 3rem);
       margin-inline: auto;
       display: grid;
@@ -33,7 +33,7 @@
       gap: clamp(2rem, 5vw, 5rem);
     }
     .hero-inner {
-      min-height: min(46rem, 92svh);
+      min-height: 100svh;
       padding-block: 4rem;
     }
     .eyebrow {
@@ -44,7 +44,7 @@
       letter-spacing: .16em;
       text-transform: uppercase;
     }
-    h1, h2 {
+    h1 {
       margin: 0;
       font-family: Georgia, serif;
       font-weight: 700;
@@ -54,7 +54,7 @@
     h1 { font-size: clamp(4.3rem, 9vw, 8rem); }
     h1 span { display: block; color: #ffad73; }
     .intro { max-width: 29ch; font-size: clamp(1.05rem, 2vw, 1.25rem); }
-    .intro, .details, .preview p { color: #d7bcc0; }
+    .intro, .details { color: #d7bcc0; }
     .download {
       display: inline-block;
       margin-top: .65rem;
@@ -95,31 +95,16 @@
       height: auto;
       filter: drop-shadow(0 0 1.5rem #f0394845);
     }
-    .preview {
-      padding-block: clamp(3rem, 8vw, 6rem);
-    }
-    .preview h2 { font-size: clamp(2.25rem, 4vw, 3.8rem); }
-    .preview p { max-width: 40ch; }
-    .preview img {
-      display: block;
-      width: min(100%, 28rem);
-      height: auto;
-      justify-self: center;
-      border: 1px solid #65423e;
-      border-radius: .5rem;
-      box-shadow: 0 1rem 3rem #0008;
-    }
     @keyframes arrive {
       from { opacity: 0; transform: translateY(.8rem) scale(.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @media (max-width: 45rem) {
-      .hero-inner, .preview { grid-template-columns: 1fr; }
+      .hero-inner { grid-template-columns: 1fr; }
       .hero-inner { gap: 1.5rem; min-height: auto; padding-block: 2rem 3rem; }
       .emblem { grid-row: 1; width: min(67%, 17rem); }
       h1 { font-size: clamp(3.5rem, 13vw, 5rem); }
       h1 span { display: inline; }
-      .preview img { justify-self: start; }
     }
     @media (prefers-reduced-motion: reduce) {
       .emblem { animation: none; }
@@ -143,13 +128,6 @@
           <img src="/logo.png" width="210" height="210" alt="Woah leveling assistant logo, a blue cat wearing flame-orange sunglasses">
         </div>
       </div>
-    </section>
-    <section class="preview">
-      <div>
-        <h2>See what’s next</h2>
-        <p>The compact overlay follows area changes and remembers the objectives you’ve checked off.</p>
-      </div>
-      <img src="/overlay.png" alt="Campaign helper showing objectives for The Manor Ramparts">
     </section>
   </main>
 </body>
