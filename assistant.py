@@ -40,6 +40,15 @@ style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padd
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
 style.configure('Regex.Tool.TButton',background='#302720',anchor='center',padding=(6,4))
 style.map('Regex.Tool.TButton',background=[('pressed','#514236'),('active','#40362c'),('focus','#40362c')])
+style.configure('Build.TNotebook',background='#211c18',bordercolor='#211c18',
+ lightcolor='#211c18',darkcolor='#211c18',borderwidth=0,tabmargins=(0,4,0,4))
+style.configure('Build.TNotebook.Tab',background='#211c18',foreground='#c0b1a0',
+ bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',
+ padding=(12,5),font=('Segoe UI',9,'bold'),focuscolor='#dfbf8c')
+style.map('Build.TNotebook.Tab',
+ background=[('selected','#40362c'),('active','#302720')],
+ foreground=[('selected','#dfbf8c'),('active','#f2e9db')],
+ bordercolor=[('selected','#66513a')],expand=[('selected',(0,0,0,0))])
 style.configure('Horizontal.TScale',background='#806e58',troughcolor='#302720',
  bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0,sliderlength=20)
 style.map('Horizontal.TScale',background=[('pressed','#a68e71'),('active','#a68e71')],
@@ -571,7 +580,7 @@ def render_build():
   ttk.Button(build_content,text=tr('Choose .build file…'),command=lambda:choose_build(root)).pack(anchor='w')
   return
  build_label(build_content,build_data['name'],'Heading.TLabel')
- build_tabs=ttk.Notebook(build_content)
+ build_tabs=ttk.Notebook(build_content,style='Build.TNotebook')
  build_tabs.pack(fill='x')
  skills=build_page('Skills')
  passives=build_page('Passives')
