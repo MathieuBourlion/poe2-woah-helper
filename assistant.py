@@ -461,8 +461,8 @@ def wrap_route_labels(event):
 bar.bind('<Configure>',wrap_route_labels)
 ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(3,0))
 section=ttk.Frame(footer);section.pack(fill='x')
-button=ttk.Button(section,text='▾ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
-content=ttk.Frame(section);content.pack(fill='x',padx=6,pady=6)
+button=ttk.Button(section,text='▸ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
+content=ttk.Frame(section)
 tool_sections={'regex':(button,'Regex tool',content)}
 render_tool_panel()
 UI.update({
