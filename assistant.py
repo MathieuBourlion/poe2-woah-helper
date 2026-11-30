@@ -89,6 +89,7 @@ REGEX_PRESETS=(
  ('Spirit', '"o sp"'),
 )
 mini_mode=tk.BooleanVar(value=False)
+tool_visibility={key:tk.BooleanVar(value=state.get('show_'+key,True)) for key in ('regex','build','other')}
 full_geometry=None
 mini_area=tk.StringVar()
 regex_message=tk.StringVar()
@@ -159,7 +160,8 @@ def switch_language(event=None):
   button.configure(text=('▾ ' if content.winfo_manager() else '▸ ')+tr(title))
  render_tool_panel();render_build();render()
 def save():
- try:S.write_text(json.dumps({'language':language.get(),'build_path':build_path,'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
+ visibility={'show_'+key:visible.get() for key,visible in tool_visibility.items()}
+ try:S.write_text(json.dumps({'language':language.get(),'build_path':build_path,'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log)),**visibility},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
  i=idx.get(); combo.current(i); combo.selection_clear()
@@ -453,8 +455,9 @@ def wrap_route_labels(event):
  for button in (previous,nxt):
   if int(button.cget('wraplength'))!=width:button.configure(wraplength=width)
 bar.bind('<Configure>',wrap_route_labels)
-ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(3,0))
-section=ttk.Frame(footer);section.pack(fill='x')
+tools_panel=ttk.Frame(footer);tools_panel.pack(fill='x');tools_panel.columnconfigure(0,weight=1)
+section=ttk.Frame(tools_panel);section.grid(row=0,column=0,sticky='ew')
+ttk.Separator(section,orient='horizontal').pack(fill='x',pady=(3,0))
 button=ttk.Button(section,text='▸ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
 content=ttk.Frame(section)
 tool_sections={'regex':(button,'Regex tool',content)}
@@ -482,8 +485,8 @@ UI.update({
 
 build_selection=tk.StringVar()
 build_level=tk.StringVar()
-ttk.Separator(footer,orient='horizontal').pack(fill='x')
-build_panel=ttk.Frame(footer);build_panel.pack(fill='x')
+build_panel=ttk.Frame(tools_panel);build_panel.grid(row=1,column=0,sticky='ew')
+ttk.Separator(build_panel,orient='horizontal').pack(fill='x')
 build_button=ttk.Button(build_panel,text='▸ '+tr('Build'),style='Tool.TButton',
  command=lambda:toggle_tool('build'))
 build_button.pack(fill='x')
@@ -495,13 +498,26 @@ UI.update({
  'Crafting solver ↗':'Solveur de craft ↗',
  'Trade Tool ↗':'Outil de commerce ↗',
 })
-ttk.Separator(footer,orient='horizontal').pack(fill='x')
-other_tools_panel=ttk.Frame(footer);other_tools_panel.pack(fill='x')
+other_tools_panel=ttk.Frame(tools_panel);other_tools_panel.grid(row=2,column=0,sticky='ew')
+ttk.Separator(other_tools_panel,orient='horizontal').pack(fill='x')
 other_tools_button=ttk.Button(other_tools_panel,text='▸ '+tr('Other tools'),style='Tool.TButton',
  command=lambda:toggle_tool('other'))
 other_tools_button.pack(fill='x')
 other_tools_content=ttk.Frame(other_tools_panel)
 tool_sections['other']=(other_tools_button,'Other tools',other_tools_content)
+def update_tool_visibility():
+ for key,(button,_,_) in tool_sections.items():
+  if tool_visibility[key].get():button.master.grid()
+  else:button.master.grid_remove()
+ if any(visible.get() for visible in tool_visibility.values()):tools_panel.pack(fill='x')
+ else:tools_panel.pack_forget()
+
+def change_tool_visibility():
+ update_tool_visibility()
+ schedule_fit()
+ save()
+
+update_tool_visibility()
 other_tool_links=[]
 for label,url in (
  ('Item filter (sync to your account) ↗','https://poe2filter.com/presets'),
@@ -842,6 +858,10 @@ build_picker=ttk.Button(settings,command=lambda:choose_build(options));build_pic
 localized.append((build_picker,'Choose .build file…'))
 build_remove=ttk.Button(settings,command=remove_build);build_remove.pack(fill='x',pady=4)
 localized.append((build_remove,'Remove build'))
+UI['Show this section in the main window']='Afficher cette section dans la fenêtre principale'
+group('TOOLS')
+for key,(_,title,_) in tool_sections.items():
+ setting(title,'Show this section in the main window',tool_visibility[key],change_tool_visibility)
 group('WINDOW')
 setting('Fit window to content','Automatically adjust height up to the screen limit',fit_enabled,auto_size)
 

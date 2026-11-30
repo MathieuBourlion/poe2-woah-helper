@@ -182,8 +182,7 @@ with tempfile.TemporaryDirectory() as temporary:
         open_tab.assert_called_once_with('https://poe2.re/vendor')
     assert confirmation.cget('text') == ''
     assert not confirmation.winfo_ismapped()
-    footer_children = app['footer'].winfo_children()
-    divider = footer_children[footer_children.index(build_button.master) - 1]
+    divider = build_button.master.winfo_children()[0]
     assert divider.winfo_class() == 'TSeparator'
     assert 0 <= divider.winfo_rooty() - (custom_button.winfo_rooty() + custom_button.winfo_height()) <= 8
     for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
