@@ -16,20 +16,18 @@ When Windows shows a SmartScreen warning for an unsigned download, select **More
 
 ## How to use it
 
-The images below are design mockups; the Windows app's controls and layout may differ slightly.
-
 1. Start the EXE. In setup, choose your language and whether you use **Steam** or **Standalone**. Search for the installation or browse to the Path of Exile 2 game folder, then select **Finish setup**. If the game is not installed yet, choose **Continue without detection** and return to **Settings → Setup / Welcome** later.
 
-   ![Setup mockup showing the language, installation type and game folder](docs/setup.png)
+   ![Welcome screen with language, installation type, and game folder options](docs/setup.png)
 
 2. If you haven't launched the game yet, the log may not exist. poe2-woah-helper remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
 3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically. Expand the Regex tool below the guide and click a preset name or its copy icon to copy it.
 
-   ![Overlay mockup showing the area selector, objectives and navigation](docs/overlay.png)
+   ![Campaign overlay showing The Manor Ramparts objectives and area navigation](docs/overlay.png)
 
 4. Press `F8` to show or hide the helper. Use the lock button beside the gear to prevent accidental moves or resizing; click it again to unlock the window. Open the gear menu to adjust text size with − and +, opacity, and other settings. With **Fit window to content** enabled, the window adjusts its height up to the screen limit and scrolls longer lists. Turn it off to keep a manual size; dragging the corner grip also turns it off.
 
-   ![Settings mockup showing text size, automatic fit and other options](docs/settings.png)
+   ![Settings window showing guide, automatic area detection, and window fit options](docs/settings.png)
 
 English and French are available in the settings window.
 
