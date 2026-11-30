@@ -21,6 +21,8 @@ try:root.iconbitmap(default=str(Path(__file__).with_name('assistant.ico')))
 except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
+style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
+style.configure('Tool.TSeparator',background='#493b2e')
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 TASK_KINDS={
  'normal':('Main objective','#dfbf8c','#493821'),
@@ -312,8 +314,9 @@ objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=tt
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0))
 tool_sections={}
 for key,title in (('regex','Regex tool'),('build','Build tool')):
- section=ttk.Frame(footer);section.pack(fill='x',pady=(5,0))
- button=ttk.Button(section,text='▸ '+tr(title),command=lambda key=key:toggle_tool(key));button.pack(fill='x')
+ if key=='build':ttk.Separator(footer,orient='horizontal',style='Tool.TSeparator').pack(fill='x')
+ section=ttk.Frame(footer);section.pack(fill='x')
+ button=ttk.Button(section,text='▸ '+tr(title),style='Tool.TButton',command=lambda key=key:toggle_tool(key));button.pack(fill='x')
  content=ttk.Frame(section);tool_sections[key]=(button,title,content)
 render_tool_panel()
 # Windows global hotkey, no keyboard hook or game injection.
