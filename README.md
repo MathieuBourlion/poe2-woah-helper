@@ -21,7 +21,7 @@ When Windows shows a SmartScreen warning for an unsigned download, select **More
    ![Welcome screen with language, installation type, and game folder options](docs/setup.png)
 
 2. If you haven't launched the game yet, the log may not exist. poe2-woah-helper remembers the chosen folder and waits for `logs\Client.txt` to appear; launch the game once and it will connect automatically. If the folder could not be found, search again or browse for it in setup. You can also select an existing `Client.txt` directly in settings.
-3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically. Expand the Regex tool below the guide and click a preset name or its copy icon to copy it.
+3. The helper stays above the game. Choose an area from the dropdown or use Previous and Next, and check objectives as you complete them. Progress is saved automatically.
 
    ![Campaign overlay showing The Manor Ramparts objectives and area navigation](docs/overlay.png)
 
@@ -30,6 +30,12 @@ When Windows shows a SmartScreen warning for an unsigned download, select **More
    ![Settings window showing guide, automatic area detection, and window fit options](docs/settings.png)
 
 English and French are available in the settings window.
+
+### Regex tool
+
+Expand **Regex tool** below the guide and click a preset name or its copy icon. Paste the copied text into the in-game item search to find boots with movement speed, items with Life, or items with Spirit.
+
+![Expanded Regex tool showing the movement speed, Life, and Spirit presets](docs/regex-tool.png)
 
 ## Building the EXE (maintainers)
 
