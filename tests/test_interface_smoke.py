@@ -100,11 +100,17 @@ with tempfile.TemporaryDirectory() as temporary:
         if '+2 Weapon Set Passive Skill Points' in entry['text']
     )
     app['move'](reward_area)
-    assert '+0 campaign points' in passive_list.winfo_children()[0].cget('text')
+    assert '9 points · 9 from levels + 0 from quests' in passive_list.winfo_children()[0].cget('text')
     key = f'{reward_area}:{reward_task}'
     app['mark'](key, tk.BooleanVar(value=True))
-    assert '+2 campaign points' in passive_list.winfo_children()[0].cget('text')
+    assert '11 points · 9 from levels + 2 from quests' in passive_list.winfo_children()[0].cget('text')
     del app['checks'][key]
+    app['build_level'].set('')
+    caverns = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == 'Singing Caverns')
+    app['move'](caverns, detected=True)
+    assert passive_list.winfo_children()[0].cget('text') == (
+        'Estimated level 42 · 47 points · 41 from levels + 6 from quests'
+    )
     app['move'](1)
     build_button.invoke()
     app['remove_build']()

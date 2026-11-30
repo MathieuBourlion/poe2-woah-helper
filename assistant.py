@@ -3,7 +3,7 @@ from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import json,re,os,math
 import webbrowser
-from build_plan import load_build, build_text, gem_name, passive_rows, campaign_points
+from build_plan import load_build, build_text, gem_name, passive_rows, estimated_level, campaign_points
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -453,8 +453,9 @@ UI.update({
  'Remove build':'Retirer le build', 'Skills':'Compétences', 'Passives':'Passifs',
  'Gear':'Équipement', 'No support gems listed':'Aucune gemme de soutien indiquée',
  'Area estimate':'Estimation par zone', 'Character level':'Niveau du personnage',
- 'Level {level} · +{points} campaign points · {budget} total':
-  'Niveau {level} · +{points} points de campagne · {budget} au total',
+ 'Estimated level {level}':'Niveau estimé {level}', 'Level {level}':'Niveau {level}',
+ '{budget} points · {earned} from levels + {points} from quests':
+  '{budget} points · {earned} des niveaux + {points} des quêtes',
  'Includes rewards from earlier areas and checked rewards here.':
   'Inclut les récompenses des zones précédentes et celles cochées ici.',
  'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
@@ -535,15 +536,15 @@ def fit_tool_content(content,old_height):
 def update_build_passives(*_):
  if passive_list is None:return
  for widget in passive_list.winfo_children():widget.destroy()
- level_hint=re.search(r'\d+',GUIDE[idx.get()].get('expected_level',''))
- estimate=int(level_hint[0]) if level_hint else 1
  level_text=build_level.get()
- level=int(level_text) if level_text.isascii() and level_text.isdecimal() else estimate
- level=max(1,min(100,level))
+ entered=level_text.isascii() and level_text.isdecimal() and 1<=int(level_text)<=100
+ level=int(level_text) if entered else estimated_level(GUIDE,idx.get())
  points=campaign_points(GUIDE,idx.get(),checks)
- budget=level-1+points
- build_label(passive_list,tr('Level {level} · +{points} campaign points · {budget} total')
-  .format(level=level,points=points,budget=budget),'Heading.TLabel')
+ earned=level-1
+ budget=earned+points
+ level_label=tr('Level {level}' if entered else 'Estimated level {level}').format(level=level)
+ breakdown=tr('{budget} points · {earned} from levels + {points} from quests')
+ build_label(passive_list,level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points),'Heading.TLabel')
  build_label(passive_list,tr('Includes rewards from earlier areas and checked rewards here.'),'Muted.TLabel')
  rows=[]
  spent=0

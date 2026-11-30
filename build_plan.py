@@ -55,6 +55,15 @@ def passive_rows(entries):
     return sorted(rows, key=lambda row: row[0])
 
 
+def estimated_level(guide, zone):
+    # Town stops and return visits can omit the level in the campaign guide.
+    for index in range(zone, -1, -1):
+        level = re.search(r'\d+', guide[index].get('expected_level', ''))
+        if level:
+            return int(level[0])
+    return 1
+
+
 def campaign_points(guide, zone, checks):
     points = 0
     for index, area in enumerate(guide[:zone + 1]):
