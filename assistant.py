@@ -4,7 +4,7 @@ from pathlib import Path
 import json,re,os,math
 import webbrowser
 from build_plan import load_build, build_text, gem_name, passive_rows, passive_groups, zone_level, estimated_level, campaign_points
-from collections import Counter
+from itertools import groupby
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -609,15 +609,16 @@ def update_build_passives(*_):
  previous=next((i for i in range(upcoming-1,-1,-1) if groups[i][1]),upcoming)
  for travel,target in groups[previous:upcoming+2]:
   step=(target or travel[-1])[0]
-  lead=Counter(name for number,name in travel if number>last_affordable_step or step<=last_affordable_step)
+  lead=(name for number,name in travel if number>last_affordable_step or step<=last_affordable_step)
   parts=[]
-  for name,count in lead.items():
+  for name,nodes in groupby(lead):
+   count=sum(1 for _ in nodes)
    short=name.replace('Area of Effect','AoE').replace('Damage','Dmg')
    parts.append(f'{short} ×{count}' if count>1 else short)
   prefix=', '.join(parts)
   row=ttk.Frame(passive_list);row.pack(fill='x',pady=2)
-  if target:build_label(row,target[1],'Heading.TLabel')
   if prefix or not target:build_label(row,prefix or f'{step}.','Muted.TLabel')
+  if target:build_label(row,target[1],'Heading.TLabel')
   if step in ascendancy_steps:
    build_label(row,tr('Ascendancy'),'Muted.TLabel')
 

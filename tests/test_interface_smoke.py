@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as temporary:
              'additional_text': f'Next node: {name}'}
             for i, name in enumerate(
                 ('Spell Area of Effect', 'Spell Area of Effect', 'Reverberation',
-                 'Plant Skill Damage', 'Plant Skill Damage', 'Plant Skill Damage',
+                 'Plant Skill Damage', 'Cast Speed', 'Plant Skill Damage',
                  'Return to Nature', 'Cast Speed', 'Erraticism', ''),
                 1,
             )
@@ -138,19 +138,19 @@ with tempfile.TemporaryDirectory() as temporary:
     assert [label.cget('text') for label in first.winfo_children()] == ['Reverberation']
     assert first.winfo_children()[0].cget('style') == 'Heading.TLabel'
     assert [label.cget('text') for label in second.winfo_children()] == [
-        'Return to Nature', 'Plant Skill Dmg ×3'
+        'Plant Skill Dmg, Cast Speed, Plant Skill Dmg', 'Return to Nature'
     ]
     app['build_level'].set('6')
     assert [[label.cget('text') for label in row.winfo_children()]
             for row in passive_list.winfo_children()] == [
-        ['Reverberation', 'passive1, Spell AoE ×2'],
-        ['Return to Nature', 'Plant Skill Dmg ×2'],
-        ['Erraticism', 'Cast Speed'],
+        ['passive1, Spell AoE ×2', 'Reverberation'],
+        ['Cast Speed, Plant Skill Dmg', 'Return to Nature'],
+        ['Cast Speed', 'Erraticism'],
     ]
     app['build_level'].set('20')
     last, = passive_list.winfo_children()
     assert [label.cget('text') for label in last.winfo_children()] == [
-        'Erraticism', 'Cast Speed'
+        'Cast Speed', 'Erraticism'
     ]
     root.update_idletasks()
     assert passive_body.winfo_height() < passive_view.winfo_height()
