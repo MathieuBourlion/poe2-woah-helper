@@ -99,9 +99,12 @@ with tempfile.TemporaryDirectory() as temporary:
         for task, entry in enumerate(zone['tasks'])
         if '+2 Weapon Set Passive Skill Points' in entry['text']
     )
-    app['move'](reward_area)
+    app['move'](reward_area - 1)
     assert '9 points · 9 from levels + 0 from quests' in passive_list.winfo_children()[0].cget('text')
+    app['move'](reward_area)
     key = f'{reward_area}:{reward_task}'
+    assert not app['checks'].get(key)
+    assert '11 points · 9 from levels + 2 from quests' in passive_list.winfo_children()[0].cget('text')
     app['mark'](key, tk.BooleanVar(value=True))
     assert '11 points · 9 from levels + 2 from quests' in passive_list.winfo_children()[0].cget('text')
     del app['checks'][key]

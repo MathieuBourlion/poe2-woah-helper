@@ -456,8 +456,8 @@ UI.update({
  'Estimated level {level}':'Niveau estimé {level}', 'Level {level}':'Niveau {level}',
  '{budget} points · {earned} from levels + {points} from quests':
   '{budget} points · {earned} des niveaux + {points} des quêtes',
- 'Includes rewards from earlier areas and checked rewards here.':
-  'Inclut les récompenses des zones précédentes et celles cochées ici.',
+ 'Assumes quest rewards through this area were collected.':
+  'Suppose que les récompenses de quête ont été obtenues jusqu’à cette zone.',
  'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
  'No passives listed for this level':'Aucun passif indiqué pour ce niveau',
 })
@@ -539,13 +539,13 @@ def update_build_passives(*_):
  level_text=build_level.get()
  entered=level_text.isascii() and level_text.isdecimal() and 1<=int(level_text)<=100
  level=int(level_text) if entered else estimated_level(GUIDE,idx.get())
- points=campaign_points(GUIDE,idx.get(),checks)
+ points=campaign_points(GUIDE,idx.get())
  earned=level-1
  budget=earned+points
  level_label=tr('Level {level}' if entered else 'Estimated level {level}').format(level=level)
  breakdown=tr('{budget} points · {earned} from levels + {points} from quests')
  build_label(passive_list,level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points),'Heading.TLabel')
- build_label(passive_list,tr('Includes rewards from earlier areas and checked rewards here.'),'Muted.TLabel')
+ build_label(passive_list,tr('Assumes quest rewards through this area were collected.'),'Muted.TLabel')
  rows=[]
  spent=0
  affordable=0

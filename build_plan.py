@@ -64,11 +64,11 @@ def estimated_level(guide, zone):
     return 1
 
 
-def campaign_points(guide, zone, checks):
+def campaign_points(guide, zone):
     points = 0
-    for index, area in enumerate(guide[:zone + 1]):
-        for task_index, task in enumerate(area['tasks']):
+    for area in guide[:zone + 1]:
+        for task in area['tasks']:
             reward = re.search(r'\+(\d+) Weapon Set Passive Skill Points', task['text'])
-            if reward and (index < zone or checks.get(f'{index}:{task_index}')):
+            if reward:
                 points += int(reward[1])
     return points
