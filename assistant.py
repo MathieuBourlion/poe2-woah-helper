@@ -567,61 +567,140 @@ def discover_logs(install_type):
 UI.update({'Setup / Welcome':'Configuration / Bienvenue','Invalid Client.txt':'Fichier Client.txt inaccessible ou incorrect','Welcome to Woah!':'Bienvenue sur Woah !','Choose your language and select the PoE2 log to enable automatic area detection.':'Choisis ta langue et sélectionne le journal PoE2 pour activer la détection automatique.','Steam: Library > Path of Exile 2 > Manage > Browse local files > logs > Client.txt':'Steam : Bibliothèque > Path of Exile 2 > Gérer > Parcourir les fichiers locaux > logs > Client.txt','Standalone: open your game installation folder > logs > Client.txt':'Client indépendant : ouvre le dossier du jeu > logs > Client.txt','Search automatically':'Rechercher automatiquement','Browse manually':'Parcourir manuellement','Finish setup':'Terminer la configuration','Continue without detection':'Continuer sans détection','No file found. Browse manually.':'Aucun fichier trouvé. Sélectionne-le manuellement.','Select a detected file or browse manually.':'Sélectionne un fichier détecté ou parcours les dossiers.','Select a readable Client.txt first.':'Sélectionne d’abord un Client.txt accessible.'})
 UI.update({'Choose your installation and game folder to enable automatic area detection.':'Choisis ton installation et le dossier du jeu pour activer la détection automatique.','Installation type':'Type d’installation','Game installation folder':'Dossier d’installation du jeu','Browse folder':'Choisir un dossier','No installation found. Browse for the game folder.':'Installation introuvable. Choisis le dossier du jeu.','Choose an installation folder first.':'Choisis d’abord un dossier d’installation.','Log found and ready.':'Journal trouvé et prêt.','Log not created yet. Launch the game once; Woah will connect automatically.':'Journal pas encore créé. Lance le jeu une fois ; Woah se connectera automatiquement.','Select a readable game installation folder.':'Choisis un dossier d’installation du jeu accessible.'})
 UI.update({'Welcome!':'Bienvenue !','Log not created yet. Launch the game once; the helper will connect automatically.':'Journal pas encore créé. Lance le jeu une fois ; l’assistant se connectera automatiquement.'})
+UI.update({
+ 'Welcome to the PoE2 Woah Helper':'Bienvenue dans PoE2 Woah Helper',
+ 'Keep your leveling checklist beside you as you play Path of Exile 2.':'Garde ta liste d’objectifs à portée de main pendant que tu joues à Path of Exile 2.',
+ 'Set up area detection':'Configurer la détection de zone',
+ 'Connect your game folder to see the right checklist as you enter each area.':'Choisis le dossier du jeu pour afficher les bons objectifs quand tu entres dans une zone.',
+ 'Standalone':'Client indépendant',
+ 'Browse…':'Parcourir…',
+ 'Choose your game installation folder.':'Choisis le dossier d’installation du jeu.',
+ 'Steam and Standalone were found. Steam is suggested. Choose the one you play.':'Les installations Steam et indépendante ont été trouvées. Steam est suggéré. Choisis celle que tu utilises.',
+ 'Where is my game folder?':'Où se trouve le dossier du jeu ?',
+ 'In Steam, right-click Path of Exile 2 and choose Manage → Browse local files. For Standalone, select the folder where you installed the game.':'Dans Steam, fais un clic droit sur Path of Exile 2 et choisis Gérer → Parcourir les fichiers locaux. Pour le client indépendant, sélectionne le dossier où tu as installé le jeu.',
+ 'Continue with manual tracking':'Continuer avec le suivi manuel',
+})
 setup=None
 def open_setup():
  global setup
  if setup is not None and setup.winfo_exists():setup.lift();return
- setup=tk.Toplevel(root);setup.title('poe2-woah-helper — Setup / Configuration');setup.configure(bg='#211c18');setup.attributes('-topmost',True);setup.resizable(False,False)
- setup.minsize(660,1)
+ setup=tk.Toplevel(root);setup.title('PoE2 Woah Helper — Setup / Configuration');setup.configure(bg='#211c18');setup.attributes('-topmost',True);setup.resizable(False,False)
+ setup.minsize(780,1)
  body=ttk.Frame(setup,padding=28);body.pack(fill='both',expand=True)
  widgets=[]
- intro=ttk.Frame(body);intro.pack(fill='x')
+ def label(parent,text,wrap,**options):
+  w=ttk.Label(parent,text=tr(text),wraplength=wrap,justify='left',**options)
+  widgets.append((w,text))
+  return w
+
+ intro=ttk.Frame(body,width=225);intro.pack(side='left',padx=(0,24))
  try:
-  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png')));ttk.Label(intro,image=setup.logo).pack(side='left',padx=(0,20))
+  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png')))
+  ttk.Label(intro,image=setup.logo).pack(anchor='w',pady=(0,14))
  except tk.TclError:pass
- intro_text=ttk.Frame(intro);intro_text.pack(side='left',fill='x',expand=True)
- welcome=ttk.Label(intro_text,text=tr('Welcome!'),font=('Georgia',17,'bold'));welcome.pack(anchor='w');widgets.append((welcome,'Welcome!'))
- subtitle=ttk.Label(intro_text,text=tr('Choose your installation and game folder to enable automatic area detection.'),style='Muted.TLabel',wraplength=265,justify='left');subtitle.pack(anchor='w',pady=(5,0));widgets.append((subtitle,'Choose your installation and game folder to enable automatic area detection.'))
- ttk.Separator(body,orient='horizontal').pack(fill='x',pady=(12,8))
- def label(text):
-  w=ttk.Label(body,text=tr(text),wraplength=460,justify='left');w.pack(fill='x',pady=4);widgets.append((w,text))
- label('Language / Langue')
- lang=ttk.Combobox(body,textvariable=language,values=('en','fr'),state='readonly',width=8);lang.pack(fill='x')
- label('Installation type')
- install_type=tk.StringVar(value='Steam');kind=ttk.Combobox(body,textvariable=install_type,values=('Steam','Standalone'),state='readonly');kind.pack(fill='x')
- label('Game installation folder')
- selected=tk.StringVar(value=str(Path(log).parent.parent) if log else '')
- paths=ttk.Combobox(body,textvariable=selected,width=58);paths.pack(fill='x',pady=6)
- note=tk.StringVar();ttk.Label(body,textvariable=note,wraplength=460).pack(fill='x')
- def search():
-  found=[str(Path(p).parent.parent) for p in discover_logs(install_type.get())];paths.configure(values=found)
-  if found:selected.set(found[0])
-  else:selected.set('')
-  note.set(tr('Log found and ready.' if found and valid_log(str(Path(found[0])/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.' if found else 'No installation found. Browse for the game folder.'))
+ label(intro,'Welcome to the PoE2 Woah Helper',225,font=('Georgia',21,'bold')).pack(anchor='w')
+ label(intro,'Keep your leveling checklist beside you as you play Path of Exile 2.',225,style='Muted.TLabel').pack(anchor='w',pady=(8,0))
+ ttk.Separator(body,orient='vertical').pack(side='left',fill='y')
+ form=ttk.Frame(body,padding=(24,0,0,0));form.pack(side='left',fill='both',expand=True)
+ label(form,'Set up area detection',420,font=('Georgia',18,'bold')).pack(anchor='w')
+ label(form,'Connect your game folder to see the right checklist as you enter each area.',420,style='Muted.TLabel').pack(anchor='w',pady=(5,12))
+
+ fields=ttk.Frame(form);fields.pack(fill='x')
+ language_field=ttk.Frame(fields);language_field.pack(side='left',fill='x',expand=True,padx=(0,8))
+ label(language_field,'Language / Langue',180).pack(anchor='w',pady=(0,4))
+ lang=ttk.Combobox(language_field,textvariable=language,values=('en','fr'),state='readonly',width=10);lang.pack(fill='x')
+ installation_field=ttk.Frame(fields);installation_field.pack(side='left',fill='x',expand=True)
+ label(installation_field,'Installation type',180).pack(anchor='w',pady=(0,4))
+ choices=('Steam','Standalone','Browse…')
+ kind=ttk.Combobox(installation_field,values=tuple(tr(choice) for choice in choices),state='readonly',width=14);kind.pack(fill='x')
+
+ label(form,'Game installation folder',420).pack(anchor='w',pady=(12,4))
+ folder_row=ttk.Frame(form);folder_row.pack(fill='x')
+ selected=tk.StringVar()
+ paths=ttk.Combobox(folder_row,textvariable=selected,width=32);paths.pack(side='left',fill='x',expand=True)
+ note=tk.StringVar()
+ ttk.Label(form,textvariable=note,wraplength=420,justify='left',style='Muted.TLabel').pack(fill='x',pady=(6,0))
+ note_key=''
+ def show_note(text):
+  nonlocal note_key
+  note_key=text
+  note.set(tr(text))
+
+ def describe_folder():
+  if not selected.get():
+   show_note('Choose your game installation folder.')
+  elif not Path(selected.get()).is_dir():
+   show_note('Select a readable game installation folder.')
+  elif valid_log(str(Path(selected.get())/'logs'/'Client.txt')):
+   show_note('Log found and ready.')
+  else:
+   show_note('Log not created yet. Launch the game once; the helper will connect automatically.')
+
  def browse():
   path=filedialog.askdirectory(parent=setup,title=tr('Game installation folder'))
   if path:
-   selected.set(path);note.set(tr('Log found and ready.' if valid_log(str(Path(path)/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.'))
+   select_installation('Browse…',path)
+
+ def select_installation(choice,folder=''):
+  kind.current(choices.index(choice))
+  matches=folders.get(choice,[])
+  paths.configure(values=matches)
+  selected.set(folder or (matches[0] if matches else ''))
+  describe_folder()
+  if choice!='Browse…' and not matches:
+   show_note('No installation found. Browse for the game folder.')
+
+ def change_installation(event):
+  choice=choices[kind.current()]
+  if choice=='Browse…':
+   select_installation(choice,selected.get())
+   browse()
+  else:
+   select_installation(choice)
+
  def finish():
   global log,pos,carry
-  if not selected.get() or not Path(selected.get()).is_dir():note.set(tr('Select a readable game installation folder.'));return
+  if not selected.get() or not Path(selected.get()).is_dir():show_note('Select a readable game installation folder.');return
   log=str(Path(selected.get())/'logs'/'Client.txt');pos=0;carry=b'';auto.set(True);state['setup_done']=True;status.set(tr('Log connected — waiting for area') if valid_log(log) else tr('Waiting for Client.txt — launch the game once'));save();setup.destroy()
+
  def skip():
   auto.set(False);state['setup_done']=True;save();setup.destroy()
- def change(event=None):
+
+ def change(event):
   switch_language()
   for w,t in widgets:w.configure(text=tr(t))
-  if selected.get():note.set(tr('Log found and ready.' if valid_log(str(Path(selected.get())/'logs'/'Client.txt')) else 'Log not created yet. Launch the game once; the helper will connect automatically.'))
-  else:note.set(tr('No installation found. Browse for the game folder.'))
- lang.bind('<<ComboboxSelected>>',change)
- kind.bind('<<ComboboxSelected>>',lambda e:search())
- actions=ttk.Frame(body);actions.pack(fill='x',pady=(4,0))
- for text,command in (('Search automatically',search),('Browse folder',browse)):
-  w=ttk.Button(actions,text=tr(text),command=command);w.pack(side='left',fill='x',expand=True,padx=3);widgets.append((w,text))
- final_actions=ttk.Frame(body);final_actions.pack(fill='x',pady=(12,0))
- for text,command,button_style in (('Continue without detection',skip,'TButton'),('Finish setup',finish,'Primary.TButton')):
+  choice_index=kind.current()
+  kind.configure(values=tuple(tr(choice) for choice in choices))
+  kind.current(choice_index)
+  note.set(tr(note_key))
+
+ browse_button=ttk.Button(folder_row,text=tr('Browse…'),command=browse)
+ browse_button.pack(side='left',padx=(6,0));widgets.append((browse_button,'Browse…'))
+ help_text=label(form,'In Steam, right-click Path of Exile 2 and choose Manage → Browse local files. For Standalone, select the folder where you installed the game.',420,style='Muted.TLabel')
+ def toggle_help():
+  if help_text.winfo_manager():help_text.pack_forget()
+  else:help_text.pack(fill='x',before=divider,pady=(4,0))
+ help_button=ttk.Button(form,text=tr('Where is my game folder?'),command=toggle_help)
+ help_button.pack(anchor='w',pady=(8,0));widgets.append((help_button,'Where is my game folder?'))
+ divider=ttk.Separator(form,orient='horizontal');divider.pack(fill='x',pady=(14,10))
+ final_actions=ttk.Frame(form);final_actions.pack(fill='x')
+ for text,command,button_style in (('Continue with manual tracking',skip,'TButton'),('Finish setup',finish,'Primary.TButton')):
   w=ttk.Button(final_actions,text=tr(text),command=command,style=button_style);w.pack(side='left',fill='x',expand=True,padx=3);widgets.append((w,text))
- if not selected.get():search()
+
+ lang.bind('<<ComboboxSelected>>',change)
+ kind.bind('<<ComboboxSelected>>',change_installation)
+ paths.bind('<<ComboboxSelected>>',lambda event:describe_folder())
+ paths.bind('<FocusOut>',lambda event:describe_folder())
+ folders={choice:[str(Path(p).parent.parent) for p in discover_logs(choice)] for choice in choices[:2]}
+ if log:
+  saved_folder=str(Path(log).parent.parent)
+  saved_type=next((choice for choice, matches in folders.items() if saved_folder in matches),'Browse…')
+  select_installation(saved_type,saved_folder)
+ else:
+  detected=[choice for choice,matches in folders.items() if matches]
+  select_installation(detected[0] if detected else 'Browse…')
+  if len(detected)==2:show_note('Steam and Standalone were found. Steam is suggested. Choose the one you play.')
+  if not detected:show_note('No installation found. Browse for the game folder.')
  setup.lift()
 
 for w,original in localized:w.configure(text=tr(original))
