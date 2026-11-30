@@ -111,8 +111,7 @@ def render():
   label_font=('Segoe UI',font_size.get(),'italic') if is_navigation_cue else ('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold')
   label=tk.Label(content,text=label_text,bg='#211c18',fg=kind_color if is_navigation_cue else color,font=label_font,wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
   if not is_navigation_cue:
-   if not mini_mode.get():
-    detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+   detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
    label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
   if not mini_mode.get():ttk.Separator(row,orient='horizontal').pack(fill='x')
  done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit();root.after_idle(update_task_scrollbar)
