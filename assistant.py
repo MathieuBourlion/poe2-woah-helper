@@ -422,6 +422,11 @@ def icon_button(parent,icon,command):
  redraw()
  return canvas
 header=ttk.Frame(f);header.pack(fill='x')
+move_handle=tk.Canvas(header,width=18,height=28,bg='#211c18',highlightthickness=0,bd=0,cursor='fleur')
+for x in (6,11):
+ for y in (8,13,18):
+  move_handle.create_oval(x,y,x+2,y+2,fill='#b89769',outline='')
+move_handle.pack(side='left',padx=(0,4))
 close_button=icon_button(header,'close',lambda:close_overlay());close_button.pack(side='right')
 settings_button=icon_button(header,'settings',toggle_options);settings_button.pack(side='right',padx=2)
 lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='right',padx=(0,2))
@@ -432,8 +437,9 @@ combo.pack(side='left',fill='x',expand=True,padx=(0,8))
 combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 area_source=ttk.Label(f,style='Muted.TLabel',anchor='w')
 area_source.pack(fill='x',pady=(0,8))
-for w in (header,actlabel,area_source):
+for w in (header,move_handle,actlabel,area_source):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
+ w.bind('<ButtonRelease-1>',lambda e:save())
 root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right')
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6))
@@ -774,7 +780,6 @@ grip.bind('<Enter>',lambda e:grip.itemconfigure('marks',fill='#dfbf8c'))
 grip.bind('<Leave>',lambda e:grip.itemconfigure('marks',fill='#9f8a71'))
 grip.bind('<ButtonPress-1>',resize_start);grip.bind('<B1-Motion>',resize_move);grip.bind('<ButtonRelease-1>',lambda e:save())
 update_lock_controls()
-for w in (header,actlabel,area_source):w.bind('<ButtonRelease-1>',lambda e:save())
 if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_configure(fill='both',expand=True)
 def toggle_mini_mode():
  global full_geometry
