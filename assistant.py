@@ -572,11 +572,12 @@ def open_setup():
  global setup
  if setup is not None and setup.winfo_exists():setup.lift();return
  setup=tk.Toplevel(root);setup.title('poe2-woah-helper — Setup / Configuration');setup.configure(bg='#211c18');setup.attributes('-topmost',True);setup.resizable(False,False)
- body=ttk.Frame(setup,padding=18);body.pack(fill='both',expand=True)
+ setup.minsize(660,1)
+ body=ttk.Frame(setup,padding=28);body.pack(fill='both',expand=True)
  widgets=[]
  intro=ttk.Frame(body);intro.pack(fill='x')
  try:
-  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png'))).subsample(2,2);ttk.Label(intro,image=setup.logo).pack(side='left',padx=(0,14))
+  setup.logo=tk.PhotoImage(file=str(Path(__file__).with_name('logo.png')));ttk.Label(intro,image=setup.logo).pack(side='left',padx=(0,20))
  except tk.TclError:pass
  intro_text=ttk.Frame(intro);intro_text.pack(side='left',fill='x',expand=True)
  welcome=ttk.Label(intro_text,text=tr('Welcome!'),font=('Georgia',17,'bold'));welcome.pack(anchor='w');widgets.append((welcome,'Welcome!'))
