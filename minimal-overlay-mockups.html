@@ -34,7 +34,7 @@
     .toolbar, .section-heading, .navigation, .footer {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .65rem;
     }
-    .act, .detected, .section-heading output, .task small { color: var(--muted); font-size: .8125rem; }
+    .act, .area-source, .section-heading output, .task small { color: var(--muted); font-size: .8125rem; }
     button, select, summary { font: inherit; color: inherit; }
     button, summary { cursor: pointer; }
     button, select, summary { min-height: 2.75rem; }
@@ -48,10 +48,18 @@
     button:active, .task:active { background: #ffffff18; }
     button:disabled { opacity: .55; cursor: default; }
     :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .area-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .15rem .65rem;
+      margin-bottom: .3rem;
+    }
+    .area-source { white-space: nowrap; }
     .area {
       display: block;
-      width: 100%;
-      margin: 0 0 .3rem;
+      max-width: 100%;
+      min-width: 0;
       padding-left: 0;
       font: 400 clamp(1.125rem, 4vw, 1.55rem)/1.3 Georgia, serif;
       cursor: pointer;
@@ -72,6 +80,9 @@
     }
     .task input { flex: none; width: 1.125rem; height: 1.125rem; margin: .16rem 0 0; accent-color: var(--gold); }
     .task small { display: block; }
+    .task-type { font-weight: 650; }
+    .task[data-type="main"] .task-type { color: var(--gold); }
+    .task[data-type="permanent"] .task-type { color: #b9d8a8; }
     .task:has(:checked) .task-title { color: var(--muted); text-decoration: line-through; }
     .navigation { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .55rem; }
     .navigation button { font-size: .875rem; overflow-wrap: anywhere; }
@@ -96,11 +107,11 @@
     <div class="studies">
       <section class="study guided" aria-labelledby="guided-title">
         <h2 id="guided-title">Route in focus</h2>
-        <p class="description">Detection stays visible near the area picker. A single gold button leads to the next area.</p>
+        <p class="description">A single gold button leads to the next area.</p>
       </section>
       <section class="study quiet" aria-labelledby="quiet-title">
         <h2 id="quiet-title">Checklist in focus</h2>
-        <p class="description">Detection moves to the footer. Text navigation keeps the objectives visually dominant.</p>
+        <p class="description">Text navigation keeps the objectives visually dominant.</p>
       </section>
     </div>
   </main>
@@ -111,11 +122,13 @@
         <span class="act">Act 4</span>
         <button class="reset" type="button">Reset preview</button>
       </header>
-      <select class="area" aria-label="Guide area">
-        <option>Kingsmarch — Hideout</option>
-        <option>Shrike Island</option>
-      </select>
-      <p class="detected">Detected · Shoreline Hideout</p>
+      <div class="area-heading">
+        <select class="area" aria-label="Guide area">
+          <option>Kingsmarch — Hideout</option>
+          <option>Shrike Island</option>
+        </select>
+        <span class="area-source" role="status">Detected</span>
+      </div>
       <div class="section-heading">
         <h3>Objectives</h3>
         <output aria-live="polite"></output>
@@ -140,13 +153,14 @@
 
   <script>
     const hideoutTasks = [
-      ["Talk to Ange → Shoreline Hideout", "Main objective"],
-      ["Clear the hideout, then talk to Ange", "Permanent reward · Hideout + Trading · Verify in game"]
+      ["Talk to Ange → Shoreline Hideout", "main", "Main objective", ""],
+      ["Clear the hideout, then talk to Ange", "permanent", "Permanent reward", " · Hideout + Trading · Verify in game"]
     ];
 
     for (const study of document.querySelectorAll(".study")) {
       study.append(document.querySelector("#overlay-template").content.cloneNode(true));
       const area = study.querySelector(".area");
+      const source = study.querySelector(".area-source");
       const tasks = study.querySelector(".tasks");
       const count = study.querySelector("output");
       const previous = study.querySelector(".previous");
@@ -155,23 +169,21 @@
       const feedback = study.querySelector(".feedback");
       const completed = new Set();
 
-      if (study.classList.contains("quiet")) {
-        study.querySelector(".footer").prepend(study.querySelector(".detected"));
-      }
-
       function updateCount() {
         count.textContent = area.selectedIndex === 0 ? `${completed.size} of 2 complete` : "";
       }
 
-      function showArea() {
+      function showArea(areaSource) {
+        source.textContent = areaSource;
         tasks.replaceChildren();
         const atHideout = area.selectedIndex === 0;
         previous.disabled = atHideout;
         next.disabled = !atHideout;
         if (atHideout) {
-          hideoutTasks.forEach(([title, detail], index) => {
+          hideoutTasks.forEach(([title, type, typeLabel, detail], index) => {
             const label = document.createElement("label");
             label.className = "task";
+            label.dataset.type = type;
             const input = document.createElement("input");
             input.type = "checkbox";
             input.checked = completed.has(index);
@@ -185,7 +197,10 @@
             name.className = "task-title";
             name.textContent = title;
             const metadata = document.createElement("small");
-            metadata.textContent = detail;
+            const typeName = document.createElement("span");
+            typeName.className = "task-type";
+            typeName.textContent = typeLabel;
+            metadata.append(typeName, detail);
             text.append(name, metadata);
             label.append(input, text);
             tasks.append(label);
@@ -196,15 +211,15 @@
         updateCount();
       }
 
-      area.addEventListener("change", showArea);
+      area.addEventListener("change", () => showArea("Manual"));
       previous.addEventListener("click", () => {
         area.selectedIndex = 0;
-        showArea();
+        showArea("Manual");
         area.focus();
       });
       next.addEventListener("click", () => {
         area.selectedIndex = 1;
-        showArea();
+        showArea("Manual");
         area.focus();
       });
       study.querySelector(".reset").addEventListener("click", () => {
@@ -212,7 +227,7 @@
         area.selectedIndex = 0;
         tools.open = false;
         feedback.textContent = "";
-        showArea();
+        showArea("Detected");
       });
       study.querySelector(".copy").addEventListener("click", async () => {
         const example = "movement speed";
@@ -223,7 +238,7 @@
           feedback.textContent = `Copy this example manually: ${example}`;
         }
       });
-      showArea();
+      showArea("Detected");
     }
   </script>
 </body>
