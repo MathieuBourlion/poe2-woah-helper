@@ -13,12 +13,15 @@ with tempfile.TemporaryDirectory() as temporary:
     root = app['root']
     root.update_idletasks()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
-    assert app['actlabel'].cget('text') == 'Act 1'
+    assert not app['actlabel'].cget('text')
+    assert app['previous'].cget('state') == 'disabled'
+    assert app['nxt'].cget('text') == app['D'][1][0] + ' ›'
     assert app['area_source'].cget('text') == 'Manual'
     assert all(app[name].winfo_manager() == 'pack' for name in ('lock_button', 'settings_button', 'close_button'))
     assert app['combo'].get().startswith('A1 · ')
     assert 'Lvl 1' in app['combo'].get()
     assert app['tasks'].winfo_children()
+    assert app['tasks'].winfo_children()[0].winfo_children()[0].cget('style') == 'Objective.TCheckbutton'
     for kind in ('normal', 'optional', 'permanent', 'gem', 'cue', 'travel', 'first_character'):
         app['move'](next(i for i, area in enumerate(app['GUIDE']) if any(t['kind'] == kind for t in area['tasks'])))
         task_index = next(j for j, task in enumerate(app['GUIDE'][app['idx'].get()]['tasks']) if task['kind'] == kind)
@@ -31,9 +34,12 @@ with tempfile.TemporaryDirectory() as temporary:
     app['render']()
     assert app['progress'].cget('text').startswith('1 of ')
     assert app['tasks'].winfo_children()[0].label.cget('font')
+    app['tasks'].winfo_children()[0].winfo_children()[0].invoke()
+    assert not app['checks']['0:0']
     app['combo'].current(1)
     app['combo'].event_generate('<<ComboboxSelected>>')
     assert app['idx'].get() == 1
+    assert app['previous'].cget('text') == '‹ ' + app['D'][0][0]
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
     regex_button, _, regex_content = app['tool_sections']['regex']
     assert set(app['tool_sections']) == {'regex'}
@@ -46,6 +52,7 @@ with tempfile.TemporaryDirectory() as temporary:
     preset, output, copy_button, _ = regex_content.winfo_children()
     assert list(preset['values']) == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
     assert preset.instate(['readonly'])
+    assert preset.cget('style') == app['combo'].cget('style')
     assert output.get() == r'"\d+% i.+mov"'
     for index, pattern in enumerate((r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
         preset.current(index)

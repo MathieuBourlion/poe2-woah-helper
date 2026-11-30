@@ -32,8 +32,15 @@ style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background=
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
-style.configure('Area.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
-style.map('Area.TCombobox',fieldbackground=[('readonly','#211c18')],bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
+style.configure('Overlay.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
+style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
+style.configure('Objective.TCheckbutton',background='#211c18',indicatorsize=14,
+ indicatormargin=(0,0,8,0),indicatorbackground='#211c18',indicatorforeground='#211c18',
+ upperbordercolor='#a99c8e',lowerbordercolor='#a99c8e')
+style.map('Objective.TCheckbutton',background=[('active','#211c18')],
+ indicatorbackground=[('selected','#dfbf8c'),('active','#302720')],
+ upperbordercolor=[('focus','#dfbf8c'),('active','#dfbf8c'),('selected','#dfbf8c')],
+ lowerbordercolor=[('focus','#dfbf8c'),('active','#dfbf8c'),('selected','#dfbf8c')])
 TASK_KINDS={
  'normal':('Main objective','#dfbf8c'),
  'optional':('Optional','#a8c5dc'),
@@ -78,7 +85,7 @@ UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 UI.update({'Item with Life':'Objet avec de la vie','Item with Spirit':'Objet avec de l’esprit'})
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time':'Afficher un seul objectif non coché à la fois','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
-UI.update({'Act':'Acte','Detected':'Détecté','Manual':'Manuel','‹ Previous':'‹ Précédent','Endgame':'Fin de campagne'})
+UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 status.set(tr(status.get()))
@@ -97,9 +104,8 @@ def save():
  except OSError:pass
 def render():
  i=idx.get(); combo.current(i); combo.selection_clear()
- actlabel.configure(text=tr('Act')+' '+ACT[i])
  area_source.configure(text=tr('Detected' if area_detected and auto.get() else 'Manual'))
- previous.configure(text=tr('‹ Previous'),state='normal' if i else 'disabled')
+ previous.configure(text='‹ '+D[i-1][0] if i else '',state='normal' if i else 'disabled')
  nxt.configure(text=(D[i][2] if i+1<len(D) else tr('Endgame'))+' ›',state='normal' if i+1<len(D) else 'disabled')
  for widget in tasks.winfo_children():widget.destroy()
  visible=[j for j,task in enumerate(GUIDE[i]['tasks']) if task['kind']!='cue' and not (fast.get() and task['kind']=='optional')]
@@ -122,7 +128,8 @@ def render():
   if is_navigation_cue:
    tk.Label(row,text='↳',bg='#211c18',fg=kind_color,font=('Segoe UI',font_size.get(),'bold'),width=2,anchor='w').pack(side='left',anchor='n',pady=6)
   else:
-   c=tk.Checkbutton(row,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
+   c=ttk.Checkbutton(row,style='Objective.TCheckbutton',variable=v,command=lambda k=k,v=v:mark(k,v))
+   c.var=v;c.pack(side='left',anchor='n',pady=9)
   content=tk.Frame(row,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
   label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
   if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
@@ -233,7 +240,6 @@ def resized(e):
  for w in tasks.winfo_children():
   width=max(80,e.width-38)
   if int(w.label.cget("wraplength"))!=width:w.label.configure(wraplength=width)
- nxt.configure(wraplength=max(80,e.width-110))
  root.after_idle(update_task_scrollbar)
 canvas.bind('<Configure>',resized)
 def update_lock_controls():
@@ -268,7 +274,7 @@ def render_tool_panel():
  if 'tool_sections' not in globals():return
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
- preset=ttk.Combobox(tool_content,state='readonly',values=[tr(name) for name, pattern in REGEX_PRESETS])
+ preset=ttk.Combobox(tool_content,state='readonly',style='Overlay.TCombobox',values=[tr(name) for name, pattern in REGEX_PRESETS])
  preset.current(regex_selection)
  preset.pack(fill='x',pady=(0,8))
  preset.bind('<<ComboboxSelected>>',lambda event:select_regex(event.widget))
@@ -340,14 +346,29 @@ for w in (header,actlabel):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
 area_selector=ttk.Frame(f);area_selector.pack(fill='x',pady=(0,8))
 area_source=ttk.Label(area_selector,style='Muted.TLabel');area_source.pack(side='right',padx=(8,0))
-combo=ttk.Combobox(area_selector,state='readonly',style='Area.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
+combo=ttk.Combobox(area_selector,state='readonly',style='Overlay.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right')
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6))
 ttk.Separator(footer,orient='horizontal').pack(fill='x')
 bar=ttk.Frame(footer);bar.pack(fill='x',pady=(3,0))
-previous=ttk.Button(bar,style='Tool.TButton',command=lambda:move(idx.get()-1));previous.pack(side='left')
-nxt=tk.Button(bar,command=lambda:move(idx.get()+1),bg='#211c18',fg='#dfbf8c',activebackground='#302720',activeforeground='#fff4e5',disabledforeground='#a99c8e',relief='flat',overrelief='flat',bd=0,highlightthickness=1,highlightbackground='#211c18',highlightcolor='#dfbf8c',padx=3,pady=5,justify='right',wraplength=210,cursor='hand2');nxt.pack(side='right')
+bar.columnconfigure((0,1),weight=1,uniform='route')
+nav_button_options={
+ 'bg':'#211c18','activebackground':'#302720','activeforeground':'#fff4e5',
+ 'disabledforeground':'#a99c8e','relief':'flat','bd':0,'highlightthickness':1,
+ 'highlightbackground':'#211c18','highlightcolor':'#dfbf8c','padx':3,'pady':5,
+ 'wraplength':140,'cursor':'hand2',
+}
+previous=tk.Button(bar,command=lambda:move(idx.get()-1),fg='#f2e9db',justify='left',**nav_button_options)
+previous.grid(row=0,column=0,sticky='w')
+nxt=tk.Button(bar,command=lambda:move(idx.get()+1),fg='#dfbf8c',justify='right',**nav_button_options)
+nxt.grid(row=0,column=1,sticky='e')
+def wrap_route_labels(event):
+ width=max(40,event.width//2-12)
+ for button in (previous,nxt):
+  if int(button.cget('wraplength'))!=width:button.configure(wraplength=width)
+bar.bind('<Configure>',wrap_route_labels)
+ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(3,0))
 section=ttk.Frame(footer);section.pack(fill='x')
 button=ttk.Button(section,text='▸ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
 content=ttk.Frame(section)
