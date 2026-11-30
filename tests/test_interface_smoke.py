@@ -12,6 +12,9 @@ with tempfile.TemporaryDirectory() as temporary:
     app = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'assistant.py'))
     root = app['root']
     root.update_idletasks()
+    regex_button, _, regex_content = app['tool_sections']['regex']
+    assert regex_content.winfo_ismapped()
+    assert regex_button.cget('text').startswith('▾ ')
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
     assert not app['actlabel'].cget('text')
     assert app['previous'].cget('state') == 'disabled'
@@ -56,17 +59,18 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['style'].lookup('Overlay.TCombobox', 'bordercolor', ('focus', 'readonly')) == '#211c18'
     assert app['previous'].cget('text') == '‹ ' + app['D'][0][0]
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
-    regex_button, _, regex_content = app['tool_sections']['regex']
     assert set(app['tool_sections']) == {'regex'}
-    assert not regex_content.winfo_manager()
     original_width = root.winfo_width()
+    app['toggle_tool']('regex')
+    assert not regex_content.winfo_manager()
     app['toggle_tool']('regex')
     root.update()
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
     assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     *preset_buttons, confirmation = regex_content.winfo_children()
-    assert [button.cget('text') for button in preset_buttons] == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
+    assert [button.cget('text') for button in preset_buttons] == ['Speed boots', 'Life', 'Spirit']
+    assert len({button.winfo_y() for button in preset_buttons}) == 1
     assert confirmation.cget('text') == ''
     for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
         assert copy_button.cget('image')
@@ -130,7 +134,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil regex' in regex_button.cget('text')
     *french_presets, confirmation = regex_content.winfo_children()
-    assert [button.cget('text') for button in french_presets] == ['Bottes avec vitesse de déplacement', 'Objet avec de la vie', 'Objet avec de l’esprit']
+    assert [button.cget('text') for button in french_presets] == ['Bottes rapides', 'Vie', 'Esprit']
     french_presets[-1].invoke()
     assert root.clipboard_get() == '"o sp"'
     assert confirmation.cget('text') == 'Copiée — colle-la dans le jeu.'

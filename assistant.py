@@ -31,6 +31,8 @@ except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
+style.configure('Regex.Tool.TButton',background='#302720',anchor='center',padding=(6,4))
+style.map('Regex.Tool.TButton',background=[('pressed','#514236'),('active','#40362c'),('focus','#40362c')])
 style.configure('Horizontal.TScale',background='#806e58',troughcolor='#302720',
  bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0,sliderlength=20)
 style.map('Horizontal.TScale',background=[('pressed','#a68e71'),('active','#a68e71')],
@@ -71,9 +73,9 @@ f=ttk.Frame(app_body,padding=10); f.pack(side='left',fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",DEFAULT_AUTO_DETECTION)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
 font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); task_scroll_visible=True
 REGEX_PRESETS=(
- ('Boots with movement speed', r'"\d+% i.+mov"'),
- ('Item with Life', r'"\d.+m life"'),
- ('Item with Spirit', '"o sp"'),
+ ('Speed boots', r'"\d+% i.+mov"'),
+ ('Life', r'"\d.+m life"'),
+ ('Spirit', '"o sp"'),
 )
 mini_mode=tk.BooleanVar(value=False)
 full_geometry=None
@@ -121,7 +123,7 @@ root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
-UI.update({'Item with Life':'Objet avec de la vie','Item with Spirit':'Objet avec de l’esprit'})
+UI.update({'Speed boots':'Bottes rapides','Life':'Vie','Spirit':'Esprit'})
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time':'Afficher un seul objectif non coché à la fois','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
 UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False
@@ -307,10 +309,10 @@ def render_tool_panel():
  if 'tool_sections' not in globals():return
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
- for name, pattern in REGEX_PRESETS:
+ for column, (name, pattern) in enumerate(REGEX_PRESETS):
   ttk.Button(tool_content,text=tr(name),image=regex_copy_icon,compound='right',
-   style='Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).pack(fill='x')
- ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,0))
+   style='Regex.Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).grid(row=0,column=column,padx=(0,4))
+ ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').grid(row=1,column=0,columnspan=len(REGEX_PRESETS),sticky='w',pady=(4,0))
 def toggle_tool(key):
  button,title,content=tool_sections[key]
  opening=not content.winfo_manager()
@@ -407,8 +409,8 @@ def wrap_route_labels(event):
 bar.bind('<Configure>',wrap_route_labels)
 ttk.Separator(footer,orient='horizontal').pack(fill='x',pady=(3,0))
 section=ttk.Frame(footer);section.pack(fill='x')
-button=ttk.Button(section,text='▸ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
-content=ttk.Frame(section)
+button=ttk.Button(section,text='▾ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
+content=ttk.Frame(section);content.pack(fill='x',padx=6,pady=6)
 tool_sections={'regex':(button,'Regex tool',content)}
 render_tool_panel()
 close_overlay=root.destroy
