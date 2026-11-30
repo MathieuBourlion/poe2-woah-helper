@@ -71,7 +71,8 @@ with tempfile.TemporaryDirectory() as temporary:
     build_path.write_text(json.dumps({
         'name': 'Sample build',
         'skills': [{'id': 'SkillGemEntangle', 'level_interval': [1, 100],
-                    'support_skills': [{'id': 'SupportGemHeft', 'level_interval': [1, 100]}]}],
+                    'support_skills': [{'id': 'SupportGemHeft', 'level_interval': [1, 100]}]},
+                   {'id': 'SkillGemSpark', 'level_interval': [1, 100]}],
         'passives': [
             {'id': f'passive{i}', 'level_interval': [1, 100],
              'additional_text': f'Next node: {name}'}
@@ -105,8 +106,11 @@ with tempfile.TemporaryDirectory() as temporary:
     summary = globals_['passive_summary']
     menu = header.winfo_children()[0]
     assert not level_row.winfo_manager()
+    collapsed_passives_height = passive_view.winfo_height()
     menu.invoke()
     assert level_row.winfo_manager()
+    root.update()
+    assert passive_view.winfo_height() > collapsed_passives_height
     assert level_row.winfo_children()[1].cget('bg') == '#302720'
     app['build_level'].set('12')
     estimate = level_row.winfo_children()[2]
@@ -116,13 +120,25 @@ with tempfile.TemporaryDirectory() as temporary:
     menu.invoke()
     assert not level_row.winfo_manager()
     skill_view = tabs.nametowidget(tabs.tabs()[0]).build_scroll
-    skill_row = skill_view.winfo_children()[0].winfo_children()[0]
+    skill_row, second_skill = skill_view.winfo_children()[0].winfo_children()
+    tab_buttons[0].invoke()
+    root.update()
+    collapsed_skills_height = skill_view.winfo_height()
     details, skill_button = skill_row.winfo_children()
     assert not details.winfo_manager()
     skill_button.invoke()
     assert details.winfo_children()[0].cget('text') == 'Heft'
     assert details.winfo_manager()
+    root.update()
+    assert skill_view.winfo_height() > collapsed_skills_height
+    second_details, second_button = second_skill.winfo_children()
+    second_button.invoke()
+    assert second_details.winfo_manager()
+    assert not details.winfo_manager()
     gear_view = tabs.nametowidget(tabs.tabs()[2]).build_scroll
+    tab_buttons[2].invoke()
+    root.update()
+    collapsed_gear_height = gear_view.winfo_height()
     category = gear_view.winfo_children()[0].winfo_children()[0]
     slots, category_button = category.winfo_children()
     assert category_button.cget('text') == '▸ Armour'
@@ -133,6 +149,13 @@ with tempfile.TemporaryDirectory() as temporary:
     assert not gear_details.winfo_manager()
     slot_button.invoke()
     assert [label.cget('text') for label in gear_details.winfo_children()] == ['Boots', '1. Movement Speed']
+    root.update()
+    assert gear_view.winfo_height() == collapsed_gear_height
+    assert gear_view.yview()[1] < 1
+    tab_buttons[1].invoke()
+    root.update()
+    assert passive_view.winfo_height() == passive_body.winfo_reqheight()
+    assert passive_view.winfo_height() > collapsed_gear_height
     app['build_level'].set('4')
     first, second = passive_list.winfo_children()
     assert [label.cget('text') for label in first.winfo_children()] == ['Reverberation']
@@ -153,7 +176,7 @@ with tempfile.TemporaryDirectory() as temporary:
         'Cast Speed', 'Erraticism'
     ]
     root.update_idletasks()
-    assert passive_body.winfo_height() < passive_view.winfo_height()
+    assert passive_body.winfo_height() == passive_view.winfo_height()
     passive_view.yview_scroll(-3, 'units')
     assert passive_view.canvasy(0) == 0
     app['build_level'].set('10')

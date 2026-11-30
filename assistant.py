@@ -625,8 +625,7 @@ def update_build_passives(*_):
 def build_page(title):
  page=ttk.Frame(build_tabs)
  build_tabs.add(page,text=tr(title))
- view=tk.Canvas(page,bg='#211c18',height=min(round(230*display_scale),root.winfo_screenheight()//3),
-  width=270,highlightthickness=0)
+ view=tk.Canvas(page,bg='#211c18',height=1,width=270,highlightthickness=0)
  bar=ttk.Scrollbar(page,orient='vertical',command=view.yview)
  bar.pack(side='right',fill='y')
  view.pack(side='left',fill='both',expand=True)
@@ -646,7 +645,7 @@ def build_page(title):
  page.build_scroll=view
  return body
 
-def build_tab_bar(bar,notebook):
+def build_tab_bar(bar,notebook,resize):
  buttons=[]
  for tab in notebook.tabs():
   button=tk.Button(bar,text=notebook.tab(tab,'text'),command=lambda tab=tab:notebook.select(tab),
@@ -659,6 +658,7 @@ def build_tab_bar(bar,notebook):
   for tab,button in buttons:
    selected=tab==notebook.select()
    button.configure(bg='#40362c' if selected else '#211c18',fg='#dfbf8c' if selected else '#c0b1a0')
+  resize()
  notebook.bind('<<NotebookTabChanged>>',mark_selected)
  mark_selected()
 
@@ -674,11 +674,15 @@ def toggle_build_details(button,details,title):
   details.pack(fill='x',padx=(14,0))
   button.configure(text='▾ '+title)
 
-def build_expander(parent,title):
+def build_expander(parent,title,on_open=None):
  row=ttk.Frame(parent);row.pack(fill='x')
  details=ttk.Frame(row)
  button=ttk.Button(row,text='▸ '+title,style='Tool.TButton')
- button.configure(command=lambda:toggle_build_details(button,details,title))
+ def toggle():
+  if on_open is not None and not details.winfo_manager():
+   on_open(button,details,title)
+  toggle_build_details(button,details,title)
+ button.configure(command=toggle)
  button.pack(fill='x')
  return details
 
@@ -731,16 +735,20 @@ def render_build():
   return
  build_label(build_content,build_data['name'],'Heading.TLabel')
  tabs_bar=ttk.Frame(build_content);tabs_bar.pack(fill='x',pady=(4,4))
- build_tabs=ttk.Notebook(build_content,style='Build.TNotebook')
+ build_tabs=ttk.Notebook(build_content,style='Build.TNotebook',height=1)
  build_tabs.pack(fill='x')
  skills=build_page('Skills')
  passives=build_page('Passives')
  gear=build_page('Gear')
- build_tabs.select(selected)
- build_tab_bar(tabs_bar,build_tabs)
+ open_skill=None
+ def open_skill_details(button,details,title):
+  nonlocal open_skill
+  if open_skill is not None and open_skill[1].winfo_manager():
+   toggle_build_details(*open_skill)
+  open_skill=button,details,title
  for skill in build_data['skills']:
   title=gem_name(skill['id'])+level_range(skill)
-  details=build_expander(skills,title)
+  details=build_expander(skills,title,open_skill_details)
   supports=skill.get('support_skills',[])
   for support in supports:build_label(details,gem_name(support['id'])+level_range(support))
   if not supports:build_label(details,tr('No support gems listed'),'Muted.TLabel')
@@ -767,6 +775,40 @@ def render_build():
  passive_list=ttk.Frame(passives);passive_list.pack(fill='x')
  update_build_passives()
  render_build_gear(gear)
+
+ notebook=build_tabs
+ bodies=(skills,passives,gear)
+ resize_job=None
+ initialized=False
+ def resize():
+  nonlocal resize_job
+  if resize_job is not None:return
+  resize_job=notebook.after_idle(fit_selected_page)
+ def fit_selected_page():
+  nonlocal resize_job,initialized
+  if not notebook.winfo_exists():return
+  body=bodies[notebook.index('current')]
+  if body is gear:
+   # Only category headers contribute to the height, even when details are open.
+   height=8+sum(row.winfo_children()[-1].winfo_reqheight() for row in gear.winfo_children())
+  else:
+   height=body.winfo_reqheight()
+  height=min(height,root.winfo_screenheight()//2)
+  if height!=int(notebook.cget('height')):
+   old_height=build_content.winfo_reqheight()
+   notebook.configure(height=height)
+   if initialized:fit_tool_content(build_content,old_height)
+   else:notebook.update_idletasks()
+  initialized=True
+  resize_job=None
+  # Wrapping can change the requested height during the window resize.
+  if body is not gear and min(body.winfo_reqheight(),root.winfo_screenheight()//2)!=height:
+   resize()
+ for body in bodies:
+  body.bind('<Configure>',lambda event:resize(),add='+')
+ notebook.bind('<Destroy>',lambda event:notebook.after_cancel(resize_job) if resize_job is not None else None)
+ notebook.select(selected)
+ build_tab_bar(tabs_bar,notebook,resize)
 
 build_level.trace_add('write',update_build_passives)
 render_build()
