@@ -39,11 +39,14 @@ with tempfile.TemporaryDirectory() as temporary:
     root.update_idletasks()
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
-    app['regex_terms'].set('life, fire resistance')
-    app['create_regex']()
-    assert app['regex_output'].get() == 'life|fire resistance'
-    app['copy_regex']()
-    assert root.clipboard_get() == app['regex_output'].get()
+    preset, output, copy_button, _ = regex_content.winfo_children()
+    assert list(preset['values']) == ['Boots with movement speed']
+    assert preset.instate(['readonly'])
+    preset.event_generate('<<ComboboxSelected>>')
+    assert output.get() == r'"\d+% i.+mov"'
+    copy_button.invoke()
+    assert root.clipboard_get() == output.get()
+
     app['toggle_tool']('build')
     assert build_content.winfo_manager() == 'pack'
     app['fit']()
@@ -78,6 +81,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil de build' in build_button.cget('text')
+    assert regex_content.winfo_children()[0].get() == 'Bottes avec vitesse de déplacement'
     app['language'].set('en')
     app['switch_language']()
     assert 'Build tool' in build_button.cget('text')

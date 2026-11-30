@@ -37,7 +37,12 @@ app_body=ttk.Frame(root); app_body.pack(fill='both',expand=True)
 f=ttk.Frame(app_body,padding=10); f.pack(side='left',fill='both',expand=True)
 idx=tk.IntVar(value=min(max(int(state.get('idx',0)),0),len(D)-1)); status=tk.StringVar(value='Select Client.txt to enable detection'); auto=tk.BooleanVar(value=state.get("auto",DEFAULT_AUTO_DETECTION)); fast=tk.BooleanVar(value=state.get("fast",False)); log=state.get('log',''); pos=0; carry=b''
 font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(value=state.get('backward',DEFAULT_PREVENT_BACKWARD_TRACKING)); manual=tk.BooleanVar(value=state.get('manual',not DEFAULT_FIT_WINDOW_TO_CONTENT)); fit_enabled=tk.BooleanVar(value=not manual.get()); locked=tk.BooleanVar(value=state.get('locked',False)); frontier=max(idx.get(),state.get('frontier',idx.get())); checks=state.get('checks',{}); taskhost=ttk.Frame(f); canvas=tk.Canvas(taskhost,bg='#211c18',highlightthickness=0,width=345); scroll=ttk.Scrollbar(taskhost,orient='vertical',command=canvas.yview); canvas.configure(yscrollcommand=scroll.set); scroll.pack(side='right',fill='y'); canvas.pack(side='left',fill='x',expand=True); tasks=ttk.Frame(canvas); window=canvas.create_window((0,0),window=tasks,anchor='nw',width=345); task_scroll_visible=True
-regex_terms=tk.StringVar(); regex_output=tk.StringVar(); regex_message=tk.StringVar()
+REGEX_PRESETS=(
+ ('Boots with movement speed', r'"\d+% i.+mov"'),
+)
+regex_selection=0
+regex_output=tk.StringVar(value=REGEX_PRESETS[regex_selection][1])
+regex_message=tk.StringVar()
 def update_task_scrollbar(event=None):
  if canvas.winfo_height() <= 1:return
  needs_scroll=tasks.winfo_reqheight()>canvas.winfo_height()+1
@@ -55,7 +60,7 @@ def scroll_wheel(event):
 root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
-UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Build tool':'Outil de build','Create a regex from item text':'Créer une regex à partir du texte d’un objet','Separate alternatives with commas, for example: life, fire resistance':'Sépare les alternatives par des virgules, par exemple : vie, résistance au feu','Item text to find':'Texte d’objet à trouver','Create regex':'Créer la regex','Copy regex':'Copier la regex','Add item text first.':'Ajoute d’abord du texte d’objet.','Ready to copy and paste in the game.':'Prête à copier et coller dans le jeu.','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Predefined searches will be added here.':'Les recherches prédéfinies seront ajoutées ici.','Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.':'La planification de build arrivera plus tard. Elle utilisera un lien PoB ou un fichier .build pour suggérer les prochaines compétences, passifs, ascendances et équipements.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
+UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Build tool':'Outil de build','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.':'La planification de build arrivera plus tard. Elle utilisera un lien PoB ou un fichier .build pour suggérer les prochaines compétences, passifs, ascendances et équipements.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 status.set(tr(status.get()))
 def switch_language(event=None):
@@ -211,36 +216,27 @@ def toggle_options():
   options.deiconify(); options.lift()
  else: options.withdraw()
 
-def create_regex():
- terms=[term.strip() for term in regex_terms.get().split(',') if term.strip()]
- if not terms:
-  regex_output.set('');regex_message.set(tr('Add item text first.'))
- else:
-  regex_output.set('|'.join(re.escape(term).replace(r'\ ', ' ') for term in terms));regex_message.set(tr('Ready to copy and paste in the game.'))
- render_tool_panel()
+def select_regex(preset):
+ global regex_selection
+ regex_selection=preset.current()
+ regex_output.set(REGEX_PRESETS[regex_selection][1])
+ regex_message.set('')
 def copy_regex():
- if not regex_output.get():
-  regex_message.set(tr('Add item text first.'));render_tool_panel();return
  root.clipboard_clear();root.clipboard_append(regex_output.get());root.update()
- regex_message.set(tr('Copied — paste it in the game.'));render_tool_panel()
+ regex_message.set(tr('Copied — paste it in the game.'))
 def render_tool_panel():
  if 'tool_sections' not in globals():return
  for key in ('regex','build'):
   tool_content=tool_sections[key][2]
   for child in tool_content.winfo_children():child.destroy()
   if key=='regex':
-   ttk.Label(tool_content,text=tr('Create a regex from item text'),style='Heading.TLabel').pack(anchor='w',pady=(0,4))
-   ttk.Label(tool_content,text=tr('Separate alternatives with commas, for example: life, fire resistance'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(0,10))
-   ttk.Label(tool_content,text=tr('Item text to find')).pack(anchor='w')
-   terms_entry=ttk.Entry(tool_content,textvariable=regex_terms);terms_entry.pack(fill='x',pady=(3,8));terms_entry.bind('<Return>',lambda event:create_regex())
-   actions=ttk.Frame(tool_content);actions.pack(fill='x')
-   ttk.Button(actions,text=tr('Create regex'),command=create_regex).pack(side='left',fill='x',expand=True,padx=(0,3))
-   copy_button=ttk.Button(actions,text=tr('Copy regex'),command=copy_regex);copy_button.pack(side='right',fill='x',expand=True,padx=(3,0))
-   if not regex_output.get():copy_button.state(['disabled'])
-   ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,4))
+   preset=ttk.Combobox(tool_content,state='readonly',values=[tr(name) for name, pattern in REGEX_PRESETS])
+   preset.current(regex_selection)
+   preset.pack(fill='x',pady=(0,8))
+   preset.bind('<<ComboboxSelected>>',lambda event:select_regex(event.widget))
    output=ttk.Entry(tool_content,textvariable=regex_output,state='readonly',font=('Consolas',10));output.pack(fill='x')
-   ttk.Separator(tool_content,orient='horizontal').pack(fill='x',pady=(15,10))
-   ttk.Label(tool_content,text=tr('Predefined searches will be added here.'),style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w')
+   ttk.Button(tool_content,text=tr('Copy regex'),command=copy_regex).pack(fill='x',pady=(8,0))
+   ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,0))
   else:
    ttk.Label(tool_content,text=tr('Build planning is coming later. It will use a PoB link or a .build file to suggest your next skills, passives, ascendancy choices, and gear.'),style='Muted.TLabel',wraplength=340,justify='left').pack(anchor='w')
 def toggle_tool(key):
