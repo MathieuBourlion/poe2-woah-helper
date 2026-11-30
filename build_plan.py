@@ -1,6 +1,7 @@
 """Read the JSON build plans used by the overlay."""
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 
@@ -27,6 +28,8 @@ def load_build(path):
             raise ValueError('Invalid level range')
         if not isinstance(entry.get(id_key), str) or not entry[id_key]:
             raise ValueError('Missing entry ID')
+        if id_key == 'inventory_id' and any(type(entry.get(key, 0)) is not int for key in ('slot_x', 'slot_y')):
+            raise ValueError('Invalid gear slot position')
         for field in ('additional_text', 'unique_name'):
             if field in entry and not isinstance(entry[field], str):
                 raise ValueError(f'Invalid {field}')
@@ -53,6 +56,26 @@ def passive_rows(entries):
         previous_name = next_node[1].strip() if next_node else ''
         rows.append((int(step[1]) if step else index, node_name, entry))
     return sorted(rows, key=lambda row: row[0])
+
+
+def passive_groups(rows):
+    """Group travel nodes before each named target using the export's labels."""
+    counts = Counter(name for _, name, _ in rows)
+    travel = []
+    groups = []
+    for step, name, entry in rows:
+        identifier = entry['id']
+        explicit_target = re.search(r'notable|keystone|jewel_slot', identifier, re.I)
+        looks_generic = (counts[name] > 1 or name == identifier
+                         or re.search(r'^(?:Attribute|Stun and |Energy Shield and )|(?:Damage|Chance|Speed|Duration|Shield|Armour|Break|Effect)$', name))
+        if looks_generic and not explicit_target:
+            travel.append((step, name))
+        else:
+            groups.append((travel, (step, name)))
+            travel = []
+    if travel:
+        groups.append((travel, None))
+    return groups
 
 
 def zone_level(area):

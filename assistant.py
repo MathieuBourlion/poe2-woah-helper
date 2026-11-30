@@ -3,7 +3,8 @@ from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import json,re,os,math
 import webbrowser
-from build_plan import load_build, build_text, gem_name, passive_rows, zone_level, estimated_level, campaign_points
+from build_plan import load_build, build_text, gem_name, passive_rows, passive_groups, zone_level, estimated_level, campaign_points
+from collections import Counter
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -479,6 +480,10 @@ UI.update({
   'Suppose que les récompenses de quête ont été obtenues jusqu’à cette zone.',
  'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
  'No passives listed for this level':'Aucun passif indiqué pour ce niveau',
+ 'Weapons':'Armes', 'Armour':'Armure', 'Jewellery':'Bijoux', 'Charms & Flasks':'Charmes et fioles',
+ 'Weapon':'Arme', 'Off-hand':'Main gauche', 'Helmet':'Casque', 'Body':'Torse',
+ 'Gloves':'Gants', 'Boots':'Bottes', 'Amulet':'Amulette', 'Ring':'Anneau',
+ 'Belt':'Ceinture', 'Charm':'Charme', 'Flask':'Fiole',
 })
 
 build_selection=tk.StringVar()
@@ -566,6 +571,7 @@ def update_build_passives(*_):
  build_label(passive_list,level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points),'Heading.TLabel')
  build_label(passive_list,tr('Assumes quest rewards through this area were collected.'),'Muted.TLabel')
  rows=[]
+ entry_phases={}
  spent=0
  affordable=0
  for step,name,entry in passive_rows(build_data['passives']):
@@ -577,11 +583,22 @@ def update_build_passives(*_):
    spent+=1
    phase='Within budget' if spent<=budget else 'Upcoming'
    if spent<=budget:affordable=len(rows)+1
-  rows.append((step,name,phase))
+  rows.append((step,name,entry))
+  entry_phases[step]=phase
  if not rows:build_label(passive_list,tr('No passives listed for this level'))
- start=max(0,min(affordable-2,len(rows)-6))
- for step,name,phase in rows[start:start+6]:
-  build_label(passive_list,f'{step}. {name}  ·  {tr(phase)}')
+ if not rows:return
+ cutoff=rows[max(0,affordable-2)][0]
+ groups=passive_groups(rows)
+ start=next(i for i,(travel,target) in enumerate(groups) if (target or travel[-1])[0]>=cutoff)
+ for travel,target in groups[min(start,max(0,len(groups)-3)):][:3]:
+  step=(target or travel[-1])[0]
+  lead=Counter(name for number,name in travel if number>=cutoff or step<cutoff)
+  prefix=', '.join(f'{name} ×{count}' if count>1 else name for name,count in lead.items())
+  row=ttk.Frame(passive_list);row.pack(fill='x',pady=2)
+  ttk.Label(row,text=prefix or f'{step}.',wraplength=140,justify='left').pack(side='left',anchor='n',padx=(0,6))
+  if target:
+   ttk.Label(row,text=target[1],style='Heading.TLabel',wraplength=116,justify='left').pack(side='left',anchor='n')
+  ttk.Label(row,text=tr(entry_phases[step]),style='Muted.TLabel',wraplength=90,justify='right').pack(side='right',anchor='n')
 
 def build_page(title):
  page=ttk.Frame(build_tabs)
@@ -603,13 +620,57 @@ def level_range(entry):
  low,high=entry['level_interval']
  return f'  ·  {low}–{high}' if (low,high)!=(1,100) else ''
 
-def toggle_build_skill(button,details,title):
+def toggle_build_details(button,details,title):
  if details.winfo_manager():
   details.pack_forget()
   button.configure(text='▸ '+title)
  else:
   details.pack(fill='x',padx=(14,0))
   button.configure(text='▾ '+title)
+
+def build_expander(parent,title):
+ row=ttk.Frame(parent);row.pack(fill='x')
+ details=ttk.Frame(row)
+ button=ttk.Button(row,text='▸ '+title,style='Tool.TButton')
+ button.configure(command=lambda:toggle_build_details(button,details,title))
+ button.pack(fill='x')
+ return details
+
+GEAR_SLOTS={
+ 'Weapons':{'Weapon':'Weapon','Offhand':'Off-hand'},
+ 'Armour':{'Helm':'Helmet','BodyArmour':'Body','Gloves':'Gloves','Boots':'Boots'},
+ 'Jewellery':{'Amulet':'Amulet','Ring':'Ring','Belt':'Belt'},
+ 'Charms & Flasks':{'Trinket':'Charm','Flask':'Flask'},
+}
+
+def render_build_gear(gear):
+ categories={}
+ positions={}
+ for kind in ('Trinket','Flask'):
+  positions[kind]=sorted({(entry.get('slot_x',0),entry.get('slot_y',0))
+   for entry in build_data['inventory_slots'] if entry['inventory_id'].startswith(kind)})
+ for entry in build_data['inventory_slots']:
+  slot=re.fullmatch(r'(.+?)(\d*)',entry['inventory_id'])
+  kind,number=slot.groups() if slot else (entry['inventory_id'],'')
+  category=next((name for name,slots in GEAR_SLOTS.items() if kind in slots),'Gear')
+  if kind in ('Trinket','Flask'):
+   number=str(positions[kind].index((entry.get('slot_x',0),entry.get('slot_y',0)))+1)
+  label=tr(GEAR_SLOTS.get(category,{}).get(kind,kind))
+  if number and (number!='1' or kind in ('Weapon','Offhand','Ring','Trinket','Flask')):
+   label+=' '+number
+  categories.setdefault(category,{}).setdefault(label,[]).append(entry)
+ for category in (*GEAR_SLOTS,'Gear'):
+  if category not in categories:continue
+  slots=build_expander(gear,tr(category))
+  for slot,entries in categories[category].items():
+   details=build_expander(slots,slot)
+   for entry in entries:
+    lines=build_text(entry.get('additional_text','')).splitlines()
+    title=entry.get('unique_name') or (lines[0] if lines else entry['inventory_id'])
+    build_label(details,title+level_range(entry),'Heading.TLabel')
+    priorities=[line.strip() for line in lines[1:] if re.match(r'^\s*\d+\.',line)]
+    if not priorities:priorities=[line.strip() for line in lines[1:] if line.strip()][:2]
+    if priorities:build_label(details,'\n'.join(priorities[:3]),'Muted.TLabel')
 
 def render_build():
  global build_tabs,passive_list
@@ -630,12 +691,8 @@ def render_build():
  gear=build_page('Gear')
  build_tabs.select(selected)
  for skill in build_data['skills']:
-  row=ttk.Frame(skills);row.pack(fill='x')
   title=gem_name(skill['id'])+level_range(skill)
-  details=ttk.Frame(row)
-  button=ttk.Button(row,text='▸ '+title,style='Tool.TButton')
-  button.configure(command=lambda b=button,d=details,t=title:toggle_build_skill(b,d,t))
-  button.pack(fill='x')
+  details=build_expander(skills,title)
   supports=skill.get('support_skills',[])
   for support in supports:build_label(details,gem_name(support['id'])+level_range(support))
   if not supports:build_label(details,tr('No support gems listed'),'Muted.TLabel')
@@ -648,13 +705,7 @@ def render_build():
  ttk.Button(level_row,text=tr('Area estimate'),command=lambda:build_level.set('')).pack(side='left')
  passive_list=ttk.Frame(passives);passive_list.pack(fill='x')
  update_build_passives()
- for entry in build_data['inventory_slots']:
-  lines=build_text(entry.get('additional_text','')).splitlines()
-  title=entry.get('unique_name') or (lines[0] if lines else entry['inventory_id'])
-  build_label(gear,title+level_range(entry),'Heading.TLabel')
-  priorities=[line.strip() for line in lines[1:] if re.match(r'^\s*\d+\.',line)]
-  if not priorities:priorities=[line.strip() for line in lines[1:] if line.strip()][:2]
-  if priorities:build_label(gear,'\n'.join(priorities[:3]),'Muted.TLabel')
+ render_build_gear(gear)
 
 build_level.trace_add('write',update_build_passives)
 render_build()

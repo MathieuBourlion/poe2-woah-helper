@@ -71,7 +71,16 @@ with tempfile.TemporaryDirectory() as temporary:
         'name': 'Sample build',
         'skills': [{'id': 'SkillGemEntangle', 'level_interval': [1, 100],
                     'support_skills': [{'id': 'SupportGemHeft', 'level_interval': [1, 100]}]}],
-        'passives': [{'id': f'passive{i}', 'level_interval': [1, 100]} for i in range(1, 12)],
+        'passives': [
+            {'id': f'passive{i}', 'level_interval': [1, 100],
+             'additional_text': f'Next node: {name}'}
+            for i, name in enumerate(
+                ('Spell Area of Effect', 'Spell Area of Effect', 'Reverberation',
+                 'Plant Skill Damage', 'Plant Skill Damage', 'Plant Skill Damage',
+                 'Return to Nature', 'Cast Speed', 'Erraticism', ''),
+                1,
+            )
+        ],
         'inventory_slots': [{'inventory_id': 'Boots1', 'level_interval': [1, 100],
                              'additional_text': 'Boots\nStat Priority\n1. Movement Speed'}],
     }), encoding='utf-8')
@@ -89,11 +98,28 @@ with tempfile.TemporaryDirectory() as temporary:
     skill_button.invoke()
     assert details.winfo_children()[0].cget('text') == 'Heft'
     assert details.winfo_manager()
+    gear_view = tabs.nametowidget(tabs.tabs()[2]).build_scroll
+    category = gear_view.winfo_children()[0].winfo_children()[0]
+    slots, category_button = category.winfo_children()
+    assert category_button.cget('text') == '▸ Armour'
+    assert not slots.winfo_manager()
+    category_button.invoke()
+    gear_details, slot_button = slots.winfo_children()[0].winfo_children()
+    assert slot_button.cget('text') == '▸ Boots'
+    assert not gear_details.winfo_manager()
+    slot_button.invoke()
+    assert [label.cget('text') for label in gear_details.winfo_children()] == ['Boots', '1. Movement Speed']
     passive_list = globals_['passive_list']
-    assert passive_list.winfo_children()[2].cget('text').startswith('1.')
+    app['build_level'].set('4')
+    first, second, third = passive_list.winfo_children()[2:]
+    assert [label.cget('text') for label in first.winfo_children()] == [
+        'Spell Area of Effect ×2', 'Reverberation', 'Upcoming'
+    ]
+    assert first.winfo_children()[1].cget('style') == 'Heading.TLabel'
+    assert [label.cget('text') for label in second.winfo_children()][:2] == [
+        'Plant Skill Damage ×3', 'Return to Nature'
+    ]
     app['build_level'].set('10')
-    assert len(passive_list.winfo_children()[2:]) == 6
-    assert passive_list.winfo_children()[2].cget('text').startswith('6.')
     reward_area, reward_task = next(
         (area, task) for area, zone in enumerate(app['GUIDE'])
         for task, entry in enumerate(zone['tasks'])
