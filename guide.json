@@ -33,6 +33,16 @@
         "name": "GGG 0.5.5h patch notes",
         "url": "https://www.pathofexile.com/forum/view-thread/4016665",
         "scope": "Current hotfix context; patch notes list bug fixes, not campaign reward changes"
+      },
+      {
+        "name": "PoE2DB Act 4 area and quest reference",
+        "url": "https://poe2db.tw/us/Act_4",
+        "scope": "Act 4 landmarks, quest hand-ins and rewards"
+      },
+      {
+        "name": "PoE2DB Act 3 area reference",
+        "url": "https://poe2db.tw/us/Act_3",
+        "scope": "Act 3 points of interest and permanent rewards"
       }
     ],
     "audit_status": "Acts 1–4 are based on the cited route. Tasks carrying audit=review are reward or route claims that should be confirmed in-game.",
@@ -941,9 +951,10 @@
           "fr": "(Facultatif) Trouver Abandoned Prayer en bas des escaliers — amulette magique."
         },
         {
-          "text": "Defeat Kabala in the Venom Pit — +2 Skill Points and a Skill Gem Lv7 after completing Mastodon Badlands first.",
+          "text": "Defeat Kabala in the Venom Pit — +2 Weapon Set Passive Skill Points. Clearing Mastodon Badlands first can also yield a level 7 uncut skill gem.",
           "kind": "permanent",
-          "fr": "Vaincre Kabala dans le Venom Pit — +2 points de compétence et une gemme de compétence niv. 7 après les Mastodon Badlands."
+          "fr": "Vaincre Kabala dans la fosse au venin — +2 points de compétence passive d’ensemble d’armes. Terminer Mastodon Badlands d’abord peut aussi donner une gemme de compétence brute niv. 7.",
+          "audit": "review"
         },
         {
           "text": "Enter The Lost City",
@@ -986,9 +997,10 @@
       "act": "2",
       "tasks": [
         {
-          "text": "(Opt) Guarded sarcophagus Support Gem (Lesser Jeweller's Orb)",
+          "text": "(Optional) Check the guarded sarcophagus for a support gem or a Lesser Jeweller’s Orb. Confirm the reward in-game.",
           "kind": "optional",
-          "fr": "(Facultatif) Guarded sarcophagus gemme de soutien (Lesser Jeweller's Orb)"
+          "fr": "(Facultatif) Chercher une gemme de soutien ou un orbe de joaillier inférieur dans le sarcophage gardé. Vérifier la récompense en jeu.",
+          "audit": "review"
         },
         {
           "text": "(Optional) Choose a fire, water or lightning offering — resistance ring.",
@@ -1024,6 +1036,11 @@
           "text": "TP back to town",
           "kind": "travel",
           "fr": "Se téléporter en ville"
+        },
+        {
+          "text": "Navigation: Descend through the Vestibule to the Halani Shrine at the bottom to find Azarian.",
+          "kind": "cue",
+          "fr": "Repère : Descendre par le vestibule jusqu’au sanctuaire de Halani pour trouver Azarian."
         }
       ],
       "label": "The Heart of Keth",
@@ -1141,9 +1158,9 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Collect Lihl Lima's letter from the Fallen Dekhara near the tower. Give it to Shambrin in town for +2 Skill Points.",
+          "text": "Look for the Fallen Dekhara by the tower and take Lihl Lima’s letter. Give it to Shambrin on the caravan — +2 Weapon Set Passive Skill Points.",
           "kind": "normal",
-          "fr": "Prendre la lettre de Lihl Lima sur la Fallen Dekhara près de la tour. La remettre à Shambrin en ville pour +2 points de compétence.",
+          "fr": "Chercher le Fallen Dekhara près de la tour et prendre la lettre de Lihl Lima. La remettre à Shambrin dans la caravane — +2 points de compétence passive d’ensemble d’armes.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
@@ -1181,6 +1198,11 @@
           "text": "Enter The Spires of Deshar",
           "kind": "normal",
           "fr": "Entrer dans The Spires of Deshar"
+        },
+        {
+          "text": "Navigation: Use the world map to orient yourself toward the exit to The Spires of Deshar.",
+          "kind": "cue",
+          "fr": "Repère : Consulter la carte du monde pour s’orienter vers la sortie menant à The Spires of Deshar."
         }
       ],
       "label": "Path of Mourning",
@@ -1445,6 +1467,11 @@
           "text": "Enter Chimeral Wetlands",
           "kind": "normal",
           "fr": "Entrer dans Chimeral Wetlands"
+        },
+        {
+          "text": "Navigation: Pick up the waypoint beside Alva before continuing to Chimeral Wetlands.",
+          "kind": "cue",
+          "fr": "Repère : Activer le point de passage près d’Alva avant de continuer vers Chimeral Wetlands."
         }
       ],
       "label": "Infested Barrens",
@@ -1457,9 +1484,9 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Ravaged Camp → Lost Temple Logbook (reveals the Temple of Chaos) + gold chest Guaranteed Rare Armour",
+          "text": "(Optional) Search the Ravaged Camp for the Lost Temple Logbook and open the gold chest — guaranteed rare armour.",
           "kind": "optional",
-          "fr": "(Facultatif) Fouiller Ravaged Camp pour le Lost Temple Logbook et le coffre d’or — armure rare garantie."
+          "fr": "(Facultatif) Chercher le Lost Temple Logbook au Ravaged Camp et ouvrir le coffre doré — pièce d’armure rare garantie."
         },
         {
           "text": "(Opt) Toxic Bloom point of interest (Noxious Behemoth) Magic Amulet",
@@ -1480,6 +1507,11 @@
           "text": "Enter Jiquani's Machinarium behind boss",
           "kind": "normal",
           "fr": "Entrer dans Jiquani's Machinarium derrière le boss"
+        },
+        {
+          "text": "Navigation: The entrance to Jiquani’s Machinarium is beyond Xyclucian’s arena. The Ravaged Camp logbook reveals the Temple of Chaos.",
+          "kind": "cue",
+          "fr": "Repère : L’entrée de Jiquani’s Machinarium se trouve au-delà de l’arène de Xyclucian. Le journal du Ravaged Camp révèle le Temple of Chaos."
         }
       ],
       "label": "Chimeral Wetlands",
@@ -1575,6 +1607,11 @@
           "text": "TP to the Jungle Ruins",
           "kind": "travel",
           "fr": "Se téléporter vers the Jungle Ruins"
+        },
+        {
+          "text": "(Optional) Use Paquate’s Mechanism to corrupt an item, like using a Vaal Orb.",
+          "kind": "optional",
+          "fr": "(Facultatif) Utiliser le mécanisme de Paquate pour corrompre un objet, comme avec un orbe vaal."
         }
       ],
       "label": "Jiquani's Sanctum",
@@ -1606,9 +1643,9 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Narag's Hut → kill Narag of the Vile Word Rare Weapon Blacksmith's Whetstone",
+          "text": "(Optional) Find Narag’s Hut and defeat Narag of the Vile Word — rare weapon and Blacksmith’s Whetstone.",
           "kind": "optional",
-          "fr": "(Facultatif) Vaincre Narag dans sa cabane — arme rare et pierre à aiguiser."
+          "fr": "(Facultatif) Trouver la hutte de Narag et vaincre Narag of the Vile Word — arme rare et pierre à aiguiser de forgeron."
         },
         {
           "text": "Walk over pressure pads (6–8 per layout) — auto-activate on contact",
@@ -1629,6 +1666,11 @@
           "text": "Take the Azak Bog side entrance (off the Waterways)",
           "kind": "normal",
           "fr": "Prendre l’entrée secondaire d’Azak Bog depuis Matlan Waterways."
+        },
+        {
+          "text": "Navigation: Step directly on each pressure plate along the route. Look for the side entrance to Azak Bog before returning to town.",
+          "kind": "cue",
+          "fr": "Repère : Marcher sur chaque dalle de pression le long du parcours. Repérer l’entrée latérale d’Azak Bog avant de rentrer en ville."
         }
       ],
       "label": "The Matlan Waterways",
@@ -1894,9 +1936,9 @@
           "fr": "Trouver Sacrificial Altar (top right of map)"
         },
         {
-          "text": "Place the Sacrificial Heart on the altar and use the dagger — +2 Skill Points.",
+          "text": "Place the Sacrificial Heart on the altar and use the dagger — +2 Weapon Set Passive Skill Points.",
           "kind": "permanent",
-          "fr": "Placer le Sacrificial Heart sur l’autel et utiliser la dague — +2 points de compétence."
+          "fr": "Poser le cœur sacrificiel sur l’autel et utiliser la dague — +2 points de compétence passive d’ensemble d’armes."
         },
         {
           "text": "Enter The Black Chambers (top left of map)",
@@ -1976,6 +2018,12 @@
           "text": "Talk to Makoru on ship, choose destination",
           "kind": "normal",
           "fr": "Parler à Makoru sur le navire et choisir une destination."
+        },
+        {
+          "text": "Navigation: Check the island quest dialogue before sailing. Weapon fragments and Matiki can be on different islands. Open Matiki’s cage when you find it, then look for Matiki at the Eye of Hinekora well.",
+          "kind": "cue",
+          "audit": "review",
+          "fr": "Repère : Consulter le dialogue de quête sur les îles avant d’embarquer. Les fragments d’arme et Matiki peuvent se trouver sur des îles différentes. Ouvrir la cage de Matiki, puis retrouver Matiki au puits de l’Eye of Hinekora."
         }
       ],
       "label": "Kingsmarch",
@@ -2015,14 +2063,15 @@
       "act": "4",
       "tasks": [
         {
-          "text": "(Optional) Take the Humming Pearl from the Beckoning Clam and give it to Rog.",
+          "text": "(Optional) Open the Beckoning Clam, defeat the ambush and open it again. Give the Humming Pearl to Rog — rare Pearlescent Amulet.",
           "kind": "optional",
-          "fr": "(Facultatif) Prendre la Humming Pearl dans la Beckoning Clam et la donner à Rog."
+          "fr": "(Facultatif) Ouvrir le Beckoning Clam, repousser l’embuscade et l’ouvrir de nouveau. Remettre la perle à Rog — amulette nacrée rare."
         },
         {
-          "text": "Kill Diamora, Song of Death Fragment?",
+          "text": "Defeat Diamora, Song of Death. Check for a weapon fragment if the Kingsmarch quest dialogue points to this island.",
           "kind": "normal",
-          "fr": "Tuer Diamora, Song of Death Fragment?"
+          "fr": "Vaincre Diamora, Song of Death. Chercher un fragment d’arme si le dialogue de quête à Kingsmarch indique cette île.",
+          "audit": "review"
         },
         {
           "text": "Talk to Hooded One, TP to town",
@@ -2060,9 +2109,10 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Kill Scourge of the Skies Fragment?",
+          "text": "Defeat Scourge of the Skies. Check for a weapon fragment if the Kingsmarch quest dialogue points to this island.",
           "kind": "normal",
-          "fr": "Vaincre Scourge of the Skies ; un fragment peut se trouver ici."
+          "fr": "Vaincre Scourge of the Skies. Chercher un fragment d’arme si le dialogue de quête à Kingsmarch indique cette île.",
+          "audit": "review"
         },
         {
           "text": "Talk to Hooded One, TP, sail next",
@@ -2090,9 +2140,9 @@
           "fr": "(Facultatif) Explorer l’Armoury pour un joyau et une Blackstone, et les Forgotten Cells pour du butin."
         },
         {
-          "text": "Open Chapel, kill Forael, use Goddess of Justice Flask choice",
+          "text": "Open the Chapel, defeat Forael and use the Goddess of Justice — choose 30% increased Life or Mana Recovery from Flasks. Return to the statue to change your choice.",
           "kind": "normal",
-          "fr": "Ouvrir Chapel, tuer Forael, use Goddess of Justice Flask au choix"
+          "fr": "Ouvrir la chapelle, vaincre Forael et interagir avec la déesse de la Justice — choisir 30 % d’augmentation de la récupération de vie ou de mana des flacons. Revenir à la statue pour changer de choix."
         },
         {
           "text": "Enter Solitary Confinement",
@@ -2110,9 +2160,10 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Kill The Prisoner Fragment?",
+          "text": "Defeat The Prisoner. Check for a weapon fragment if the Kingsmarch quest dialogue points to this island.",
           "kind": "normal",
-          "fr": "Vaincre The Prisoner ; un fragment peut se trouver ici."
+          "fr": "Vaincre The Prisoner. Chercher un fragment d’arme si le dialogue de quête à Kingsmarch indique cette île.",
+          "audit": "review"
         },
         {
           "text": "Talk to Hooded One, sail to Isle of Kin",
@@ -2241,6 +2292,11 @@
           "text": "Enter Trial of Ancestors",
           "kind": "normal",
           "fr": "Entrer dans Trial of Ancestors"
+        },
+        {
+          "text": "Navigation: The three Trial of Ngakanu tests branch out in a cloverleaf layout.",
+          "kind": "cue",
+          "fr": "Repère : Les trois épreuves du Trial of Ngakanu se répartissent sur les branches d’un parcours en forme de trèfle."
         }
       ],
       "label": "Halls of the Dead",
@@ -2335,11 +2391,16 @@
           "fr": "Totem → tuer Omniphobia"
         },
         {
-          "text": "TP to town and talk to Tujen — +2 Skill Points.",
+          "text": "Portal to Kingsmarch and talk to Tujen — +2 Weapon Set Passive Skill Points and a level 13 uncut skill gem.",
           "kind": "travel",
-          "fr": "Se téléporter en ville et parler à Tujen — +2 points de compétence.",
+          "fr": "Prendre un portail vers Kingsmarch et parler à Tujen — +2 points de compétence passive d’ensemble d’armes et une gemme de compétence brute niv. 13.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
+        },
+        {
+          "text": "Navigation: After Dannig makes the spikes, return to Freya and look for the Karui totems to trigger the Omniphobia encounter.",
+          "kind": "cue",
+          "fr": "Repère : Une fois les pointes fabriquées par Dannig, retourner voir Freya et chercher les totems karuis pour déclencher le combat contre Omniphobia."
         }
       ],
       "label": "Journey's End",
@@ -2357,9 +2418,9 @@
           "fr": "Missionari Lorandis → follow → destroy shield"
         },
         {
-          "text": "(Optional) Ring the evening bells for 3 Exalted Orbs or the morning bells for 3 Regal Orbs.",
+          "text": "(Optional) Find the morning bell in the town square for 3 Regal Orbs or the evening bell by the cliff for 3 Exalted Orbs.",
           "kind": "optional",
-          "fr": "(Facultatif) Sonner les cloches du soir pour 3 orbes exaltés ou celles du matin pour 3 orbes royaux."
+          "fr": "(Facultatif) Trouver la cloche du matin sur la place pour 3 orbes royaux ou la cloche du soir près de la falaise pour 3 orbes exaltés."
         },
         {
           "text": "Defeat Torvian and enter the Excavation. His thrown stones can break the protection from the two priests above.",
