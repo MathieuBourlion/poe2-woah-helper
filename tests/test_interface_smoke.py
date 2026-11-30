@@ -40,12 +40,15 @@ with tempfile.TemporaryDirectory() as temporary:
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
     preset, output, copy_button, _ = regex_content.winfo_children()
-    assert list(preset['values']) == ['Boots with movement speed']
+    assert list(preset['values']) == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
     assert preset.instate(['readonly'])
-    preset.event_generate('<<ComboboxSelected>>')
     assert output.get() == r'"\d+% i.+mov"'
-    copy_button.invoke()
-    assert root.clipboard_get() == output.get()
+    for index, pattern in enumerate((r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
+        preset.current(index)
+        preset.event_generate('<<ComboboxSelected>>')
+        assert output.get() == pattern
+        copy_button.invoke()
+        assert root.clipboard_get() == pattern
 
     app['toggle_tool']('build')
     assert build_content.winfo_manager() == 'pack'
@@ -81,7 +84,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil de build' in build_button.cget('text')
-    assert regex_content.winfo_children()[0].get() == 'Bottes avec vitesse de déplacement'
+    french_preset = regex_content.winfo_children()[0]
+    assert list(french_preset['values']) == ['Bottes avec vitesse de déplacement', 'Objet avec de la vie', 'Objet avec de l’esprit']
+    assert french_preset.current() == 2
     app['language'].set('en')
     app['switch_language']()
     assert 'Build tool' in build_button.cget('text')
