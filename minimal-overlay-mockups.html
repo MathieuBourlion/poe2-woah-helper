@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woah overlay · Minimal design studies</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #151412;
+      --surface: #22201d;
+      --text: #f4eee4;
+      --muted: #c4b9a9;
+      --gold: #e6be85;
+      --line: #494139;
+      font: 100%/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); }
+    main { max-width: 66rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font: 400 clamp(2rem, 6vw, 3.5rem)/1.1 Georgia, serif; }
+    .intro p { margin-top: .65rem; color: var(--muted); }
+    .studies {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      align-items: start;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .study h2 { font-size: .95rem; }
+    .description { margin: .2rem 0 .8rem; color: var(--muted); font-size: .875rem; }
+    .overlay { background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
+    .toolbar, .section-heading, .navigation, .footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .65rem;
+    }
+    .act, .detected, .section-heading output, .task small { color: var(--muted); font-size: .8125rem; }
+    button, select, summary { font: inherit; color: inherit; }
+    button, summary { cursor: pointer; }
+    button, select, summary { min-height: 2.75rem; }
+    button, select {
+      border: 1px solid transparent;
+      border-radius: .35rem;
+      background: transparent;
+      padding: .35rem .55rem;
+    }
+    button:hover, select:hover, summary:hover, .task:hover { background: #ffffff0c; }
+    button:active, .task:active { background: #ffffff18; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .area {
+      display: block;
+      width: 100%;
+      margin: 0 0 .3rem;
+      padding-left: 0;
+      font: 400 clamp(1.125rem, 4vw, 1.55rem)/1.3 Georgia, serif;
+      cursor: pointer;
+    }
+    option { background: var(--surface); color: var(--text); }
+    .section-heading { margin: 1.15rem 0 .25rem; }
+    .section-heading h3 { font-size: .875rem; font-weight: 650; }
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      min-height: 2.75rem;
+      padding: .4rem 0;
+      border-radius: .25rem;
+      cursor: pointer;
+      font-size: .9375rem;
+      overflow-wrap: anywhere;
+    }
+    .task input { flex: none; width: 1.125rem; height: 1.125rem; margin: .16rem 0 0; accent-color: var(--gold); }
+    .task small { display: block; }
+    .task:has(:checked) .task-title { color: var(--muted); text-decoration: line-through; }
+    .navigation { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .55rem; }
+    .navigation button { font-size: .875rem; overflow-wrap: anywhere; }
+    .next { color: var(--gold); font-weight: 650; }
+    .guided .next { background: var(--gold); color: #241b13; }
+    .guided .next:hover:not(:disabled) { background: #f4d2a3; }
+    .guided .next:active:not(:disabled) { background: #d0a873; }
+    .footer { margin-top: .2rem; }
+    details { font-size: .8125rem; color: var(--muted); }
+    summary { padding: .7rem .25rem; }
+    .tools { display: flex; gap: .25rem .65rem; align-items: center; flex-wrap: wrap; }
+    .copy { border-color: #8a7965; }
+    .tools [role="status"] { flex-basis: 100%; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>A lighter campaign overlay</h1>
+      <p>Compare two ways to show the same objectives and route.</p>
+    </header>
+    <div class="studies">
+      <section class="study guided" aria-labelledby="guided-title">
+        <h2 id="guided-title">Route in focus</h2>
+        <p class="description">Detection stays visible near the area picker. A single gold button leads to the next area.</p>
+      </section>
+      <section class="study quiet" aria-labelledby="quiet-title">
+        <h2 id="quiet-title">Checklist in focus</h2>
+        <p class="description">Detection moves to the footer. Text navigation keeps the objectives visually dominant.</p>
+      </section>
+    </div>
+  </main>
+
+  <template id="overlay-template">
+    <div class="overlay">
+      <header class="toolbar">
+        <span class="act">Act 4</span>
+        <button class="reset" type="button">Reset preview</button>
+      </header>
+      <select class="area" aria-label="Guide area">
+        <option>Kingsmarch — Hideout</option>
+        <option>Shrike Island</option>
+      </select>
+      <p class="detected">Detected · Shoreline Hideout</p>
+      <div class="section-heading">
+        <h3>Objectives</h3>
+        <output aria-live="polite"></output>
+      </div>
+      <div class="tasks"></div>
+      <nav class="navigation" aria-label="Guide navigation">
+        <button class="previous" type="button">← Previous</button>
+        <button class="next" type="button">Shrike Island →</button>
+      </nav>
+      <footer class="footer">
+        <details>
+          <summary>Regex tool</summary>
+          <div class="tools">
+            <span>Boots with movement speed</span>
+            <button class="copy" type="button">Copy example</button>
+            <span class="feedback" role="status"></span>
+          </div>
+        </details>
+      </footer>
+    </div>
+  </template>
+
+  <script>
+    const hideoutTasks = [
+      ["Talk to Ange → Shoreline Hideout", "Main objective"],
+      ["Clear the hideout, then talk to Ange", "Permanent reward · Hideout + Trading · Verify in game"]
+    ];
+
+    for (const study of document.querySelectorAll(".study")) {
+      study.append(document.querySelector("#overlay-template").content.cloneNode(true));
+      const area = study.querySelector(".area");
+      const tasks = study.querySelector(".tasks");
+      const count = study.querySelector("output");
+      const previous = study.querySelector(".previous");
+      const next = study.querySelector(".next");
+      const tools = study.querySelector("details");
+      const feedback = study.querySelector(".feedback");
+      const completed = new Set();
+
+      if (study.classList.contains("quiet")) {
+        study.querySelector(".footer").prepend(study.querySelector(".detected"));
+      }
+
+      function updateCount() {
+        count.textContent = area.selectedIndex === 0 ? `${completed.size} of 2 complete` : "";
+      }
+
+      function showArea() {
+        tasks.replaceChildren();
+        const atHideout = area.selectedIndex === 0;
+        previous.disabled = atHideout;
+        next.disabled = !atHideout;
+        if (atHideout) {
+          hideoutTasks.forEach(([title, detail], index) => {
+            const label = document.createElement("label");
+            label.className = "task";
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = completed.has(index);
+            input.addEventListener("change", () => {
+              if (input.checked) completed.add(index);
+              else completed.delete(index);
+              updateCount();
+            });
+            const text = document.createElement("span");
+            const name = document.createElement("span");
+            name.className = "task-title";
+            name.textContent = title;
+            const metadata = document.createElement("small");
+            metadata.textContent = detail;
+            text.append(name, metadata);
+            label.append(input, text);
+            tasks.append(label);
+          });
+        } else {
+          tasks.textContent = "Shrike Island objectives are outside this preview.";
+        }
+        updateCount();
+      }
+
+      area.addEventListener("change", showArea);
+      previous.addEventListener("click", () => {
+        area.selectedIndex = 0;
+        showArea();
+        area.focus();
+      });
+      next.addEventListener("click", () => {
+        area.selectedIndex = 1;
+        showArea();
+        area.focus();
+      });
+      study.querySelector(".reset").addEventListener("click", () => {
+        completed.clear();
+        area.selectedIndex = 0;
+        tools.open = false;
+        feedback.textContent = "";
+        showArea();
+      });
+      study.querySelector(".copy").addEventListener("click", async () => {
+        const example = "movement speed";
+        try {
+          await navigator.clipboard.writeText(example);
+          feedback.textContent = "Example copied.";
+        } catch {
+          feedback.textContent = `Copy this example manually: ${example}`;
+        }
+      });
+      showArea();
+    }
+  </script>
+</body>
+</html>
