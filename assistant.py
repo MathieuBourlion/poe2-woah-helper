@@ -16,7 +16,16 @@ except Exception:
 DEFAULT_AUTO_DETECTION=True
 DEFAULT_PREVENT_BACKWARD_TRACKING=True
 DEFAULT_FIT_WINDOW_TO_CONTENT=True
-root=tk.Tk(); root.title('PoE2 Leveling Assistant V3.1 FR/EN'); root.geometry(state.get('geometry','420x420+80+80')); root.overrideredirect(True); root.configure(bg='#211c18'); root.attributes('-topmost',True)
+if os.name=='nt':
+ import ctypes
+ user32=ctypes.windll.user32
+ # Set the process DPI mode before Tk creates any windows.
+ user32.SetProcessDPIAware()
+
+root=tk.Tk()
+display_scale=root.winfo_fpixels('1i')/96 if os.name=='nt' else 1
+default_size=round(420*display_scale)
+root.title('PoE2 Leveling Assistant V3.1 FR/EN'); root.geometry(state.get('geometry',f'{default_size}x{default_size}+80+80')); root.overrideredirect(True); root.configure(bg='#211c18'); root.attributes('-topmost',True)
 try:root.iconbitmap(default=str(Path(__file__).with_name('assistant.ico')))
 except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
@@ -331,9 +340,7 @@ tool_sections={'regex':(button,'Regex tool',content)}
 render_tool_panel()
 # Windows global hotkey, no keyboard hook or game injection.
 if os.name=='nt':
- import ctypes
  from ctypes import wintypes
- user32=ctypes.windll.user32
  if user32.RegisterHotKey(None,1,0x4000,0x77):
   def hotkey():
    msg=wintypes.MSG()
@@ -374,7 +381,7 @@ def toggle_mini_mode():
  render()
 
 options=tk.Toplevel(root)
-options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'440x{min(780,root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
+options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'{round(440*display_scale)}x{min(round(780*display_scale),root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
 settings_canvas=tk.Canvas(options,bg='#211c18',highlightthickness=0);settings_scroll=ttk.Scrollbar(options,orient='vertical',command=settings_canvas.yview);settings_canvas.configure(yscrollcommand=settings_scroll.set);settings_scroll.pack(side='right',fill='y');settings_canvas.pack(side='left',fill='both',expand=True)
 settings=ttk.Frame(settings_canvas,padding=18);settings_window=settings_canvas.create_window((0,0),window= settings,anchor='nw')
 def clamp_settings_scroll():
