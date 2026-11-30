@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PoE2 Woah · Campaign Helper</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 85% 20%, #302618, #14120f 52%);
+    color: #f5ebdc;
+    font: 1rem/1.55 system-ui, sans-serif;
+  }
+  main {
+    width: min(70rem, 100% - 3rem);
+    min-height: 100svh;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
+    padding: 3rem 0;
+  }
+  h1 {
+    margin: 0;
+    font: 500 clamp(3.6rem, 8vw, 7rem)/.96 Georgia, serif;
+    letter-spacing: -.065em;
+  }
+  p { max-width: 33ch; color: #d0c4b3; }
+  .subtitle { margin: 1.25rem 0 .65rem; font-size: 1.2rem; color: #f5ebdc; }
+  a {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .75rem 1.2rem;
+    border-radius: .3rem;
+    background: #edc486;
+    color: #24180d;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .18s ease;
+  }
+  a:hover { background: #ffdfa9; }
+  a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .details { margin: .75rem 0 0; font-size: .9rem; }
+  img {
+    display: block;
+    width: min(100%, 29rem);
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid #6d563c;
+    border-radius: .6rem;
+    box-shadow: 0 1.5rem 5rem #0009;
+  }
+  @media (max-width: 45rem) {
+    main { grid-template-columns: 1fr; align-content: center; }
+    img { margin-inline: 0; }
+  }
+</style>
+<main>
+  <section>
+    <h1>PoE2 Woah</h1>
+    <p class="subtitle">Path of Exile 2 campaign helper</p>
+    <p>Keep your next area and objectives in view while you play.</p>
+    <a href="/download">Download for Windows</a>
+    <p class="details">Latest release · English and French</p>
+  </section>
+  <img src="/overlay.png" alt="Campaign helper showing objectives for The Manor Ramparts">
+</main>
+</html>
