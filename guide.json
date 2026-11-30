@@ -10,14 +10,24 @@
         "scope": "Act 1 route order, rewards, expected levels, navigation cues, and first-character steps; league and patch-specific notes excluded"
       },
       {
-        "name": "PoE2DB Quest reference",
-        "url": "https://poe2db.tw/us/Quest",
-        "scope": "Permanent quest rewards for Acts 1–4 and interludes"
+        "name": "Domistae Act 2 leveling route",
+        "url": "https://domistae.github.io/poe2-leveling/poe2_act2_guide.html",
+        "scope": "Act 2 route, rewards, levels and navigation"
       },
       {
-        "name": "PoE2 Interludes guide (0.5)",
-        "url": "https://poe2.page/poe2_interludes_guide.html",
-        "scope": "Interlude route and return/order-dependent rewards"
+        "name": "Domistae Act 3 leveling route",
+        "url": "https://domistae.github.io/poe2-leveling/poe2_act3_guide.html",
+        "scope": "Act 3 route, rewards, levels and navigation"
+      },
+      {
+        "name": "Domistae Act 4 leveling route",
+        "url": "https://domistae.github.io/poe2-leveling/poe2_act4_guide.html",
+        "scope": "Act 4 route, rewards, levels and navigation"
+      },
+      {
+        "name": "PoE2DB Quest reference",
+        "url": "https://poe2db.tw/us/Quest",
+        "scope": "Permanent quest rewards for Acts 1–4"
       },
       {
         "name": "GGG 0.5.5h patch notes",
@@ -25,7 +35,7 @@
         "scope": "Current hotfix context; patch notes list bug fixes, not campaign reward changes"
       }
     ],
-    "audit_status": "Act 1 follows the cited route's order, rewards, expected levels, and navigation cues, with time-limited league and version-specific instructions omitted. Tasks carrying audit=review are reward or route claims that should be confirmed in-game.",
+    "audit_status": "Acts 1–4 are based on the cited route. Tasks carrying audit=review are reward or route claims that should be confirmed in-game.",
     "game_version_note": "This guide intentionally omits time-limited league mechanics and patch-specific unlocks. Check in-game if a reward or quest requirement changes in a later release."
   },
   "zones": [
@@ -636,13 +646,13 @@
         },
         {
           "text": "TP back to start of zone",
-          "kind": "normal",
-          "fr": "Se téléporter en arrière to start of zone"
+          "kind": "travel",
+          "fr": "Se téléporter au début de la zone."
         },
         {
-          "text": "Talk to Zarka Uncut Skill Gem Lv5",
+          "text": "Talk to Zarka — Uncut Skill Gem Lv5.",
           "kind": "gem",
-          "fr": "Parler à Zarka Uncut gemme de compétence Lv5"
+          "fr": "Parler à Zarka — gemme de compétence brute niv. 5."
         },
         {
           "text": "Enter The Ardura Caravan",
@@ -651,6 +661,7 @@
         }
       ],
       "label": "Vastiri Outskirts",
+      "expected_level": "Lvl 14–15",
       "area_names": [
         "Vastiri Outskirts"
       ]
@@ -666,7 +677,7 @@
         {
           "text": "Use Desert Map → travel to Halani Gates",
           "kind": "normal",
-          "fr": "Utiliser Desert Map → travel to Halani Gates"
+          "fr": "Utiliser la carte du désert pour aller à Halani Gates."
         },
         {
           "text": "Enter Halani Gates → talk to Sekhema Asala",
@@ -676,7 +687,7 @@
         {
           "text": "Back to Caravan → talk to Sekhema Asala",
           "kind": "normal",
-          "fr": "Back to Caravan → parler à Sekhema Asala"
+          "fr": "Retourner à la caravane et parler à Sekhema Asala."
         },
         {
           "text": "Travel to Mawdun Quarry",
@@ -693,9 +704,9 @@
       "act": "2",
       "tasks": [
         {
-          "text": "(Opt) Faridun War Cache near checkpoint Artificer's Orb",
+          "text": "(Optional) Open the Faridun War Cache near the checkpoint — Artificer's Orb.",
           "kind": "optional",
-          "fr": "(Facultatif) Faridun War Cache près du point de contrôle Artificer's Orb"
+          "fr": "(Facultatif) Ouvrir la cache de guerre Faridun près du point de contrôle — orbe d’artificier."
         },
         {
           "text": "Enter Mawdun Mine (follow checkpoints)",
@@ -704,6 +715,7 @@
         }
       ],
       "label": "Mawdun Quarry",
+      "expected_level": "Lvl 15",
       "area_names": [
         "Mawdun Quarry"
       ]
@@ -712,22 +724,28 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Kill Rudja Uncut Skill Gem Lv6",
+          "text": "Defeat Rudja — Uncut Skill Gem Lv6.",
           "kind": "gem",
-          "fr": "Tuer Rudja Uncut gemme de compétence Lv6"
+          "fr": "Vaincre Rudja — gemme de compétence brute niv. 6."
+        },
+        {
+          "text": "Navigation: follow the connected railway tracks through each junction to stay on the main route.",
+          "kind": "cue",
+          "fr": "Repère : à chaque embranchement, suivre les rails reliés pour rester sur le chemin principal."
         },
         {
           "text": "Talk to Risu in cage",
           "kind": "normal",
-          "fr": "Parler à Risu in cage"
+          "fr": "Parler à Risu dans sa cage."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "Mawdun Mine",
+      "expected_level": "Lvl 16",
       "area_names": [
         "Mawdun Mine"
       ]
@@ -760,22 +778,28 @@
           "fr": "Interact with Ancient Seal door + Runic Seals"
         },
         {
-          "text": "(Opt) Kill Balbala, the Traitor Djinn Barya Uncut Skill Gem Lv6+Most builds skip — get backup Barya from Deshar vultures (less mobile fight, better XP at Lvl 28)",
-          "kind": "optional",
-          "fr": "(Facultatif) Tuer Balbala, the Traitor Djinn Barya Uncut gemme de compétence Lv6+Most builds skip — get backup Barya from Deshar vultures (less mobile fight, better XP at niv. 28)"
+          "text": "Navigation: at the intersection, the branch decorated with parchment leads to Balbala; the other leads to the exit.",
+          "kind": "cue",
+          "fr": "Repère : à l’intersection, le chemin orné de parchemins mène à Balbala ; l’autre mène à la sortie."
         },
         {
-          "text": "(Opt) Bell Chest in dead end Random loot",
+          "text": "(Optional) Defeat Balbala for a Djinn Barya and Skill Gem Lv6. Alternatively, obtain a level 28 Barya from the vultures in Deshar.",
           "kind": "optional",
-          "fr": "(Facultatif) Bell Chest in dead end butin aléatoire"
+          "fr": "(Facultatif) Vaincre Balbala pour une Djinn Barya et une gemme de compétence niv. 6. Les vautours de Deshar peuvent aussi donner une Barya niv. 28."
+        },
+        {
+          "text": "(Optional) Open the Bell Chest in the dead end for random loot.",
+          "kind": "optional",
+          "fr": "(Facultatif) Ouvrir le coffre à cloche dans l’impasse pour du butin aléatoire."
         },
         {
           "text": "Enter The Halani Gates (stairs up)",
           "kind": "normal",
-          "fr": "Entrer dans The Halani Gates (stairs up)"
+          "fr": "Monter les escaliers et entrer dans The Halani Gates."
         }
       ],
       "label": "Traitor's Passage",
+      "expected_level": "Lvl 17",
       "area_names": [
         "Traitor's Passage"
       ]
@@ -784,9 +808,9 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Summon Asala to open gates+If Asala lags behind on terra-cotta soldiers, reset checkpoint — she'll snap to youPush forward to the command tents for loot before opening the gates",
+          "text": "Summon Asala to open the gates. If she gets stuck, reset the checkpoint. Loot the command tents before opening the gates.",
           "kind": "normal",
-          "fr": "Invoquer Asala to open gates+If Asala lags behind on terra-cotta soldiers, reset checkpoint — she'll snap to youPush forward to the command tents for récupérer before opening the gates"
+          "fr": "Invoquer Asala pour ouvrir les portes. Si elle reste bloquée, réinitialiser le point de contrôle. Fouiller les tentes avant l’ouverture."
         },
         {
           "text": "Kill Jamanra (first encounter)",
@@ -794,17 +818,18 @@
           "fr": "Tuer Jamanra (première rencontre)"
         },
         {
-          "text": "Stairs down, search checkpoint",
+          "text": "Go downstairs and find the checkpoint.",
           "kind": "normal",
-          "fr": "Stairs down, search checkpoint"
+          "fr": "Descendre et trouver le point de contrôle."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Halani Gates",
+      "expected_level": "Lvl 18",
       "area_names": [
         "The Halani Gates"
       ]
@@ -824,8 +849,8 @@
         },
         {
           "text": "TP back → travel to Mastodon Badlands",
-          "kind": "normal",
-          "fr": "Se téléporter en arrière → travel to Mastodon Badlands"
+          "kind": "travel",
+          "fr": "Se téléporter à la caravane puis voyager vers Mastodon Badlands."
         }
       ],
       "label": "The Ardura Caravan",
@@ -837,9 +862,14 @@
       "act": "2",
       "tasks": [
         {
-          "text": "(Opt) Shrine of Bones (Effigy) near checkpoint Support Gem Lv2",
+          "text": "Navigation: Follow cracks in the ground to the Lightless Passage and Well of Souls.",
+          "kind": "cue",
+          "fr": "Repère : Suivre les fissures au sol vers Lightless Passage et le Well of Souls."
+        },
+        {
+          "text": "(Optional) Find the Shrine of Bones effigy near the checkpoint — Support Gem Lv2.",
           "kind": "optional",
-          "fr": "(Facultatif) Shrine of Bones (Effigy) près du point de contrôle gemme de soutien Lv2"
+          "fr": "(Facultatif) Trouver l’effigie du Shrine of Bones près du point de contrôle — gemme de soutien niv. 2."
         },
         {
           "text": "Enter The Bone Pits",
@@ -848,6 +878,7 @@
         }
       ],
       "label": "Mastodon Badlands",
+      "expected_level": "Lvl 19–20",
       "area_names": [
         "Mastodon Badlands"
       ]
@@ -856,22 +887,23 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Kill hyenas until Sun Clan Relic drops+Tall hyenas (Goliaths) have higher drop chance. Save for Valley of the Titans altar",
+          "text": "Defeat hyenas for the Sun Clan Relic; large Goliaths have a better drop chance. Keep it for the Valley of the Titans.",
           "kind": "normal",
-          "fr": "Tuer hyenas until Sun Clan Relic drops+Tall hyenas (Goliaths) have higher drop chance. Save for Valley of the Titans altar"
+          "fr": "Tuer des hyènes pour la relique du Sun Clan ; les grands Goliaths ont plus de chances de la donner. La garder pour la Valley of the Titans."
         },
         {
-          "text": "Kill Iktab & Ekbab → loot Mastodon Tusks+Preserved Witness (Abyss objective): a target you survive/escort through a gauntlet for high-tier loot. Tends to spawn in the Lightless Passage / Well of Souls alongside mini-bosses like the Desiccated Lich — optional, build-dependent",
+          "text": "Defeat Iktab and Ekbab and collect the Mastodon Tusks.",
           "kind": "normal",
-          "fr": "Tuer Iktab & Ekbab → récupérer Mastodon Tusks+Preserved Witness (Abyss objective): a target you survive/escort through a gauntlet for high-tier récupérer. Tends to spawn in the Lightless Passage / Well of Souls alongside mini-bosses like the Desiccated Lich — facultatif, build-dependent"
+          "fr": "Vaincre Iktab et Ekbab et récupérer les défenses de mastodonte."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Bone Pits",
+      "expected_level": "Lvl 20–21",
       "area_names": [
         "The Bone Pits"
       ]
@@ -901,17 +933,17 @@
         {
           "text": "Kill snakes until Kabala Clan Relic drops",
           "kind": "normal",
-          "fr": "Tuer snakes until Kabala Clan Relic drops"
+          "fr": "Tuer des serpents jusqu’à obtenir la relique du Kabala Clan."
         },
         {
-          "text": "(Opt) Abandoned Prayer (down the stairs) Magic Amulet",
+          "text": "(Optional) Find Abandoned Prayer downstairs — magic amulet.",
           "kind": "optional",
-          "fr": "(Facultatif) Abandoned Prayer (down the stairs) amulette magique"
+          "fr": "(Facultatif) Trouver Abandoned Prayer en bas des escaliers — amulette magique."
         },
         {
-          "text": "Kill Kabala, Constrictor Queen (the Venom Pit) +2 Skill Points+Drops Lvl 7 skill gem because Mastodon was done first — useful for all classes",
-          "kind": "normal",
-          "fr": "Tuer Kabala, Constrictor Queen (the Venom Pit) +2 points de compétence+Drops niv. 7 skill gem because Mastodon was done first — useful for all classes"
+          "text": "Defeat Kabala in the Venom Pit — +2 Skill Points and a Skill Gem Lv7 after completing Mastodon Badlands first.",
+          "kind": "permanent",
+          "fr": "Vaincre Kabala dans le Venom Pit — +2 points de compétence et une gemme de compétence niv. 7 après les Mastodon Badlands."
         },
         {
           "text": "Enter The Lost City",
@@ -920,6 +952,7 @@
         }
       ],
       "label": "Keth",
+      "expected_level": "Lvl 22",
       "area_names": [
         "Keth"
       ]
@@ -930,12 +963,12 @@
         {
           "text": "(Opt) Kill Ninth Treasure of Keth (the Galleria) Jewel",
           "kind": "optional",
-          "fr": "(Facultatif) Tuer Ninth Treasure of Keth (the Galleria) Jewel"
+          "fr": "(Facultatif) Vaincre Ninth Treasure of Keth dans la Galleria — joyau."
         },
         {
-          "text": "(Opt) Golden Tomb Spirit Gem Lv7",
+          "text": "(Optional) Search the Golden Tomb — Spirit Gem Lv7.",
           "kind": "optional",
-          "fr": "(Facultatif) Golden Tomb gemme d’esprit Lv7"
+          "fr": "(Facultatif) Fouiller le Golden Tomb — gemme d’esprit niv. 7."
         },
         {
           "text": "Enter Buried Shrines",
@@ -944,6 +977,7 @@
         }
       ],
       "label": "The Lost City",
+      "expected_level": "Lvl 23",
       "area_names": [
         "The Lost City"
       ]
@@ -957,9 +991,9 @@
           "fr": "(Facultatif) Guarded sarcophagus gemme de soutien (Lesser Jeweller's Orb)"
         },
         {
-          "text": "(Opt) Choose Offering (fire/water/lightning) Resist Ring",
+          "text": "(Optional) Choose a fire, water or lightning offering — resistance ring.",
           "kind": "optional",
-          "fr": "(Facultatif) Choose Offering (fire/water/lightning) Resist Ring"
+          "fr": "(Facultatif) Choisir une offrande de feu, d’eau ou de foudre — anneau de résistance."
         },
         {
           "text": "Enter The Heart of Keth",
@@ -968,6 +1002,7 @@
         }
       ],
       "label": "Buried Shrines",
+      "expected_level": "Lvl 23",
       "area_names": [
         "Buried Shrines"
       ]
@@ -983,15 +1018,16 @@
         {
           "text": "Talk Water Goddess (Halani) → Everburning Cinders → ignite Goddess Essence of Water",
           "kind": "normal",
-          "fr": "Talk Water Goddess (Halani) → Everburning Cinders → ignite Goddess Essence of Water"
+          "fr": "Parler à la déesse de l’eau Halani, puis utiliser Everburning Cinders pour embraser son essence."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Heart of Keth",
+      "expected_level": "Lvl 24",
       "area_names": [
         "The Heart of Keth"
       ]
@@ -1019,14 +1055,19 @@
       "act": "2",
       "tasks": [
         {
+          "text": "Navigation: Entrances near the buried titan heads lead to the seals; each path has a portal back.",
+          "kind": "cue",
+          "fr": "Repère : Les entrées près des têtes de titans enfouies mènent aux sceaux ; chaque chemin possède un portail de retour."
+        },
+        {
           "text": "Find 3 Ancient Seals (perimeter)",
           "kind": "normal",
           "fr": "Trouver 3 Ancient Seals (perimeter)"
         },
         {
-          "text": "Find Medallion (Relic Altar), place both relics +1 Charm Slot + choose buff+The Relic Altar sits on a side path off one of the routes to the Ancient SealsGrants +1 Charm Slot plus your choice of 30% increased Charm Charges gained OR 30% increased Charm Effect Duration (changeable later)",
-          "kind": "normal",
-          "fr": "Trouver Medallion (Relic Altar), place both relics +1 emplacement de charme + choose buff+The Relic Altar sits on a side path off one of the routes to the Ancient SealsGrants +1 emplacement de charme plus your au choix of 30% increased Charm Charges gained OR 30% increased Charm Effect Duration (changeable later)",
+          "text": "Find the Relic Altar on a side path and use both relics — +1 Charm Slot and a changeable choice of increased charm charges or duration.",
+          "kind": "permanent",
+          "fr": "Trouver l’autel des reliques sur un chemin secondaire et utiliser les deux reliques — +1 emplacement de charme et un choix modifiable entre charges ou durée des charmes.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
@@ -1037,6 +1078,7 @@
         }
       ],
       "label": "Valley of the Titans",
+      "expected_level": "Lvl 25",
       "area_names": [
         "Valley of the Titans"
       ]
@@ -1051,11 +1093,12 @@
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Titan Grotto",
+      "expected_level": "Lvl 25–26",
       "area_names": [
         "The Titan Grotto"
       ]
@@ -1098,21 +1141,21 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Find/loot Fallen Dekhara near tower +2 Skill Points+Letter from Lihl Lima → deliver to Shambrin in town",
+          "text": "Collect Lihl Lima's letter from the Fallen Dekhara near the tower. Give it to Shambrin in town for +2 Skill Points.",
           "kind": "normal",
-          "fr": "Trouver/récupérer Fallen Dekhara near tower +2 points de compétence+Letter from Lihl Lima → deliver to Shambrin en ville",
+          "fr": "Prendre la lettre de Lihl Lima sur la Fallen Dekhara près de la tour. La remettre à Shambrin en ville pour +2 points de compétence.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
-          "text": "Kill 2 Vultures on side area Backup Djinn Barya (Lvl 28)",
+          "text": "Defeat the two vultures in the side area for a backup level 28 Djinn Barya.",
           "kind": "normal",
-          "fr": "Tuer 2 Vultures on side area Backup Djinn Barya (niv. 28)"
+          "fr": "Vaincre les deux vautours de la zone secondaire pour une Djinn Barya de secours niv. 28."
         },
         {
           "text": "(Opt) The Unremembered (skeleton) near checkpoint Artificer's Orb",
           "kind": "optional",
-          "fr": "(Facultatif) The Unremembered (skeleton) près du point de contrôle Artificer's Orb"
+          "fr": "(Facultatif) Trouver The Unremembered près du point de contrôle — orbe d’artificier."
         },
         {
           "text": "Enter Path of Mourning",
@@ -1121,6 +1164,7 @@
         }
       ],
       "label": "Deshar",
+      "expected_level": "Lvl 26–27",
       "area_names": [
         "Deshar"
       ]
@@ -1140,6 +1184,7 @@
         }
       ],
       "label": "Path of Mourning",
+      "expected_level": "Lvl 27",
       "area_names": [
         "Path of Mourning"
       ]
@@ -1148,22 +1193,23 @@
       "act": "2",
       "tasks": [
         {
-          "text": "Interact with Sisters of Garukhan shrine +10% Lightning Res",
-          "kind": "normal",
-          "fr": "Interact with Sisters of Garukhan shrine +10% résistance à la foudre"
+          "text": "Use the Sisters of Garukhan shrine — +10% Lightning Resistance.",
+          "kind": "permanent",
+          "fr": "Utiliser l’autel des Sisters of Garukhan — +10 % de résistance à la foudre."
         },
         {
-          "text": "Kill Tor Gul+One of the hardest fights in Act II — cap lightning res, watch defiler attacks",
+          "text": "Defeat Tor Gul. Prepare lightning resistance and watch for defiler attacks.",
           "kind": "normal",
-          "fr": "Tuer Tor Gul+One of the hardest fights in Act II — cap lightning res, watch defiler attacks"
+          "fr": "Vaincre Tor Gul. Préparer de la résistance à la foudre et éviter les attaques des profanateurs."
         },
         {
-          "text": "TP back to town → speak with Sekhema Asala (×2)",
-          "kind": "normal",
-          "fr": "Se téléporter en ville → speak with Sekhema Asala (×2)"
+          "text": "TP to the caravan. Speak to Sekhema Asala twice and give Lihl Lima's letter to Shambrin for +2 Skill Points.",
+          "kind": "travel",
+          "fr": "Se téléporter à la caravane. Parler deux fois à Sekhema Asala et remettre la lettre de Lihl Lima à Shambrin pour +2 points de compétence."
         }
       ],
       "label": "The Spires of Deshar",
+      "expected_level": "Lvl 27",
       "area_names": [
         "The Spires of Deshar"
       ]
@@ -1174,25 +1220,26 @@
         {
           "text": "On entry, manually pick the Lvl 28 Djinn Barya (Deshar vultures) — not the default Lvl 22 Balbala one",
           "kind": "normal",
-          "fr": "On entry, manually pick the niv. 28 Djinn Barya (Deshar vultures) — not the default niv. 22 Balbala one"
+          "fr": "À l’entrée, sélectionner la Djinn Barya niv. 28 des vautours de Deshar plutôt que celle de Balbala proposée par défaut."
         },
         {
           "text": "Set relic affinity to keep your inventory clean",
           "kind": "normal",
-          "fr": "Set relic affinity to keep your inventory clean"
+          "fr": "Définir l’affinité des reliques pour garder l’inventaire ordonné."
         },
         {
-          "text": "Room priority: Ritual > Chalice > Hourglass > Gauntlet+Hourglass: kill rares to chunk the timer · Chalice: points to rare locations",
+          "text": "Prefer Ritual, Chalice, Hourglass, then Gauntlet rooms. In Hourglass, defeat rare enemies to reduce the timer; Chalice points toward rare enemies.",
           "kind": "normal",
-          "fr": "Room priority: Ritual > Chalice > Hourglass > Gauntlet+Hourglass: tuer rares to chunk the timer · Chalice: points to rare locations"
+          "fr": "Privilégier les salles Ritual, Chalice, Hourglass puis Gauntlet. Dans Hourglass, tuer les rares réduit le temps ; Chalice indique les ennemis rares."
         },
         {
-          "text": "Complete the trial → 1st Ascendancy+Smith of Kitava (Warrior): stash a white chest piece first — ascending locks you out of magic/rare chests",
+          "text": "Complete the trial for your first Ascendancy. Smith of Kitava players should store normal body armour beforehand, since the Ascendancy restricts higher-rarity armour.",
           "kind": "normal",
-          "fr": "Terminer the trial → 1st Ascendancy+Smith of Kitava (Warrior): stash a white chest piece first — ascending locks you out of magic/rare chests"
+          "fr": "Terminer l’épreuve pour la première Ascendance. Les joueurs Smith of Kitava devraient garder une armure de torse normale avant l’Ascendance, qui limite les armures de rareté supérieure."
         }
       ],
       "label": "Trial of the Sekhemas",
+      "expected_level": "Lvl 28",
       "area_names": [
         "Trial of the Sekhemas"
       ]
@@ -1206,17 +1253,18 @@
           "fr": "Aller à The Dreadnought"
         },
         {
-          "text": "Kill Jamanra, the Abomination (Act Boss)+Already starts armor-broken. ~55k phys damage = stuns him before lightning fence phase",
+          "text": "Defeat Jamanra, the Abomination, the Act 2 boss.",
           "kind": "normal",
-          "fr": "Tuer Jamanra, the Abomination (boss de l’acte)+Already starts armor-broken. ~55k phys damage = stuns him before lightning fence phase"
+          "fr": "Vaincre Jamanra, the Abomination, le boss de l’acte 2."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Dreadnought",
+      "expected_level": "Lvl 28–29",
       "area_names": [
         "The Dreadnought"
       ]
@@ -1227,12 +1275,12 @@
         {
           "text": "Exit caravan (top left) → talk Hooded One → wait animation",
           "kind": "normal",
-          "fr": "Exit caravan (top left) → talk Hooded One → wait animation"
+          "fr": "Sortir de la caravane en haut à gauche, parler à The Hooded One et attendre l’animation."
         },
         {
           "text": "Back → talk Sekhema Asala → \"Travel to the Sandswept Marsh\"",
           "kind": "normal",
-          "fr": "Back → talk Sekhema Asala → \"Aller à the Sandswept Marsh\""
+          "fr": "Revenir, parler à Sekhema Asala puis choisir « Travel to the Sandswept Marsh »."
         }
       ],
       "label": "The Ardura Caravan (End of Act)",
@@ -1254,14 +1302,14 @@
           "fr": "(Facultatif) Tuer Rootdredge gemme de compétence Lv9"
         },
         {
-          "text": "(Opt) Basket at Orok Campsite Lesser Jeweller's Orb",
+          "text": "(Optional) Open the basket at the Orok Campsite — Lesser Jeweller's Orb.",
           "kind": "optional",
-          "fr": "(Facultatif) Basket at Orok Campsite Lesser Jeweller's Orb"
+          "fr": "(Facultatif) Ouvrir le panier du campement Orok — orbe de joaillier inférieur."
         },
         {
-          "text": "(Opt) Hanging tree corpse Magic Ring Skill Gem Lv9",
+          "text": "(Optional) Loot the corpse hanging from the tree — magic ring and Skill Gem Lv9.",
           "kind": "optional",
-          "fr": "(Facultatif) Hanging tree corpse anneau magique gemme de compétence Lv9"
+          "fr": "(Facultatif) Fouiller le cadavre pendu à l’arbre — anneau magique et gemme de compétence niv. 9."
         },
         {
           "text": "Enter Ziggurat Encampment",
@@ -1270,6 +1318,7 @@
         }
       ],
       "label": "Sandswept Marsh",
+      "expected_level": "Lvl 30",
       "area_names": [
         "Sandswept Marsh"
       ]
@@ -1280,12 +1329,12 @@
         {
           "text": "Talk Alva, Oswald, The Hooded One",
           "kind": "normal",
-          "fr": "Talk Alva, Oswald, The Hooded One"
+          "fr": "Parler à Alva, Oswald et The Hooded One."
         },
         {
           "text": "Lvl 30 flask upgrade from the town vendor (Servi) — increased recovery + charges",
           "kind": "normal",
-          "fr": "niv. 30 flask upgrade from the town vendor (Servi) — increased recovery + charges"
+          "fr": "Acheter une fiole niv. 30 auprès de Servi en ville pour améliorer récupération et charges."
         },
         {
           "text": "Enter Jungle Ruins (top exit)",
@@ -1302,27 +1351,33 @@
       "act": "3",
       "tasks": [
         {
-          "text": "Kill Mighty Silverfist +2 Skill Points+Dodge slam SIDEWAYS (not backwards) — wave travels in attack direction",
-          "kind": "normal",
-          "fr": "Tuer Mighty Silverfist +2 points de compétence+Dodge slam SIDEWAYS (not backwards) — wave travels in attack direction"
+          "text": "Navigation: Speak to explorers at their camps to reveal the next area on your map.",
+          "kind": "cue",
+          "fr": "Repère : Parler aux explorateurs dans leurs camps pour révéler la prochaine zone sur la carte."
         },
         {
-          "text": "Jungle Grave (ravaged corpse) → Servi gives Rare Belt (choice)",
-          "kind": "normal",
-          "fr": "Jungle Grave (ravaged corpse) → Servi gives ceinture rare (au choix)"
+          "text": "Defeat Mighty Silverfist — +2 Skill Points. Dodge sideways to avoid the wave from his slam.",
+          "kind": "permanent",
+          "fr": "Vaincre Mighty Silverfist — +2 points de compétence. Esquiver sur le côté pour éviter l’onde de sa frappe."
         },
         {
-          "text": "(Opt) Troubled Camp (Gwendolyn Albright) Guaranteed Rare Gloves",
+          "text": "Inspect the Jungle Grave's corpse; Servi offers a choice of rare belt.",
+          "kind": "normal",
+          "fr": "Examiner le cadavre de Jungle Grave ; Servi propose une ceinture rare au choix."
+        },
+        {
+          "text": "(Optional) Visit Gwendolyn Albright at Troubled Camp — guaranteed rare gloves.",
           "kind": "optional",
-          "fr": "(Facultatif) Troubled Camp (Gwendolyn Albright) Garanti gants rares"
+          "fr": "(Facultatif) Rendre visite à Gwendolyn Albright au Troubled Camp — gants rares garantis."
         },
         {
           "text": "Find WP near Venom Crypts → Enter The Venom Crypts",
           "kind": "normal",
-          "fr": "Trouver WP near Venom Crypts → Entrer dans The Venom Crypts"
+          "fr": "Trouver le point de passage près de Venom Crypts puis entrer dans The Venom Crypts."
         }
       ],
       "label": "Jungle Ruins",
+      "expected_level": "Lvl 30–31",
       "area_names": [
         "Jungle Ruins"
       ]
@@ -1331,22 +1386,23 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Sarcophagus event Guaranteed Lv3 Support",
+          "text": "(Optional) Complete the sarcophagus event — guaranteed Support Gem Lv3.",
           "kind": "optional",
-          "fr": "(Facultatif) Sarcophagus event Garanti Lv3 Support"
+          "fr": "(Facultatif) Terminer l’événement du sarcophage — gemme de soutien niv. 3 garantie."
         },
         {
           "text": "Find corpse → loot Orok Poison → head to the safe zone A Reprieve",
           "kind": "normal",
-          "fr": "Trouver corpse → récupérer Orok Poison → head to the safe zone A Reprieve"
+          "fr": "Trouver le cadavre, prendre Orok Poison et rejoindre la zone sûre A Reprieve."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Venom Crypts ⚠",
+      "expected_level": "Lvl 35",
       "area_names": [
         "The Venom Crypts"
       ]
@@ -1355,16 +1411,16 @@
       "act": "3",
       "tasks": [
         {
-          "text": "Hand Orok Poison to Servi PERMANENT CHOICE Artificer's Orb+PERMANENT — cannot change later!• +25% Stun Threshold (popular — logout cures bleeds/freeze)• +30% Elemental Ailment Threshold (good if tree lacks it)• +25% Mana Regeneration (rarely picked)",
+          "text": "Give Orok Poison to Servi — Artificer's Orb and an irreversible choice: +25% Stun Threshold, +30% Elemental Ailment Threshold, or +25% Mana Regeneration.",
           "kind": "permanent",
-          "fr": "Hand Orok Poison to Servi CHOIX PERMANENT Artificer's Orb+PERMANENT — impossible à modifier ensuite!• +25% Stun Threshold (popular — logout cures bleeds/freeze)• +30% Elemental Ailment Threshold (good if tree lacks it)• +25% Mana Regeneration (rarely picked)",
+          "fr": "Donner Orok Poison à Servi — orbe d’artificier et choix irréversible : +25 % de seuil d’étourdissement, +30 % de seuil d’altérations élémentaires ou +25 % de régénération de mana.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
           "text": "Head to the Infested Barrens (via the Jungle Ruins for now)",
           "kind": "normal",
-          "fr": "Head to the Infested Barrens (via the Jungle Ruins for now)"
+          "fr": "Rejoindre Infested Barrens en passant par Jungle Ruins."
         }
       ],
       "label": "Ziggurat Encampment",
@@ -1378,12 +1434,12 @@
         {
           "text": "Find/talk Alva, take WP near her",
           "kind": "normal",
-          "fr": "Trouver/talk Alva, prendre le point de passage near her"
+          "fr": "Trouver Alva, lui parler et activer le point de passage près d’elle."
         },
         {
-          "text": "(Opt) Troubled Camp (Sebastian Carroway) Guaranteed Rare Boots",
+          "text": "(Optional) Visit Sebastian Carroway at Troubled Camp — guaranteed rare boots.",
           "kind": "optional",
-          "fr": "(Facultatif) Troubled Camp (Sebastian Carroway) Garanti bottes rares"
+          "fr": "(Facultatif) Rendre visite à Sebastian Carroway au Troubled Camp — bottes rares garanties."
         },
         {
           "text": "Enter Chimeral Wetlands",
@@ -1392,6 +1448,7 @@
         }
       ],
       "label": "Infested Barrens",
+      "expected_level": "Lvl 31–32",
       "area_names": [
         "Infested Barrens"
       ]
@@ -1402,17 +1459,12 @@
         {
           "text": "(Opt) Ravaged Camp → Lost Temple Logbook (reveals the Temple of Chaos) + gold chest Guaranteed Rare Armour",
           "kind": "optional",
-          "fr": "(Facultatif) Ravaged Camp → Lost Temple Logbook (reveals the Temple of Chaos) + coffre d’or Garanti Rare Armour"
+          "fr": "(Facultatif) Fouiller Ravaged Camp pour le Lost Temple Logbook et le coffre d’or — armure rare garantie."
         },
         {
           "text": "(Opt) Toxic Bloom point of interest (Noxious Behemoth) Magic Amulet",
           "kind": "optional",
           "fr": "(Facultatif) Toxic Bloom point of interest (Noxious Behemoth) amulette magique"
-        },
-        {
-          "text": "(Opt) League mech Skill Gem Lv9",
-          "kind": "optional",
-          "fr": "(Facultatif) League mech gemme de compétence Lv9"
         },
         {
           "text": "Enter Temple of Chaos → take WP → return 2nd Ascendancy",
@@ -1422,7 +1474,7 @@
         {
           "text": "Kill Xyclucian, the Chimera → loot Inscribed Ultimatum",
           "kind": "normal",
-          "fr": "Tuer Xyclucian, the Chimera → récupérer Inscribed Ultimatum"
+          "fr": "Vaincre Xyclucian et prendre l’Inscribed Ultimatum."
         },
         {
           "text": "Enter Jiquani's Machinarium behind boss",
@@ -1431,6 +1483,7 @@
         }
       ],
       "label": "Chimeral Wetlands",
+      "expected_level": "Lvl 32–33",
       "area_names": [
         "Chimeral Wetlands"
       ]
@@ -1444,9 +1497,9 @@
           "fr": "Utiliser Inscribed Ultimatum at trial entrance"
         },
         {
-          "text": "Pick favorable mods (avoid lightning runes if low Lightning Res)+Soul Core skip: dodge roll between slam & twist of placement animation — duplicates core into all sockets",
+          "text": "Choose favourable trial modifiers; avoid lightning runes if your lightning resistance is low.",
           "kind": "normal",
-          "fr": "Pick favorable mods (avoid lightning runes if low résistance à la foudre)+Soul Core skip: dodge roll between slam & twist of placement animation — duplicates core into all sockets"
+          "fr": "Choisir des modificateurs favorables ; éviter les runes de foudre si la résistance à la foudre est faible."
         },
         {
           "text": "Complete trial → 2nd Ascendancy",
@@ -1455,6 +1508,7 @@
         }
       ],
       "label": "Trial of Chaos",
+      "expected_level": "Lvl 33+",
       "area_names": [
         "Trial of Chaos"
       ]
@@ -1463,24 +1517,29 @@
       "act": "3",
       "tasks": [
         {
+          "text": "Navigation: The area forms a square U, with generators at opposite ends.",
+          "kind": "cue",
+          "fr": "Repère : La zone forme un U carré, avec les générateurs aux deux extrémités."
+        },
+        {
           "text": "Summon/talk Alva",
           "kind": "normal",
-          "fr": "Invoquer/talk Alva"
+          "fr": "Invoquer Alva et lui parler."
         },
         {
           "text": "Loot Small Soul Core → use on Stone Altar next to Alva",
           "kind": "normal",
-          "fr": "Récupérer Small Soul Core → use on Stone Altar next to Alva"
+          "fr": "Prendre un Small Soul Core et l’utiliser sur l’autel de pierre près d’Alva."
         },
         {
           "text": "Loot the remaining Small Soul Cores (4 total) — 1 opens Jiquani's Sanctum, 2 for the optional Blackjaw door or a secret loot room",
           "kind": "normal",
-          "fr": "Récupérer the remaining Small Soul Cores (4 total) — 1 opens Jiquani's Sanctum, 2 for the facultatif Blackjaw door or a secret récupérer room"
+          "fr": "Prendre les autres Small Soul Cores (quatre au total) : un ouvre Jiquani's Sanctum, deux ouvrent la porte facultative de Blackjaw ou une salle secrète."
         },
         {
-          "text": "Open the Blackjaw door → kill Blackjaw, the Remnant → use Flame Core +10% Fire Res",
-          "kind": "normal",
-          "fr": "Ouvrir the Blackjaw door → tuer Blackjaw, the Remnant → use Flame Core +10% résistance au feu"
+          "text": "Open Blackjaw's door, defeat Blackjaw and use the Flame Core — +10% Fire Resistance.",
+          "kind": "permanent",
+          "fr": "Ouvrir la porte de Blackjaw, le vaincre et utiliser le Flame Core — +10 % de résistance au feu."
         },
         {
           "text": "Open another door → enter Jiquani's Sanctum",
@@ -1489,6 +1548,7 @@
         }
       ],
       "label": "Jiquani's Machinarium",
+      "expected_level": "Lvl 33",
       "area_names": [
         "Jiquani's Machinarium"
       ]
@@ -1499,25 +1559,26 @@
         {
           "text": "Summon/talk Alva",
           "kind": "normal",
-          "fr": "Invoquer/talk Alva"
+          "fr": "Invoquer Alva et lui parler."
         },
         {
           "text": "Loot 2 Medium Soul Cores, place in Generators",
           "kind": "normal",
-          "fr": "Récupérer 2 Medium Soul Cores, place in Generators"
+          "fr": "Prendre deux Medium Soul Cores et les placer dans les générateurs."
         },
         {
           "text": "Back to start → click Large Soul Core → kill Zicoatl, Warden of the Core → loot core",
           "kind": "normal",
-          "fr": "Back to start → click Large Soul Core → tuer Zicoatl, Warden of the Core → récupérer core"
+          "fr": "Revenir au début, activer le Large Soul Core, vaincre Zicoatl puis prendre le noyau."
         },
         {
           "text": "TP to the Jungle Ruins",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers the Jungle Ruins"
         }
       ],
       "label": "Jiquani's Sanctum",
+      "expected_level": "Lvl 33–34",
       "area_names": [
         "Jiquani's Sanctum"
       ]
@@ -1528,7 +1589,7 @@
         {
           "text": "Use the Large Soul Core on the Stone Altar → resurfaces the Matlan Waterways entrance",
           "kind": "normal",
-          "fr": "Utiliser the Large Soul Core on the Stone Altar → resurfaces the Matlan Waterways entrance"
+          "fr": "Utiliser le Large Soul Core sur l’autel de pierre pour faire apparaître l’entrée de Matlan Waterways."
         },
         {
           "text": "Enter The Matlan Waterways",
@@ -1547,7 +1608,7 @@
         {
           "text": "(Opt) Narag's Hut → kill Narag of the Vile Word Rare Weapon Blacksmith's Whetstone",
           "kind": "optional",
-          "fr": "(Facultatif) Narag's Hut → tuer Narag of the Vile Word arme rare Blacksmith's Whetstone"
+          "fr": "(Facultatif) Vaincre Narag dans sa cabane — arme rare et pierre à aiguiser."
         },
         {
           "text": "Walk over pressure pads (6–8 per layout) — auto-activate on contact",
@@ -1557,20 +1618,21 @@
         {
           "text": "Proceed to end of zone — final section is now pre-drained",
           "kind": "normal",
-          "fr": "Proceed to end of zone — final section is now pre-drained"
+          "fr": "Continuer jusqu’au bout de la zone."
         },
         {
-          "text": "(Opt) Ravaged Corpse at the Azak Bog entrance → summon Servi Unidentified Rare Belt+Servi appears here at the entrance only — she is not inside Azak Bog.",
+          "text": "(Optional) At the Azak Bog entrance, inspect the corpse and summon Servi for an unidentified rare belt. She appears at the entrance, not inside the bog.",
           "kind": "optional",
-          "fr": "(Facultatif) Ravaged Corpse at the Azak Bog entrance → summon Servi Unidentified ceinture rare+Servi appears here at the entrance only — she is not inside Azak Bog."
+          "fr": "(Facultatif) À l’entrée d’Azak Bog, examiner le cadavre et invoquer Servi pour une ceinture rare non identifiée. Elle apparaît à l’entrée, pas dans le marais."
         },
         {
           "text": "Take the Azak Bog side entrance (off the Waterways)",
           "kind": "normal",
-          "fr": "Prendre the Azak Bog side entrance (off the Waterways)"
+          "fr": "Prendre l’entrée secondaire d’Azak Bog depuis Matlan Waterways."
         }
       ],
       "label": "The Matlan Waterways",
+      "expected_level": "Lvl 35",
       "area_names": [
         "The Matlan Waterways"
       ]
@@ -1579,29 +1641,25 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Flameskin rituals Ignagduk's Harvest (Fire Res + Rarity)+Boss arena always top-right; rotation depends on entrance side. Reset farm magic packs around fire shrine for XP",
+          "text": "(Optional) Complete the Flameskin rituals for Ignagduk's Harvest: fire resistance and item rarity.",
           "kind": "optional",
-          "fr": "(Facultatif) Flameskin rituals Ignagduk's Harvest (résistance au feu + Rarity)+Boss arena always top-right; rotation depends on entrance side. Reset farm magic packs around fire shrine for XP"
+          "fr": "(Facultatif) Terminer les rituels Flameskin pour Ignagduk's Harvest : résistance au feu et rareté d’objet."
         },
         {
-          "text": "Kill Ignagduk, the Bog Witch → use Gemrot Skull +30 Spirit Uncut Spirit Gem Lv10",
-          "kind": "gem",
-          "fr": "Tuer Ignagduk, the Bog Witch → use Gemrot Skull +30 Spirit Uncut gemme d’esprit Lv10"
+          "text": "Defeat Ignagduk and use the Gemrot Skull — +30 Spirit and an Uncut Spirit Gem Lv10.",
+          "kind": "permanent",
+          "fr": "Vaincre Ignagduk et utiliser le Gemrot Skull — +30 Esprit et une gemme d’esprit brute niv. 10."
         },
         {
-          "text": "Return Ignagduk's Ghastly Spear to Servi in town Charm (choice of 3)",
-          "kind": "normal",
-          "fr": "Retourner Ignagduk's Ghastly Spear to Servi en ville Charm (au choix of 3)",
+          "text": "TP to town and return Ignagduk's Ghastly Spear to Servi — choose one of three charms.",
+          "kind": "travel",
+          "fr": "Se téléporter en ville et rendre Ignagduk's Ghastly Spear à Servi — choisir un charme parmi trois.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "TP back to town",
-          "kind": "normal",
-          "fr": "Se téléporter en ville"
         }
       ],
       "label": "Azak Bog",
+      "expected_level": "Lvl 33–34",
       "area_names": [
         "Azak Bog"
       ]
@@ -1612,12 +1670,12 @@
         {
           "text": "Downstairs → talk Alva",
           "kind": "normal",
-          "fr": "Descendre → talk Alva"
+          "fr": "Descendre et parler à Alva."
         },
         {
           "text": "Enter The Drowned City (bottom exit)",
           "kind": "normal",
-          "fr": "Entrer dans The Drowned City (bottom exit)"
+          "fr": "Entrer dans The Drowned City par la sortie du bas."
         }
       ],
       "label": "Ziggurat Encampment",
@@ -1639,17 +1697,18 @@
           "fr": "Trouver The Molten Vault → prendre le point de passage → revenir"
         },
         {
-          "text": "(Opt) Drowned Quarters — hidden rooms/doors with rare monsters, gold & chests Rune drops+A Crawler swarm ambushes a chokepoint just after a bridge-with-checkpoint — has loot. Drowning orbs (teal) cut vision and kill if you linger; keep moving.",
+          "text": "(Optional) Explore the Drowned Quarters' hidden rooms for rare enemies, gold, chests and runes. After the checkpoint bridge, beware the crawler ambush and keep moving away from drowning orbs.",
           "kind": "optional",
-          "fr": "(Facultatif) Drowned Quarters — hidden rooms/doors with rare monsters, gold & chests Rune drops+A Crawler swarm ambushes a chokepoint just after a bridge-with-checkpoint — has récupérer. Drowning orbs (teal) cut vision and tuer if you linger; keep moving."
+          "fr": "(Facultatif) Explorer les salles cachées de Drowned Quarters pour des ennemis rares, de l’or, des coffres et des runes. Après le pont du point de contrôle, éviter l’embuscade et les orbes de noyade."
         },
         {
-          "text": "TP to The Molten Vault (1st char) or town",
-          "kind": "normal",
-          "fr": "Se téléporter vers The Molten Vault (1st char) or town"
+          "text": "TP to The Molten Vault for the first-character Reforging Bench unlock.",
+          "kind": "travel",
+          "fr": "Se téléporter vers The Molten Vault pour débloquer l’établi de reforgage du premier personnage."
         }
       ],
       "label": "The Drowned City",
+      "expected_level": "Lvl 35–36",
       "area_names": [
         "The Drowned City"
       ]
@@ -1658,17 +1717,23 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(1st char) Kill Mektul, the Forgemaster Reforging Bench Uncut Skill Gem Lv10 Artificer's Orb+Return Hammer of Kamasa to Oswald in town to unlock the bench. Skip on alt charactersMektul has a ~4-minute molten-flood timer — overlevel and bring Fire Res.(Opt) Frost Cores → Stone Altars clear the Molten Flow blockages → Gold Chests.",
+          "text": "(1st character) Defeat Mektul and take the Hammer of Kamasa, a Skill Gem Lv10 and an Artificer's Orb. Bring the hammer to Oswald to unlock the Reforging Bench. The rising lava limits the fight; prepare fire resistance.",
+          "kind": "first_character",
+          "fr": "(1er personnage) Vaincre Mektul pour récupérer le Hammer of Kamasa, une gemme de compétence niv. 10 et un orbe d’artificier. Le rendre à Oswald en ville pour débloquer l’établi de reforgage. Le combat est limité par la montée de lave : prévoir de la résistance au feu."
+        },
+        {
+          "text": "(Optional) Use Frost Cores on Stone Altars to clear molten blockages and reach gold chests.",
           "kind": "optional",
-          "fr": "(1st char) Tuer Mektul, the Forgemaster Reforging Bench Uncut gemme de compétence Lv10 Artificer's Orb+Retourner Hammer of Kamasa to Oswald en ville to unlock the bench. Skip on alt charactersMektul has a ~4-minute molten-flood timer — overlevel and bring résistance au feu.(Facultatif) Frost Cores → Stone Altars clear the Molten Flow blockages → coffres d’or."
+          "fr": "(Facultatif) Utiliser les Frost Cores sur les autels de pierre pour dégager les passages de lave et atteindre les coffres d’or."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Molten Vault",
+      "expected_level": "Lvl 36",
       "area_names": [
         "The Molten Vault"
       ]
@@ -1683,7 +1748,7 @@
         },
         {
           "text": "TP to Apex of Filth",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers Apex of Filth"
         }
       ],
@@ -1696,22 +1761,23 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Find 3 Mushrooms → use the Cauldron (Cauldron Keeper) Quality Life/Mana Flasks+Pass through bottleneck-with-checkpoint, then check the back corners. The Cauldron Keeper is also a secret vendor — caster gear + jewellery.",
+          "text": "(Optional) Find three mushrooms and use the Cauldron for quality life and mana flasks. After the checkpoint bottleneck, check the back corners; the keeper also sells equipment.",
           "kind": "optional",
-          "fr": "(Facultatif) Trouver 3 Mushrooms → use the Cauldron (Cauldron Keeper) Quality Life/Mana Flasks+Pass through bottleneck-with-checkpoint, then check the back corners. The Cauldron Keeper is also a secret vendor — caster gear + jewellery."
+          "fr": "(Facultatif) Trouver trois champignons et utiliser le chaudron pour des fioles de vie et de mana de qualité. Après le passage étroit du point de contrôle, chercher dans les coins ; le gardien vend aussi de l’équipement."
         },
         {
-          "text": "Kill Queen of Filth → loot Temple Door Idol+Stay close to her — moving away triggers ultimate rolling slam",
+          "text": "Defeat the Queen of Filth and take the Temple Door Idol. Stay close to avoid provoking her rolling slam.",
           "kind": "normal",
-          "fr": "Tuer Queen of Filth → récupérer Temple Door Idol+Stay close to her — moving away triggers ultimate rolling slam"
+          "fr": "Vaincre la Queen of Filth et prendre la Temple Door Idol. Rester près d’elle pour éviter de déclencher sa frappe roulante."
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "Apex of Filth",
+      "expected_level": "Lvl 36–37",
       "area_names": [
         "Apex of Filth"
       ]
@@ -1722,7 +1788,7 @@
         {
           "text": "Downstairs → talk Alva",
           "kind": "normal",
-          "fr": "Descendre → talk Alva"
+          "fr": "Descendre et parler à Alva."
         },
         {
           "text": "Door behind her → enter Temple of Kopec",
@@ -1739,17 +1805,23 @@
       "act": "3",
       "tasks": [
         {
-          "text": "Kill Ketzuli, High Priest of the Sun (upstairs)+Indoors the sunlight stacks a burning debuff — stay in the shade between packs.",
+          "text": "Navigation: Each floor is triangular; check the far corner first.",
+          "kind": "cue",
+          "fr": "Repère : Chaque étage est triangulaire ; vérifier d’abord le coin opposé."
+        },
+        {
+          "text": "Defeat Ketzuli upstairs. Stay in the shade between fights to avoid accumulating the sunlight burn.",
           "kind": "normal",
-          "fr": "Tuer Ketzuli, High Priest of the Sun (upstairs)+Indoors the sunlight stacks a burning debuff — stay in the shade between packs."
+          "fr": "Vaincre Ketzuli à l’étage. Rester à l’ombre entre les combats pour éviter l’accumulation de brûlure du soleil."
         },
         {
           "text": "Talk Alva, wait for lore",
           "kind": "normal",
-          "fr": "Talk Alva, wait for lore"
+          "fr": "Parler à Alva et attendre la fin du dialogue."
         }
       ],
       "label": "Temple of Kopec",
+      "expected_level": "Lvl 37",
       "area_names": [
         "Temple of Kopec"
       ]
@@ -1760,7 +1832,7 @@
         {
           "text": "Take the Gateway",
           "kind": "normal",
-          "fr": "Prendre the Gateway"
+          "fr": "Prendre le portail."
         },
         {
           "text": "Downstairs → enter Utzaal",
@@ -1777,19 +1849,24 @@
       "act": "3",
       "tasks": [
         {
-          "text": "(Opt) Farm Sacrificial Heart from Vaal Goliaths (canister on shoulder)+Can also drop in Aggorat — only specific monster type drops it",
-          "kind": "optional",
-          "fr": "(Facultatif) Farm Sacrificial Heart from Vaal Goliaths (canister on shoulder)+Can also drop in Aggorat — only specific monster type drops it"
+          "text": "Navigation: Follow the paved road to Viper; this area mirrors the Drowned City.",
+          "kind": "cue",
+          "fr": "Repère : Suivre la route pavée vers Viper ; la zone reprend le plan de Drowned City."
         },
         {
-          "text": "(Opt) Side doors for idols (sell to Oswald for gold)+(Opt) A Chaos Statue here grants an Inscribed Ultimatum usable in the Temple of Chaos.",
+          "text": "(Optional) Obtain a Sacrificial Heart from Vaal Goliaths carrying shoulder canisters in Utzaal or Aggorat. Keep it for the altar in Aggorat.",
           "kind": "optional",
-          "fr": "(Facultatif) Side doors for idols (sell to Oswald for gold)+(Facultatif) A Chaos Statue here grants an Inscribed Ultimatum usable in the Temple of Chaos."
+          "fr": "(Facultatif) Obtenir un Sacrificial Heart auprès des Vaal Goliaths portant un réservoir sur l’épaule à Utzaal ou Aggorat. Le garder pour l’autel d’Aggorat."
         },
         {
-          "text": "Kill Viper Napuatzi+Highly mobile + evasive — bait first attack cycle from consistent position to predict her",
+          "text": "(Optional) Search side rooms for idols to sell to Oswald; a Chaos Statue can provide an Inscribed Ultimatum for the Temple of Chaos.",
+          "kind": "optional",
+          "fr": "(Facultatif) Fouiller les salles latérales pour des idoles à vendre à Oswald ; une statue du Chaos peut donner un Inscribed Ultimatum pour le Temple of Chaos."
+        },
+        {
+          "text": "Defeat Viper Napuatzi; bait her first attack from a consistent position to predict her movement.",
           "kind": "normal",
-          "fr": "Tuer Viper Napuatzi+Highly mobile + evasive — bait first attack cycle from consistent position to predict her"
+          "fr": "Vaincre Viper Napuatzi ; attirer sa première attaque depuis une position stable pour anticiper ses mouvements."
         },
         {
           "text": "Enter Aggorat",
@@ -1798,6 +1875,7 @@
         }
       ],
       "label": "Utzaal",
+      "expected_level": "Lvl 38–39",
       "area_names": [
         "Utzaal"
       ]
@@ -1806,27 +1884,28 @@
       "act": "3",
       "tasks": [
         {
+          "text": "Navigation: Follow the town crier's chanting to find the right direction.",
+          "kind": "cue",
+          "fr": "Repère : Suivre les chants du crieur public pour trouver la bonne direction."
+        },
+        {
           "text": "Find Sacrificial Altar (top right of map)",
           "kind": "normal",
           "fr": "Trouver Sacrificial Altar (top right of map)"
         },
         {
-          "text": "Place Sacrificial Heart → stab with Dagger +2 Skill Points",
-          "kind": "normal",
-          "fr": "Place Sacrificial Heart → stab with Dagger +2 points de compétence"
-        },
-        {
-          "text": "(Opt) League mech (Crag Tooth) Vaal Orb",
-          "kind": "optional",
-          "fr": "(Facultatif) League mech (Crag Tooth) Vaal Orb"
+          "text": "Place the Sacrificial Heart on the altar and use the dagger — +2 Skill Points.",
+          "kind": "permanent",
+          "fr": "Placer le Sacrificial Heart sur l’autel et utiliser la dague — +2 points de compétence."
         },
         {
           "text": "Enter The Black Chambers (top left of map)",
           "kind": "normal",
-          "fr": "Entrer dans The Black Chambers (top left of map)"
+          "fr": "Entrer dans The Black Chambers en haut à gauche de la carte."
         }
       ],
       "label": "Aggorat",
+      "expected_level": "Lvl 39–40",
       "area_names": [
         "Aggorat"
       ]
@@ -1835,9 +1914,9 @@
       "act": "3",
       "tasks": [
         {
-          "text": "Kill Doryani, Royal Thaumaturge (Act Boss)+Three phases: caster → Doryani's Triumph mech below 50% (rage → fortifying buff before engaging) → airborne phase.",
+          "text": "Defeat Doryani. Prepare for his spellcaster, machine and airborne phases.",
           "kind": "normal",
-          "fr": "Tuer Doryani, Royal Thaumaturge (boss de l’acte)+Three phases: caster → Doryani's Triumph mech below 50% (rage → fortifying buff before engaging) → airborne phase."
+          "fr": "Vaincre Doryani. Se préparer à ses phases de lanceur de sorts, de machine et de combat aérien."
         },
         {
           "text": "Wait for loot (~30s)",
@@ -1846,11 +1925,12 @@
         },
         {
           "text": "TP back to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter en ville"
         }
       ],
       "label": "The Black Chambers",
+      "expected_level": "Lvl 40–42",
       "area_names": [
         "The Black Chambers"
       ]
@@ -1866,7 +1946,7 @@
         {
           "text": "Talk Doryani again → Alva → Hooded One → Alva",
           "kind": "normal",
-          "fr": "Talk Doryani again → Alva → Hooded One → Alva"
+          "fr": "Parler de nouveau à Doryani, puis à Alva, The Hooded One et Alva."
         }
       ],
       "label": "Ziggurat Encampment (End of Act)",
@@ -1885,25 +1965,21 @@
         {
           "text": "Continue to town, talk to Alva (with Rog)",
           "kind": "normal",
-          "fr": "Continue to town, parler à Alva (with Rog)"
+          "fr": "Continuer vers la ville et parler à Alva, près de Rog."
         },
         {
-          "text": "Talk to Tujen → accept quest+0.5Rog does nothing this patch — the boat charter is handled by Makoru (step below).",
+          "text": "Talk to Tujen and accept the quest.",
           "kind": "normal",
-          "fr": "Parler à Tujen → accept quest+0.5Rog does nothing this patch — the boat charter is handled by Makoru (step below)."
-        },
-        {
-          "text": "Talk to Farrow → accept the Runeseeker quest Unlocks Verisium Anvil",
-          "kind": "normal",
-          "fr": "Parler à Farrow → accept the Runeseeker quest Unlocks Verisium Anvil"
+          "fr": "Parler à Tujen et accepter la quête."
         },
         {
           "text": "Talk to Makoru on ship, choose destination",
           "kind": "normal",
-          "fr": "Parler à Makoru on ship, choose destination"
+          "fr": "Parler à Makoru sur le navire et choisir une destination."
         }
       ],
       "label": "Kingsmarch",
+      "expected_level": "Lvl 42",
       "area_names": [
         "Kingsmarch"
       ]
@@ -1912,21 +1988,16 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Petrified Pirate on coast Torn Map (4 in total)",
-          "kind": "normal",
-          "fr": "Petrified Pirate on coast Torn Map (4 in total)"
-        },
-        {
-          "text": "(Opt) Shark Pit: Great White One Shark Fin+Shark FinHand the Shark Fin to Kaimana to complete Tribal Medicine — at Ngakanu early, or on the docks after defeating Tavakai if the islands are already corrupted. Reward: choice of Uncut Gem Lv11 (Skill / Spirit / Support) + a permanent Tukuama stat blessing.",
+          "text": "(Optional) Defeat the Great White One in Shark Pit. Give its Shark Fin to Kaimana at Ngakanu, or at the docks after Tavakai, for a level 11 uncut gem choice and a permanent Tukuama blessing.",
           "kind": "optional",
-          "fr": "(Facultatif) Shark Pit: Great White One Shark Fin+Shark FinHand the Shark Fin to Kaimana to complete Tribal Medicine — at Ngakanu early, or on the docks after defeating Tavakai if the islands are already corrupted. Reward: au choix of Uncut Gem Lv11 (Skill / Spirit / Support) + a permanent Tukuama stat blessing.",
+          "fr": "(Facultatif) Vaincre Great White One dans Shark Pit. Donner son aileron à Kaimana à Ngakanu, ou aux quais après Tavakai, pour une gemme brute niv. 11 au choix et une bénédiction permanente de Tukuama.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
-          "text": "(Opt) Crabshell Cavern: Clawcrunch Support Gem 4",
+          "text": "(Optional) Defeat Clawcrunch in Crabshell Cavern — Support Gem Lv4.",
           "kind": "optional",
-          "fr": "(Facultatif) Crabshell Cavern: Clawcrunch gemme de soutien 4"
+          "fr": "(Facultatif) Vaincre Clawcrunch dans Crabshell Cavern — gemme de soutien niv. 4."
         },
         {
           "text": "Enter Singing Caverns",
@@ -1935,6 +2006,7 @@
         }
       ],
       "label": "Whakapanu Island",
+      "expected_level": "Lvl 42–43",
       "area_names": [
         "Whakapanu Island"
       ]
@@ -1943,9 +2015,9 @@
       "act": "4",
       "tasks": [
         {
-          "text": "(Opt) Beckoning Clam → Humming Pearl (give to Rog)",
+          "text": "(Optional) Take the Humming Pearl from the Beckoning Clam and give it to Rog.",
           "kind": "optional",
-          "fr": "(Facultatif) Beckoning Clam → Humming Pearl (give to Rog)"
+          "fr": "(Facultatif) Prendre la Humming Pearl dans la Beckoning Clam et la donner à Rog."
         },
         {
           "text": "Kill Diamora, Song of Death Fragment?",
@@ -1954,7 +2026,7 @@
         },
         {
           "text": "Talk to Hooded One, TP to town",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Parler à Hooded One, Se téléporter vers town"
         }
       ],
@@ -1988,22 +2060,18 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Corpse Nest (Impaled Karui) Torn Map (4 in total)",
-          "kind": "normal",
-          "fr": "Corpse Nest (Impaled Karui) Torn Map (4 in total)"
-        },
-        {
           "text": "Kill Scourge of the Skies Fragment?",
           "kind": "normal",
-          "fr": "Tuer Scourge of the Skies Fragment?"
+          "fr": "Vaincre Scourge of the Skies ; un fragment peut se trouver ici."
         },
         {
           "text": "Talk to Hooded One, TP, sail next",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Parler à Hooded One, TP, sail next"
         }
       ],
       "label": "Shrike Island",
+      "expected_level": "Lvl 43–44",
       "area_names": [
         "Shrike Island"
       ]
@@ -2014,12 +2082,12 @@
         {
           "text": "Kill mobs until Chapel Key drops",
           "kind": "normal",
-          "fr": "Tuer mobs until Chapel Key drops"
+          "fr": "Tuer des monstres jusqu’à obtenir la clé de la chapelle."
         },
         {
           "text": "(Opt) Side areas: Armoury (kill the elite for a Jewel + Blackstone) & Forgotten Cells (loot)",
           "kind": "optional",
-          "fr": "(Facultatif) Side areas: Armoury (tuer the elite for a Jewel + Blackstone) & Forgotten Cells (récupérer)"
+          "fr": "(Facultatif) Explorer l’Armoury pour un joyau et une Blackstone, et les Forgotten Cells pour du butin."
         },
         {
           "text": "Open Chapel, kill Forael, use Goddess of Justice Flask choice",
@@ -2033,6 +2101,7 @@
         }
       ],
       "label": "Abandoned Prison",
+      "expected_level": "Lvl 44",
       "area_names": [
         "Abandoned Prison"
       ]
@@ -2043,12 +2112,12 @@
         {
           "text": "Kill The Prisoner Fragment?",
           "kind": "normal",
-          "fr": "Tuer The Prisoner Fragment?"
+          "fr": "Vaincre The Prisoner ; un fragment peut se trouver ici."
         },
         {
           "text": "Talk to Hooded One, sail to Isle of Kin",
           "kind": "normal",
-          "fr": "Parler à Hooded One, sail to Isle of Kin"
+          "fr": "Parler à The Hooded One puis naviguer vers Isle of Kin."
         }
       ],
       "label": "Solitary Confinement",
@@ -2060,14 +2129,9 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Flayed Sailor near shore Torn Map (4 in total)",
-          "kind": "normal",
-          "fr": "Flayed Sailor près du rivage Torn Map (4 in total)"
-        },
-        {
-          "text": "(Opt) Doomed Mine — abandoned delving site (Fossilised Formation) Lesser Jeweller's Orb",
+          "text": "(Optional) Explore the Doomed Mine's Fossilised Formation — Lesser Jeweller's Orb.",
           "kind": "optional",
-          "fr": "(Facultatif) Doomed Mine — abandoned delving site (Fossilised Formation) Lesser Jeweller's Orb"
+          "fr": "(Facultatif) Explorer la formation fossilisée de Doomed Mine — orbe de joaillier inférieur."
         },
         {
           "text": "(Opt) Beast Pen Skill + Support Gem",
@@ -2075,14 +2139,14 @@
           "fr": "(Facultatif) Beast Pen Skill + gemme de soutien"
         },
         {
-          "text": "Kill Mimok the Enslaved (Beast Pen boss) Tier 4 Support Gem",
+          "text": "Defeat Mimok in the Beast Pen — Support Gem Lv4.",
           "kind": "gem",
-          "fr": "Tuer Mimok the Enslaved (Beast Pen boss) Tier 4 gemme de soutien"
+          "fr": "Vaincre Mimok dans le Beast Pen — gemme de soutien niv. 4."
         },
         {
-          "text": "(Opt) Primal Arena: Blind Beast Greater Blank Rune",
+          "text": "(Optional) Defeat Blind Beast in the Primal Arena — Greater Blank Rune.",
           "kind": "optional",
-          "fr": "(Facultatif) Primal Arena: Blind Beast Greater Blank Rune"
+          "fr": "(Facultatif) Vaincre Blind Beast dans la Primal Arena — grande rune vierge."
         },
         {
           "text": "Enter Volcanic Warrens",
@@ -2091,6 +2155,7 @@
         }
       ],
       "label": "Isle of Kin",
+      "expected_level": "Lvl 45",
       "area_names": [
         "Isle of Kin"
       ]
@@ -2099,9 +2164,9 @@
       "act": "4",
       "tasks": [
         {
-          "text": "(Opt) Volcanic Nest: Magma Twins — kill order matters: Lightning first → Ruby Ring · Fire first → Topaz Ring Ruby / Topaz Ring",
+          "text": "(Optional) Defeat the Magma Twins in the Volcanic Nest. Kill the lightning twin first for a Ruby Ring, or the fire twin first for a Topaz Ring.",
           "kind": "optional",
-          "fr": "(Facultatif) Volcanic Nest: Magma Twins — tuer order matters: Lightning first → Ruby Ring · Fire first → Topaz Ring Ruby / Topaz Ring"
+          "fr": "(Facultatif) Vaincre les Magma Twins dans le Volcanic Nest. Tuer celui de foudre en premier pour un anneau de rubis, ou celui de feu pour un anneau de topaze."
         },
         {
           "text": "Kill Krutog, Lord of Kin (The Tyrant Throne)",
@@ -2110,11 +2175,12 @@
         },
         {
           "text": "TP to Kingsmarch",
-          "kind": "normal",
+          "kind": "travel",
           "fr": "Se téléporter vers Kingsmarch"
         }
       ],
       "label": "Volcanic Warrens",
+      "expected_level": "Lvl 45–46",
       "area_names": [
         "Volcanic Warrens"
       ]
@@ -2123,14 +2189,14 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Talk to Matiki at the well (he's at the well, not in town), click well",
+          "text": "Talk to Matiki at the well and use it. Free Matiki from the cage on the islands first if needed.",
           "kind": "normal",
-          "fr": "Parler à Matiki at the well (he's at the well, not en ville), click well"
+          "fr": "Parler à Matiki près du puits et l’utiliser. Si nécessaire, libérer d’abord Matiki de sa cage sur les îles."
         },
         {
-          "text": "(Opt) Chest behind waterfall Spirit Gem 12",
+          "text": "(Optional) Open the chest behind the waterfall — Spirit Gem Lv12.",
           "kind": "optional",
-          "fr": "(Facultatif) Chest behind waterfall gemme d’esprit 12"
+          "fr": "(Facultatif) Ouvrir le coffre derrière la cascade — gemme d’esprit niv. 12."
         },
         {
           "text": "Complete 3 Tests: Fire, Nature, Cold",
@@ -2138,9 +2204,9 @@
           "fr": "Terminer 3 Tests: Fire, Nature, Cold"
         },
         {
-          "text": "Silent Hall altar (Pay Respects), talk to Navali +5% Max Mana",
+          "text": "Use the Silent Hall altar and talk to Navali — +5% Maximum Mana.",
           "kind": "permanent",
-          "fr": "Silent Hall altar (Pay Respects), parler à Navali +5% mana maximal",
+          "fr": "Utiliser l’autel de Silent Hall et parler à Navali — +5 % de mana maximal.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
@@ -2151,6 +2217,7 @@
         }
       ],
       "label": "Eye of Hinekora",
+      "expected_level": "Lvl 46–47",
       "area_names": [
         "Eye of Hinekora"
       ]
@@ -2159,16 +2226,16 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Trial of Ngakanu (3 tests in clover-leaf), loot Tattoos — choose +5% Fire/Cold/Lightning Res (recommended) or +5 Str/Dex/Int",
+          "text": "Complete the Trial of Ngakanu and choose a tattoo: +5% Fire, Cold or Lightning Resistance, or +5 Strength, Dexterity or Intelligence.",
           "kind": "permanent",
-          "fr": "Trial of Ngakanu (3 tests in clover-leaf), récupérer Tattoos — choose +5% Fire/Cold/résistance à la foudre (recommended) or +5 Str/Dex/Int",
+          "fr": "Terminer le Trial of Ngakanu et choisir un tatouage : +5 % de résistance au feu, au froid ou à la foudre, ou +5 Force, Dextérité ou Intelligence.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
           "text": "Fight Yama the White (low life pool — easy stun)",
           "kind": "normal",
-          "fr": "Fight Yama the White (low life pool — easy stun)"
+          "fr": "Vaincre Yama the White ; sa faible vie le rend facile à étourdir."
         },
         {
           "text": "Enter Trial of Ancestors",
@@ -2177,6 +2244,7 @@
         }
       ],
       "label": "Halls of the Dead",
+      "expected_level": "Lvl 47",
       "area_names": [
         "Halls of the Dead"
       ]
@@ -2185,19 +2253,20 @@
       "act": "4",
       "tasks": [
         {
-          "text": "Talk to Navali & Hinekora +2 Skill Points",
+          "text": "Talk to Navali and Hinekora — +2 Skill Points.",
           "kind": "permanent",
-          "fr": "Parler à Navali & Hinekora +2 points de compétence",
+          "fr": "Parler à Navali et Hinekora — +2 points de compétence.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         },
         {
           "text": "TP, sail to Kedge Bay",
-          "kind": "normal",
-          "fr": "TP, sail to Kedge Bay"
+          "kind": "travel",
+          "fr": "Se téléporter puis naviguer vers Kedge Bay."
         }
       ],
       "label": "Trial of the Ancestors",
+      "expected_level": "Lvl 47–48",
       "area_names": [
         "Trial of the Ancestors"
       ]
@@ -2205,11 +2274,6 @@
     {
       "act": "4",
       "tasks": [
-        {
-          "text": "Dead Man's Chest / Smuggler's Stash Torn Map (4 in total)",
-          "kind": "normal",
-          "fr": "Dead Man's Chest / Smuggler's Stash Torn Map (4 in total)"
-        },
         {
           "text": "(Opt) Abandoned Ship (loot)",
           "kind": "optional",
@@ -2223,7 +2287,7 @@
         {
           "text": "(Opt) Doran, the Deft — challenging, highly mobile Rogue Exile near the entrance (loot)",
           "kind": "optional",
-          "fr": "(Facultatif) Doran, the Deft — challenging, highly mobile Rogue Exile near the entrance (récupérer)"
+          "fr": "(Facultatif) Vaincre Doran, the Deft près de l’entrée pour du butin ; cet ennemi est rapide et difficile."
         },
         {
           "text": "Enter Journey's End",
@@ -2232,6 +2296,7 @@
         }
       ],
       "label": "Kedge Bay",
+      "expected_level": "Lvl 47–48",
       "area_names": [
         "Kedge Bay"
       ]
@@ -2255,14 +2320,14 @@
           "fr": "Parler à Freya Hartlin"
         },
         {
-          "text": "Town → Dannig → Verisium Spikes",
-          "kind": "normal",
-          "fr": "Town → Dannig → Verisium Spikes"
+          "text": "TP to town and speak to Dannig for the Verisium Spikes.",
+          "kind": "travel",
+          "fr": "Se téléporter en ville et parler à Dannig pour les Verisium Spikes."
         },
         {
-          "text": "Back to Journey's End → Freya",
-          "kind": "normal",
-          "fr": "Back to Journey's End → Freya"
+          "text": "TP back to Journey's End and speak to Freya.",
+          "kind": "travel",
+          "fr": "Se téléporter à Journey's End et parler à Freya."
         },
         {
           "text": "Totem → kill Omniphobia",
@@ -2270,30 +2335,17 @@
           "fr": "Totem → tuer Omniphobia"
         },
         {
-          "text": "Talk to Tujen in town for reward +2 Skill Points",
-          "kind": "permanent",
-          "fr": "Parler à Tujen en ville for reward +2 points de compétence",
+          "text": "TP to town and talk to Tujen — +2 Skill Points.",
+          "kind": "travel",
+          "fr": "Se téléporter en ville et parler à Tujen — +2 points de compétence.",
           "audit": "review",
           "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
         }
       ],
       "label": "Journey's End",
+      "expected_level": "Lvl 48–49",
       "area_names": [
         "Journey's End"
-      ]
-    },
-    {
-      "act": "4",
-      "tasks": [
-        {
-          "text": "Give 4 maps to Makoru → sail → Dannig → Expedition → Deserted Post → summon Farrow",
-          "kind": "normal",
-          "fr": "Give 4 maps to Makoru → sail → Dannig → Expedition → Deserted Post → summon Farrow"
-        }
-      ],
-      "label": "Plunder's Point",
-      "area_names": [
-        "Plunder's Point"
       ]
     },
     {
@@ -2305,17 +2357,18 @@
           "fr": "Missionari Lorandis → follow → destroy shield"
         },
         {
-          "text": "(Opt) Evening / Morning Bells Evening → 3 Exalted · Morning → 3 Regal",
+          "text": "(Optional) Ring the evening bells for 3 Exalted Orbs or the morning bells for 3 Regal Orbs.",
           "kind": "optional",
-          "fr": "(Facultatif) Evening / Morning Bells Evening → 3 Exalted · Morning → 3 Regal"
+          "fr": "(Facultatif) Sonner les cloches du soir pour 3 orbes exaltés ou celles du matin pour 3 orbes royaux."
         },
         {
-          "text": "Kill Torvian → enter Excavation+TacticLet Torvian throw stones at the 2 priests above to break the fight open.",
+          "text": "Defeat Torvian and enter the Excavation. His thrown stones can break the protection from the two priests above.",
           "kind": "normal",
-          "fr": "Tuer Torvian → entrer dans Excavation+TacticLet Torvian throw stones at the 2 priests above to break the fight open."
+          "fr": "Vaincre Torvian et entrer dans l’Excavation. Ses pierres peuvent briser la protection des deux prêtres au-dessus."
         }
       ],
       "label": "Arastas",
+      "expected_level": "Lvl 49–50",
       "area_names": [
         "Arastas"
       ]
@@ -2331,15 +2384,16 @@
         {
           "text": "(Opt) Excavated Cache at the checkpoint (loot)",
           "kind": "optional",
-          "fr": "(Facultatif) Excavated Cache at the checkpoint (récupérer)"
+          "fr": "(Facultatif) Fouiller l’Excavated Cache près du point de contrôle."
         },
         {
           "text": "TP to Kingsmarch → sail to Ngakanu",
-          "kind": "normal",
-          "fr": "Se téléporter vers Kingsmarch → sail to Ngakanu"
+          "kind": "travel",
+          "fr": "Se téléporter à Kingsmarch puis naviguer vers Ngakanu."
         }
       ],
       "label": "The Excavation",
+      "expected_level": "Lvl 50–51",
       "area_names": [
         "The Excavation"
       ]
@@ -2355,7 +2409,7 @@
         {
           "text": "(Opt) Mad Butcher in the large hut (loot)",
           "kind": "optional",
-          "fr": "(Facultatif) Mad Butcher in the large hut (récupérer)"
+          "fr": "(Facultatif) Vaincre Mad Butcher dans la grande cabane pour du butin."
         },
         {
           "text": "Enter Heart of the Tribe",
@@ -2364,6 +2418,7 @@
         }
       ],
       "label": "Ngakanu",
+      "expected_level": "Lvl 51",
       "area_names": [
         "Ngakanu"
       ]
@@ -2374,7 +2429,7 @@
         {
           "text": "(Opt) Meeting House in the Heart of the Tribe has chests (loot)",
           "kind": "optional",
-          "fr": "(Facultatif) Meeting House in the Heart of the Tribe has chests (récupérer)"
+          "fr": "(Facultatif) Fouiller les coffres de la Meeting House dans Heart of the Tribe."
         },
         {
           "text": "Kill Tavakai (Final Act 4 Boss), talk to him",
@@ -2382,247 +2437,16 @@
           "fr": "Tuer Tavakai (boss final de l’acte 4), parler à him"
         },
         {
-          "text": "Return, talk to Hooded One → unlocks Interludes",
+          "text": "Return and talk to The Hooded One.",
           "kind": "normal",
-          "fr": "Retourner, parler à Hooded One → unlocks Interludes"
+          "fr": "Retourner parler à The Hooded One."
         }
       ],
       "label": "Heart of the Tribe",
+      "expected_level": "Lvl 52",
       "area_names": [
         "Heart of the Tribe"
       ]
-    },
-    {
-      "act": "5",
-      "tasks": [
-        {
-          "text": "Arrive at The Refuge (Ogham) via The Hooded One — talk to The Hooded One",
-          "kind": "normal",
-          "fr": "Arrive at The Refuge (Ogham) via The Hooded One — parler à The Hooded One"
-        },
-        {
-          "text": "Enter Scorched Farmlands (WP). The Blackwood entrance (N) is sealed by Darkness — clear it via Stones of Serle first",
-          "kind": "normal",
-          "fr": "Entrer dans Scorched Farmlands (WP). The Blackwood entrance (N) is sealed by Darkness — clear it via Stones of Serle first"
-        },
-        {
-          "text": "(Opt) boss duo Isolde & Heldra (E)",
-          "kind": "optional",
-          "fr": "(Facultatif) boss duo Isolde & Heldra (E)"
-        },
-        {
-          "text": "Stones of Serle (S) — activate the 6 Runed Megaliths to lift the Darkness curse",
-          "kind": "normal",
-          "fr": "Stones of Serle (S) — activate the 6 Runed Megaliths to lift the Darkness curse"
-        },
-        {
-          "text": "(Opt) Soul of the Ferryman (docks, inside Holten) Greater Runes ~2000g (cheap)",
-          "kind": "optional",
-          "fr": "(Facultatif) Soul of the Ferryman (docks, inside Holten) Greater Runes ~2000g (cheap)"
-        },
-        {
-          "text": "Through Blackwood → reach Holten. Altars of Omen here drop Omens / Dark Omens",
-          "kind": "normal",
-          "fr": "Through Blackwood → reach Holten. Altars of Omen here drop Omens / Dark Omens"
-        },
-        {
-          "text": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)",
-          "kind": "normal",
-          "fr": "In Holten: boss duo Godwin & Sigbert (drops a Blacksmith's Whetstone — currency). Two routes branch here — clear both: Wolvenhold (Oswin) and Holten Estate (story)"
-        },
-        {
-          "text": "Wolvenhold → slay Oswin, the Dread Warden → Warden's Ledger (use for +2 Skill Points); also drops a unique + Vaal Orb +2 Skill Points",
-          "kind": "permanent",
-          "fr": "Wolvenhold → slay Oswin, the Dread Warden → Warden's Ledger (use for +2 points de compétence); also drops a unique + Vaal Orb +2 points de compétence",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "Holten Estate → up two staircases (maze → upper floor) → slay Thane Wulfric & Lady Elswyth (manor courtyard) — 5.1 story bosses",
-          "kind": "normal",
-          "fr": "Holten Estate → up two staircases (maze → upper floor) → slay Thane Wulfric & Lady Elswyth (manor courtyard) — 5.1 story bosses"
-        },
-        {
-          "text": "Complete interlude 5.1, return to town",
-          "kind": "normal",
-          "fr": "Terminer interlude 5.1, revenir to town",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        }
-      ],
-      "label": "Interlude 5.1 — Ogham, The Refuge",
-      "area_names": [
-        "The Refuge"
-      ]
-    },
-    {
-      "act": "5",
-      "tasks": [
-        {
-          "text": "Travel to Khari Crossing via Hooded One",
-          "kind": "normal",
-          "fr": "Aller à Khari Crossing via Hooded One"
-        },
-        {
-          "text": "Slay Akthi & Anundr (Worm + Scorpion, SE) → talk to Risu. Nav: beetle chests / rune drop up the stairs (E); Wayfinder's Seals point W to Pools of Kathal +2 Skill Points",
-          "kind": "permanent",
-          "fr": "Tuer Akthi & Anundr (Worm + Scorpion, SE) → parler à Risu. Nav: beetle chests / rune drop up the stairs (E); Wayfinder's Seals point W to Pools of Kathal +2 points de compétence",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "(Opt) Torbek (Khari Crossing) Discount rare caster weapons",
-          "kind": "optional",
-          "fr": "(Facultatif) Torbek (Khari Crossing) Discount rare caster weapons"
-        },
-        {
-          "text": "Travel to Pools of Kathal (WP) — guaranteed Expedition spawn; entrance to Sel Khari Sanctuary here (needed to progress)",
-          "kind": "normal",
-          "fr": "Aller à Pools of Kathal (WP) — guaranteed Expedition spawn; entrance to Sel Khari Sanctuary here (needed to progress)"
-        },
-        {
-          "text": "Enter Sel Khari Sanctuary → take the waypoint",
-          "kind": "normal",
-          "fr": "Entrer dans Sel Khari Sanctuary → take the waypoint"
-        },
-        {
-          "text": "(Opt) Two Wishes — place Yoon's Barya & Rangeen's Barya on their pedestals for 2 rare jewelry picks (each: ring/amulet/jewel; 2nd wish excludes the 1st category) 2× Rare Ring/Amulet/Jewel",
-          "kind": "optional",
-          "fr": "(Facultatif) Two Wishes — place Yoon's Barya & Rangeen's Barya on their pedestals for 2 rare jewelry picks (each: ring/amulet/jewel; 2nd wish excludes the 1st category) 2× Rare Ring/Amulet/Jewel"
-        },
-        {
-          "text": "End of Sel Khari Sanctuary → slay Elzarah, the Cobra Lord → Asala & Jado appear; then back to Khari Bazaar / further into Khari Crossing",
-          "kind": "normal",
-          "fr": "End of Sel Khari Sanctuary → slay Elzarah, the Cobra Lord → Asala & Jado appear; then back to Khari Bazaar / further into Khari Crossing"
-        },
-        {
-          "text": "Activate Molten One's Gift — enter the Skullmaw Stairway in the Molten Shrine (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged +5% Maximum Life",
-          "kind": "permanent",
-          "fr": "Activer Molten One's Gift — entrer dans the Skullmaw Stairway in the Molten Shrine (NE; Galai Gate is the northern landmark); find seals, reset instance if bugged +5% vie maximale",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "Enter Qimah → use Orbala's Pillar — pick 1 of 7 Boons (swap anytime) Permanent Boon",
-          "kind": "normal",
-          "fr": "Entrer dans Qimah → use Orbala's Pillar — pick 1 of 7 Boons (swap anytime) Permanent Boon"
-        },
-        {
-          "text": "Summon Jado to open the entrance to Qimah Reservoir (if Jado is absent, finish the Sel Khari Sanctuary quest first)",
-          "kind": "normal",
-          "fr": "Invoquer Jado to open the entrance to Qimah Reservoir (if Jado is absent, finish the Sel Khari Sanctuary quest first)"
-        },
-        {
-          "text": "(Opt) Qimah Reservoir — 2× Sacred Wells (loot Vials of Sacred Water, use in wells) Currency (Regal/Exalt/Alchemy)",
-          "kind": "optional",
-          "fr": "(Facultatif) Qimah Reservoir — 2× Sacred Wells (récupérer Vials of Sacred Water, use in wells) Currency (Regal/Exalt/Alchemy)"
-        },
-        {
-          "text": "(Opt) rare Bloodbilge (Qimah Reservoir) — click the giant vase to spawn it; safe to skip Exalt + Vaal Orb + Skill Gem",
-          "kind": "optional",
-          "fr": "(Facultatif) rare Bloodbilge (Qimah Reservoir) — click the giant vase to spawn it; safe to skip Exalt + Vaal Orb + gemme de compétence"
-        },
-        {
-          "text": "Slay final boss Azmadi, the Faridun Prince (≈70% HP: Zarokh appears and stops time) → interact with the Grand Barya → Jado / Asala",
-          "kind": "normal",
-          "fr": "Tuer final boss Azmadi, the Faridun Prince (≈70% HP: Zarokh appears and stops time) → interact with the Grand Barya → Jado / Asala"
-        },
-        {
-          "text": "Complete interlude 5.2, return to town",
-          "kind": "normal",
-          "fr": "Terminer interlude 5.2, revenir to town",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        }
-      ],
-      "label": "Interlude 5.2 — Khari Bazaar",
-      "area_names": [
-        "Khari Bazaar"
-      ]
-    },
-    {
-      "act": "5",
-      "tasks": [
-        {
-          "text": "Travel to Mount Kriar via Hooded One → enter Ashen Forest through The Glade (no waypoint in Ashen Forest)",
-          "kind": "normal",
-          "fr": "Aller à Mount Kriar via Hooded One → entrer dans Ashen Forest through The Glade (no waypoint in Ashen Forest)"
-        },
-        {
-          "text": "Find the Ancient Monument in Ashen Forest (a Vaal Beacon is also here — skippable: Vaal Chest or quadrilla encounter) Skill Gem (level scales with interlude order)",
-          "kind": "gem",
-          "fr": "Trouver the Ancient Monument in Ashen Forest (a Vaal Beacon is also here — skippable: Vaal Chest or quadrilla encounter) gemme de compétence (level scales with interlude order)"
-        },
-        {
-          "text": "Travel to Kriar Village (roving wisps — 2 to follow — show the way; Abyss + Vaal Beacon present) → slay Lythara, the Wayward Spear +40 Spirit Spirit Gem (order-dependent) + Gemcrust Skull",
-          "kind": "permanent",
-          "fr": "Aller à Kriar Village (roving wisps — 2 to follow — show the way; Abyss + Vaal Beacon present) → slay Lythara, the Wayward Spear +40 Spirit gemme d’esprit (order-dependent) + Gemcrust Skull",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "Travel to Glacial Tarn (guaranteed Expedition + Vaal Beacon) → enter Howling Caves (Vaal Beacon) → slay The Abominable Yeti → loot Icy Tusks",
-          "kind": "normal",
-          "fr": "Aller à Glacial Tarn (guaranteed Expedition + Vaal Beacon) → entrer dans Howling Caves (Vaal Beacon) → slay The Abominable Yeti → récupérer Icy Tusks"
-        },
-        {
-          "text": "Return Icy Tusks to Hilda → Book of Specialization +2 Skill Points",
-          "kind": "permanent",
-          "fr": "Retourner Icy Tusks to Hilda → Book of Specialization +2 points de compétence",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "Back to Glacial Tarn → slay Rakkar, the Frozen Talon (NW) to reveal the passage to Kriar Peaks",
-          "kind": "normal",
-          "fr": "Back to Glacial Tarn → slay Rakkar, the Frozen Talon (NW) to reveal the passage to Kriar Peaks"
-        },
-        {
-          "text": "Kriar Peaks (Vaal Beacon) → find Elder Maddox (10–11 o'clock; watch for blue spirit owls) Free Unique Item",
-          "kind": "permanent",
-          "fr": "Kriar Peaks (Vaal Beacon) → find Elder Maddox (10–11 o'clock; watch for blue spirit owls) Free Unique Item",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        },
-        {
-          "text": "Travel to Etched Ravine (far end; Vaal Beacon) → slay Stormgore, the Guardian (lightning + reanimating robots) → unlocks The Cuachic Vault",
-          "kind": "normal",
-          "fr": "Aller à Etched Ravine (far end; Vaal Beacon) → slay Stormgore, the Guardian (lightning + reanimating robots) → unlocks The Cuachic Vault"
-        },
-        {
-          "text": "Enter The Cuachic Vault — maze halls",
-          "kind": "normal",
-          "fr": "Entrer dans The Cuachic Vault — maze halls"
-        },
-        {
-          "text": "(Opt) Ancient Treasures: open Sealed Vaults at Stone Altars using Small Soul Cores found in the area Currency / loot",
-          "kind": "optional",
-          "fr": "(Facultatif) Ancient Treasures: open Sealed Vaults at Stone Altars using Small Soul Cores found in the area Currency / récupérer"
-        },
-        {
-          "text": "Reach the final boss Zolin & Zelina (\"Blood Priest\" duo) → defeat to advance the Fate of the Vaal storyline",
-          "kind": "normal",
-          "fr": "Reach the final boss Zolin & Zelina (\"Blood Priest\" duo) → defeat to advance the Fate of the Vaal storyline"
-        }
-      ],
-      "label": "Interlude 5.3 — Mount Kriar, The Glade",
-      "area_names": [
-        "The Glade"
-      ]
-    },
-    {
-      "act": "5",
-      "tasks": [
-        {
-          "text": "After all 3 interludes, talk to The Hooded One in Kingsmarch +2 Skill Points",
-          "kind": "permanent",
-          "fr": "After all 3 interludes, parler à The Hooded One in Kingsmarch +2 points de compétence",
-          "audit": "review",
-          "audit_note": "Reward or route claim should be checked in-game; some depend on returning to an NPC or campaign order."
-        }
-      ],
-      "label": "Completion",
-      "area_names": []
     },
     {
       "act": "5",
