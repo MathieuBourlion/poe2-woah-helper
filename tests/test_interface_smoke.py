@@ -13,7 +13,9 @@ with tempfile.TemporaryDirectory() as temporary:
     root = app['root']
     root.update_idletasks()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
-    assert app['actlabel'].cget('textvariable') == str(app['status'])
+    assert app['actlabel'].cget('text') == 'Act 1'
+    assert app['area_source'].cget('text') == 'Manual'
+    assert all(app[name].winfo_manager() == 'pack' for name in ('lock_button', 'settings_button', 'close_button'))
     assert app['combo'].get().startswith('A1 · ')
     assert 'Lvl 1' in app['combo'].get()
     assert app['tasks'].winfo_children()
@@ -21,7 +23,9 @@ with tempfile.TemporaryDirectory() as temporary:
         app['move'](next(i for i, area in enumerate(app['GUIDE']) if any(t['kind'] == kind for t in area['tasks'])))
         task_index = next(j for j, task in enumerate(app['GUIDE'][app['idx'].get()]['tasks']) if task['kind'] == kind)
         row = app['tasks'].winfo_children()[task_index]
-        assert row.winfo_children()[0].cget('bg') == app['TASK_KINDS'][kind][1]
+        type_label = row.winfo_children()[0] if kind == 'cue' else row.label.master.winfo_children()[1]
+        assert type_label.cget('fg') == app['TASK_KINDS'][kind][1]
+        assert type_label.cget('bg') == row.cget('bg')
     app['move'](0)
     app['checks']['0:0'] = True
     app['render']()
@@ -51,7 +55,7 @@ with tempfile.TemporaryDirectory() as temporary:
         assert root.clipboard_get() == pattern
 
     app['fit']()
-    root.update_idletasks()
+    root.update()
     assert regex_button.winfo_rooty() + regex_button.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     app['toggle_tool']('regex')
@@ -63,13 +67,15 @@ with tempfile.TemporaryDirectory() as temporary:
     app['fit_enabled'].set(True)
     app['auto_size']()
     assert not app['manual'].get()
-    app['locked'].set(True)
-    app['update_lock_controls']()
+    app['lock_button'].event_generate('<Button-1>', x=14, y=14)
+    assert app['locked'].get()
     assert app['lock_status'].winfo_manager() == 'pack'
     assert app['lock_status'].cget('text').strip() == 'LOCKED'
-    app['locked'].set(False)
-    app['update_lock_controls']()
+    assert not app['grip'].winfo_manager()
+    app['lock_button'].event_generate('<Button-1>', x=14, y=14)
+    assert not app['locked'].get()
     assert not app['lock_status'].winfo_manager()
+    assert app['grip'].winfo_manager() == 'place'
     app['resize_start'](SimpleNamespace(x_root=100, y_root=100))
     app['resize_move'](SimpleNamespace(x_root=120, y_root=120))
     assert app['manual'].get() and not app['fit_enabled'].get()
@@ -92,8 +98,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
     app['options'].geometry('440x300')
-    app['options'].deiconify()
+    app['settings_button'].event_generate('<Button-1>', x=14, y=14)
     app['options'].update()
+    assert app['options'].state() == 'normal'
     assert app['settings_canvas'].cget('scrollregion')
     app['settings_canvas'].yview_moveto(1)
     app['scroll_wheel'](SimpleNamespace(widget=app['settings_canvas'], delta=120000))
@@ -109,10 +116,20 @@ with tempfile.TemporaryDirectory() as temporary:
     game_log.write_text('You have entered Clearfell.\n', encoding='utf-8')
     app['poll']()
     assert app['status'].get() == 'Detected area: Clearfell'
+    assert app['area_source'].cget('text') == 'Detected'
+    app['previous'].invoke()
+    assert app['area_source'].cget('text') == 'Manual'
     app['language'].set('fr')
     app['switch_language']()
     assert app['status'].get() == 'Zone détectée : Clearfell'
+    assert app['area_source'].cget('text') == 'Manuel'
     app['save']()
     assert (Path(temporary) / 'PoE2Assistant' / 'progress_v24.json').is_file()
-    root.destroy()
+    app['close_button'].event_generate('<Button-1>', x=14, y=14)
+    try:
+        root.winfo_exists()
+    except tk.TclError:
+        pass
+    else:
+        raise AssertionError('Close button did not close the overlay')
 print('Interface smoke check passed')

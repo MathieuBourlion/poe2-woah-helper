@@ -32,14 +32,16 @@ style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background=
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
+style.configure('Area.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
+style.map('Area.TCombobox',fieldbackground=[('readonly','#211c18')],bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
 TASK_KINDS={
- 'normal':('Main objective','#dfbf8c','#493821'),
- 'optional':('Optional','#a8c5dc','#283b4a'),
- 'permanent':('Permanent reward','#a8d6a3','#294330'),
- 'gem':('Gem reward','#cbb7e8','#403259'),
- 'cue':('Navigation cue','#e3c17d','#514024'),
- 'travel':('Travel / portal','#f0a3a3','#542f36'),
- 'first_character':('1st character','#f5d58b','#5b4722'),
+ 'normal':('Main objective','#dfbf8c'),
+ 'optional':('Optional','#a8c5dc'),
+ 'permanent':('Permanent reward','#a8d6a3'),
+ 'gem':('Gem reward','#cbb7e8'),
+ 'cue':('Navigation cue','#e3c17d'),
+ 'travel':('Travel / portal','#f0a3a3'),
+ 'first_character':('1st character','#f5d58b'),
 }
 app_body=ttk.Frame(root); app_body.pack(fill='both',expand=True)
 f=ttk.Frame(app_body,padding=10); f.pack(side='left',fill='both',expand=True)
@@ -76,6 +78,8 @@ UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 UI.update({'Item with Life':'Objet avec de la vie','Item with Spirit':'Objet avec de l’esprit'})
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time':'Afficher un seul objectif non coché à la fois','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
+UI.update({'Act':'Acte','Detected':'Détecté','Manual':'Manuel','‹ Previous':'‹ Précédent','Endgame':'Fin de campagne'})
+area_detected=False
 def tr(t):return UI.get(t,t) if language.get()=='fr' else t
 status.set(tr(status.get()))
 def switch_language(event=None):
@@ -92,7 +96,12 @@ def save():
  try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
- i=idx.get(); combo.current(i); combo.selection_clear(); nxt.config(text=tr('Next: ')+(D[i][2] or 'Clearfell Encampment')); [w.destroy() for w in tasks.winfo_children()]
+ i=idx.get(); combo.current(i); combo.selection_clear()
+ actlabel.configure(text=tr('Act')+' '+ACT[i])
+ area_source.configure(text=tr('Detected' if area_detected and auto.get() else 'Manual'))
+ previous.configure(text=tr('‹ Previous'),state='normal' if i else 'disabled')
+ nxt.configure(text=(D[i][2] if i+1<len(D) else tr('Endgame'))+' ›',state='normal' if i+1<len(D) else 'disabled')
+ for widget in tasks.winfo_children():widget.destroy()
  visible=[j for j,task in enumerate(GUIDE[i]['tasks']) if task['kind']!='cue' and not (fast.get() and task['kind']=='optional')]
  if mini_mode.get():
   mini_area.set(D[i][0])
@@ -108,32 +117,33 @@ def render():
   kind=GUIDE[i]['tasks'][j]['kind']
   if fast.get() and kind=='optional':continue
   is_navigation_cue=kind=='cue'; k=f'{i}:{j}'; v=tk.BooleanVar(value=checks.get(k,False)); color='#a99c8e' if v.get() else '#f2e9db'
-  kind_text,kind_color,kind_background=TASK_KINDS[kind]
-  row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x');accent=tk.Frame(row,bg=kind_color,width=3);accent.pack(side='left',fill='y',padx=(0,7));accent.pack_propagate(False);line=tk.Frame(row,bg='#211c18');line.pack(side='left',fill='x',expand=True)
+  kind_text,kind_color=TASK_KINDS[kind]
+  row=tk.Frame(tasks,bg='#211c18');row.pack(fill='x')
   if is_navigation_cue:
-   tk.Label(line,text='↳',bg='#211c18',fg=kind_color,font=('Segoe UI',font_size.get(),'bold'),width=2,anchor='w').pack(side='left',anchor='n',pady=6)
+   tk.Label(row,text='↳',bg='#211c18',fg=kind_color,font=('Segoe UI',font_size.get(),'bold'),width=2,anchor='w').pack(side='left',anchor='n',pady=6)
   else:
-   c=tk.Checkbutton(line,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
-  content=tk.Frame(line,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
+   c=tk.Checkbutton(row,variable=v,command=lambda k=k,v=v:mark(k,v),bg='#211c18',activebackground='#211c18',selectcolor='#765332',fg='#f2e9db',activeforeground='#f2e9db',highlightthickness=0,bd=0);c.var=v;c.pack(side='left',anchor='n',pady=7)
+  content=tk.Frame(row,bg='#211c18');content.pack(side='left',fill='x',expand=True,pady=6)
   label_text=GUIDE[i]['tasks'][j].get('fr',t) if language.get()=='fr' else t
   if GUIDE[i]['tasks'][j].get('audit')=='review':label_text='⚠ '+label_text
-  label_font=('Segoe UI',font_size.get(),'italic') if is_navigation_cue else ('Segoe UI',font_size.get(),'overstrike' if v.get() else 'bold')
+  label_font=('Segoe UI',font_size.get(),'italic') if is_navigation_cue else ('Segoe UI',font_size.get(),'overstrike' if v.get() else 'normal')
   label=tk.Label(content,text=label_text,bg='#211c18',fg=kind_color if is_navigation_cue else color,font=label_font,wraplength=max(80,canvas.winfo_width()-38) if canvas.winfo_width()>1 else 290,justify='left',anchor='w',padx=0,pady=0);label.pack(fill='x');row.label=label
   if not is_navigation_cue:
-   detail=tk.Label(content,text=tr(kind_text),bg=kind_background,fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=6,pady=1);detail.pack(anchor='w',pady=(3,0));detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+   detail=tk.Label(content,text=tr(kind_text),bg='#211c18',fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=0,pady=0);detail.pack(anchor='w');detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
    label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
-  if not mini_mode.get():ttk.Separator(row,orient='horizontal').pack(fill='x')
  done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit();root.after_idle(update_task_scrollbar)
 def mark(k,v):checks[k]=v.get();render()
-def move(i):
- global frontier
+def move(i, detected=False):
+ global frontier,area_detected
+ area_detected=detected
  idx.set(max(0,min(i,len(D)-1)));frontier=max(frontier,idx.get());render()
 def keyboard_move(delta):
  move(idx.get()+delta)
  return 'break'
 def reset_campaign():
- global frontier,pos,carry
+ global frontier,pos,carry,area_detected
  if not messagebox.askyesno(tr('Reset campaign'),tr('Clear all checked objectives and restart at Riverbank? Settings will be kept.'),parent=options):return
+ area_detected=False
  checks.clear();frontier=0;idx.set(0);carry=b''
  try:pos=Path(log).stat().st_size if log else 0
  except OSError:pos=0
@@ -179,7 +189,7 @@ def poll():
     matches=[i for i,row in enumerate(GUIDE) if any(normalize(alias)==normalize(found) for alias in row.get('area_names',[row.get('zone','')]) if alias)];status.set(tr('Detected area: ')+found)
     if matches and auto.get():
      target=pick_area(matches,idx.get(),frontier,backward.get(),normalize(found))
-     if target is not None and target!=idx.get():move(target)
+     if target is not None and (target!=idx.get() or not area_detected):move(target,detected=True)
    elif status.get() in (tr('Select Client.txt to enable detection'),tr('Waiting for Client.txt — launch the game once'),tr('Cannot access log — check path')):status.set(tr('Log connected — waiting for area'))
   except FileNotFoundError:status.set(tr('Waiting for Client.txt — launch the game once'))
   except OSError:status.set(tr('Cannot access log — check path'))
@@ -223,7 +233,7 @@ def resized(e):
  for w in tasks.winfo_children():
   width=max(80,e.width-38)
   if int(w.label.cget("wraplength"))!=width:w.label.configure(wraplength=width)
- nxt.configure(wraplength=max(200,e.width))
+ nxt.configure(wraplength=max(80,e.width-110))
  root.after_idle(update_task_scrollbar)
 canvas.bind('<Configure>',resized)
 def update_lock_controls():
@@ -234,7 +244,8 @@ def update_lock_controls():
   lock_status.pack(side='right',padx=(0,6))
  else:lock_status.pack_forget()
  if mini_mode.get():lock_status.pack_forget()
- grip.configure(fg='#806b4d' if is_locked else '#e5c28d',cursor='arrow' if is_locked else ('size_nw_se' if os.name=='nt' else 'bottom_right_corner'))
+ if is_locked or mini_mode.get():grip.place_forget()
+ else:grip.place(relx=1,rely=1,anchor='se')
 def toggle_lock():
  locked.set(not locked.get())
  update_lock_controls()
@@ -320,24 +331,29 @@ def icon_button(parent,icon,command):
  redraw()
  return canvas
 header=ttk.Frame(f);header.pack(fill='x')
-close_button=icon_button(header,'close',root.destroy);close_button.pack(side='right')
+close_button=icon_button(header,'close',lambda:close_overlay());close_button.pack(side='right')
 settings_button=icon_button(header,'settings',toggle_options);settings_button.pack(side='right',padx=2)
 lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='right',padx=(0,2))
 lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
-actlabel=ttk.Label(header,textvariable=status,style='Heading.TLabel',anchor='w');actlabel.pack(side='left',fill='x',expand=True)
+actlabel=ttk.Label(header,style='Muted.TLabel',anchor='w');actlabel.pack(side='left',fill='x',expand=True)
 for w in (header,actlabel):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
-ttk.Separator(f,orient='horizontal').pack(fill='x',pady=(3,5))
 area_selector=ttk.Frame(f);area_selector.pack(fill='x',pady=(0,8))
-combo=ttk.Combobox(area_selector,state='readonly',font=('Georgia',11,'bold'),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
+area_source=ttk.Label(area_selector,style='Muted.TLabel');area_source.pack(side='right',padx=(8,0))
+combo=ttk.Combobox(area_selector,state='readonly',style='Area.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
-objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right');objective_separator=ttk.Separator(f,orient='horizontal');objective_separator.pack(fill='x',pady=(3,0))
-footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6));nxt=ttk.Label(footer,foreground='#dfbf8c',wraplength=360,font=('Segoe UI',10,'bold'));nxt.pack(anchor='w',pady=(2,5));bar=ttk.Frame(footer);bar.pack(fill='x');ttk.Button(bar,text='‹ Previous',command=lambda:move(idx.get()-1)).pack(side='left',fill='x',expand=True,padx=(0,4));ttk.Button(bar,text='Next ›',style='Primary.TButton',command=lambda:move(idx.get()+1)).pack(side='right',fill='x',expand=True,padx=(4,0))
+objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right')
+footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6))
+ttk.Separator(footer,orient='horizontal').pack(fill='x')
+bar=ttk.Frame(footer);bar.pack(fill='x',pady=(3,0))
+previous=ttk.Button(bar,style='Tool.TButton',command=lambda:move(idx.get()-1));previous.pack(side='left')
+nxt=tk.Button(bar,command=lambda:move(idx.get()+1),bg='#211c18',fg='#dfbf8c',activebackground='#302720',activeforeground='#fff4e5',disabledforeground='#a99c8e',relief='flat',overrelief='flat',bd=0,highlightthickness=1,highlightbackground='#211c18',highlightcolor='#dfbf8c',padx=3,pady=5,justify='right',wraplength=210,cursor='hand2');nxt.pack(side='right')
 section=ttk.Frame(footer);section.pack(fill='x')
 button=ttk.Button(section,text='▸ '+tr('Regex tool'),style='Tool.TButton',command=lambda:toggle_tool('regex'));button.pack(fill='x')
 content=ttk.Frame(section)
 tool_sections={'regex':(button,'Regex tool',content)}
 render_tool_panel()
+close_overlay=root.destroy
 # Windows global hotkey, no keyboard hook or game injection.
 if os.name=='nt':
  from ctypes import wintypes
@@ -349,9 +365,17 @@ if os.name=='nt':
     else:root.withdraw()
    root.after(100,hotkey)
   root.after(100,hotkey)
-  root.protocol('WM_DELETE_WINDOW',lambda:(user32.UnregisterHotKey(None,1),root.destroy()))
+  def close_overlay():
+   user32.UnregisterHotKey(None,1)
+   root.destroy()
+root.protocol('WM_DELETE_WINDOW',close_overlay)
 root.attributes('-alpha',float(state.get('opacity',0.94)))
-grip=tk.Label(root,text='◢',bg='#211c18',fg='#e5c28d',cursor='size_nw_se' if os.name=='nt' else 'bottom_right_corner');grip.place(relx=1,rely=1,anchor='se');grip.bind('<ButtonPress-1>',resize_start);grip.bind('<B1-Motion>',resize_move);grip.bind('<ButtonRelease-1>',lambda e:save())
+grip=tk.Canvas(root,width=18,height=18,bg='#211c18',highlightthickness=0,cursor='size_nw_se' if os.name=='nt' else 'bottom_right_corner')
+for offset in (4,8,12):
+ grip.create_line(16-offset,16,16,16-offset,fill='#9f8a71',tags='marks')
+grip.bind('<Enter>',lambda e:grip.itemconfigure('marks',fill='#dfbf8c'))
+grip.bind('<Leave>',lambda e:grip.itemconfigure('marks',fill='#9f8a71'))
+grip.bind('<ButtonPress-1>',resize_start);grip.bind('<B1-Motion>',resize_move);grip.bind('<ButtonRelease-1>',lambda e:save())
 update_lock_controls()
 for w in (header,actlabel):w.bind('<ButtonRelease-1>',lambda e:save())
 if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_configure(fill='both',expand=True)
@@ -359,7 +383,7 @@ def toggle_mini_mode():
  global full_geometry
  if mini_mode.get():
   full_geometry=root.geometry()
-  for widget in (area_selector,objective_header,objective_separator,footer,lock_button,lock_status):
+  for widget in (area_selector,objective_header,footer,lock_button,lock_status):
    widget.pack_forget()
   actlabel.configure(textvariable=mini_area)
   grip.place_forget()
@@ -368,11 +392,9 @@ def toggle_mini_mode():
  else:
   area_selector.pack(before=taskhost,fill='x',pady=(0,8))
   objective_header.pack(before=taskhost,fill='x')
-  objective_separator.pack(before=taskhost,fill='x',pady=(3,0))
   footer.pack(before=taskhost,side='bottom',fill='x')
   lock_button.pack(before=actlabel,side='right',padx=(0,2))
-  actlabel.configure(textvariable=status)
-  grip.place(relx=1,rely=1,anchor='se')
+  actlabel.configure(textvariable='')
   update_lock_controls()
   root.geometry(full_geometry)
   full_geometry=None
@@ -407,8 +429,6 @@ def reveal_setting_focus(event):
 options.bind_all('<FocusIn>',reveal_setting_focus,add='+')
 localized=[]
 localized.append((objective_title,'OBJECTIVES'))
-for w,original in zip(bar.winfo_children(),('‹ Previous','Next ›')): localized.append((w,original))
-UI.update({'‹ Previous':'‹ Précédent','Next ›':'Suivant ›'})
 def local_label(parent,text,**kw):
  w=ttk.Label(parent,text=tr(text),**kw);localized.append((w,text));return w
 settings_header=ttk.Frame(settings);settings_header.pack(fill='x');local_label(settings_header,'Settings',font=('Georgia',19,'bold')).pack(side='left');done_button=ttk.Button(settings_header,text=tr('Done'),command=options.withdraw);done_button.pack(side='right');localized.append((done_button,'Done'));ttk.Separator(settings,orient='horizontal').pack(fill='x',pady=(10,4))
@@ -431,7 +451,8 @@ langrow=ttk.Frame(settings);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(l
 setting('Mini Mode','Show one unchecked objective at a time',mini_mode,toggle_mini_mode)
 setting('Hide optional objectives','Show only essential objectives',fast,render)
 group('AREA DETECTION')
-setting('Automatic detection','Follow areas from Client.txt',auto,save)
+setting('Automatic detection','Follow areas from Client.txt',auto,render)
+ttk.Label(settings,textvariable=status,style='Muted.TLabel',wraplength=300).pack(anchor='w')
 setting('Prevent backward tracking','Keep your place when revisiting areas',backward,save)
 choose_button=ttk.Button(settings,text=tr('Choose Client.txt…'),command=choose);choose_button.pack(fill='x',pady=4);localized.append((choose_button,'Choose Client.txt…'))
 group('WINDOW')
