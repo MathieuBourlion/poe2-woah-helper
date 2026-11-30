@@ -64,17 +64,15 @@ with tempfile.TemporaryDirectory() as temporary:
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
     assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
-    preset, output, copy_button, _ = regex_content.winfo_children()
-    assert list(preset['values']) == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
-    assert preset.instate(['readonly'])
-    assert preset.cget('style') == app['combo'].cget('style')
-    assert output.get() == r'"\d+% i.+mov"'
-    for index, pattern in enumerate((r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
-        preset.current(index)
-        preset.event_generate('<<ComboboxSelected>>')
-        assert output.get() == pattern
+    *preset_buttons, confirmation = regex_content.winfo_children()
+    assert [button.cget('text') for button in preset_buttons] == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
+    assert confirmation.cget('text') == ''
+    for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
+        assert copy_button.cget('image')
+        assert str(copy_button.cget('compound')) == 'right'
         copy_button.invoke()
         assert root.clipboard_get() == pattern
+        assert confirmation.cget('text') == 'Copied — paste it in the game.'
 
     app['fit']()
     root.update()
@@ -130,9 +128,11 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['tr']('Fit window to content') == 'Adapter la fenêtre au contenu'
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil regex' in regex_button.cget('text')
-    french_preset = regex_content.winfo_children()[0]
-    assert list(french_preset['values']) == ['Bottes avec vitesse de déplacement', 'Objet avec de la vie', 'Objet avec de l’esprit']
-    assert french_preset.current() == 2
+    *french_presets, confirmation = regex_content.winfo_children()
+    assert [button.cget('text') for button in french_presets] == ['Bottes avec vitesse de déplacement', 'Objet avec de la vie', 'Objet avec de l’esprit']
+    french_presets[-1].invoke()
+    assert root.clipboard_get() == '"o sp"'
+    assert confirmation.cget('text') == 'Copiée — colle-la dans le jeu.'
     app['language'].set('en')
     app['switch_language']()
     assert 'Regex tool' in regex_button.cget('text')

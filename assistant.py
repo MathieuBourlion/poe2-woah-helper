@@ -74,9 +74,24 @@ REGEX_PRESETS=(
 mini_mode=tk.BooleanVar(value=False)
 full_geometry=None
 mini_area=tk.StringVar()
-regex_selection=0
-regex_output=tk.StringVar(value=REGEX_PRESETS[regex_selection][1])
 regex_message=tk.StringVar()
+regex_copy_icon=tk.PhotoImage(width=14,height=14)
+for y, pixels in enumerate((
+ '.......######.',
+ '.......#....#.',
+ '.......#....#.',
+ '..########..#.',
+ '..#......#..#.',
+ '..#......#..#.',
+ '..#......####.',
+ '..#......#....',
+ '..#......#....',
+ '..#......#....',
+ '..#......#....',
+ '..########....',
+)):
+ for x, pixel in enumerate(pixels):
+  if pixel=='#':regex_copy_icon.put('#dfbf8c',(x,y))
 def update_task_scrollbar(event=None):
  global task_scroll_visible
  viewport_height=canvas.winfo_height()
@@ -281,24 +296,16 @@ def toggle_options():
   options.deiconify(); options.lift()
  else: options.withdraw()
 
-def select_regex(preset):
- global regex_selection
- regex_selection=preset.current()
- regex_output.set(REGEX_PRESETS[regex_selection][1])
- regex_message.set('')
-def copy_regex():
- root.clipboard_clear();root.clipboard_append(regex_output.get());root.update()
+def copy_regex(pattern):
+ root.clipboard_clear();root.clipboard_append(pattern);root.update()
  regex_message.set(tr('Copied — paste it in the game.'))
 def render_tool_panel():
  if 'tool_sections' not in globals():return
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
- preset=ttk.Combobox(tool_content,state='readonly',style='Overlay.TCombobox',values=[tr(name) for name, pattern in REGEX_PRESETS])
- preset.current(regex_selection)
- preset.pack(fill='x',pady=(0,8))
- preset.bind('<<ComboboxSelected>>',lambda event:select_regex(event.widget))
- output=ttk.Entry(tool_content,textvariable=regex_output,state='readonly',font=('Consolas',10));output.pack(fill='x')
- ttk.Button(tool_content,text=tr('Copy regex'),command=copy_regex).pack(fill='x',pady=(8,0))
+ for name, pattern in REGEX_PRESETS:
+  ttk.Button(tool_content,text=tr(name),image=regex_copy_icon,compound='right',
+   style='Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).pack(fill='x')
  ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,0))
 def toggle_tool(key):
  button,title,content=tool_sections[key]
