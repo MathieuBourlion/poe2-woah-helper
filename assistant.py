@@ -479,9 +479,8 @@ UI.update({
  'Est. Lv {level}':'Niv. estimé {level}', 'Lv {level}':'Niv. {level}',
  '{budget} pts ({earned} level + {points} quest)':
   '{budget} pts ({earned} niv. + {points} quêtes)',
- 'Includes estimated quest points.':'Inclut les points de quête estimés.',
  'Level':'Niveau',
- 'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
+ 'Ascendancy':'Ascendance',
  'No passives listed for this level':'Aucun passif indiqué pour ce niveau',
  'Weapons':'Armes', 'Armour':'Armure', 'Jewellery':'Bijoux', 'Charms & Flasks':'Charmes et fioles',
  'Weapon':'Arme', 'Off-hand':'Main gauche', 'Helmet':'Casque', 'Body':'Torse',
@@ -535,6 +534,7 @@ for label,url in (
  link.pack(anchor='w',pady=2)
  other_tool_links.append((link,label))
 passive_list=None
+passive_summary=None
 build_tabs=None
 
 def build_label(parent,text,style='TLabel'):
@@ -586,23 +586,20 @@ def update_build_passives(*_):
  budget=earned+points
  level_label=tr('Lv {level}' if entered else 'Est. Lv {level}').format(level=level)
  breakdown=tr('{budget} pts ({earned} level + {points} quest)')
- build_label(passive_list,level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points),'Heading.TLabel')
- build_label(passive_list,tr('Includes estimated quest points.'),'Muted.TLabel')
+ passive_summary.configure(text=level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points))
  rows=[]
- entry_phases={}
+ ascendancy_steps=set()
  spent=0
  affordable=0
  for step,name,entry in passive_rows(build_data['passives']):
   low,high=entry['level_interval']
   if not low<=level<=high:continue
   if entry['id'].startswith('Ascendancy'):
-   phase='Ascendancy'
+   ascendancy_steps.add(step)
   else:
    spent+=1
-   phase='Within budget' if spent<=budget else 'Upcoming'
    if spent<=budget:affordable=len(rows)+1
   rows.append((step,name,entry))
-  entry_phases[step]=phase
  if not rows:build_label(passive_list,tr('No passives listed for this level'))
  if not rows:return
  last_affordable_step=rows[affordable-1][0] if affordable else 0
@@ -619,12 +616,10 @@ def update_build_passives(*_):
    parts.append(f'{short} ×{count}' if count>1 else short)
   prefix=', '.join(parts)
   row=ttk.Frame(passive_list);row.pack(fill='x',pady=2)
-  lead_label=ttk.Label(row,text=prefix or f'{step}.')
-  if target:
-   target_label=ttk.Label(row,text=target[1],style='Heading.TLabel')
-  ttk.Label(row,text=tr(entry_phases[step]),style='Muted.TLabel').pack(side='right',padx=(8,0))
-  if prefix or not target:lead_label.pack(side='left',padx=(0,6))
-  if target:target_label.pack(side='left')
+  if target:build_label(row,target[1],'Heading.TLabel')
+  if prefix or not target:build_label(row,prefix or f'{step}.','Muted.TLabel')
+  if step in ascendancy_steps:
+   build_label(row,tr('Ascendancy'),'Muted.TLabel')
 
 def build_page(title):
  page=ttk.Frame(build_tabs)
@@ -637,8 +632,16 @@ def build_page(title):
  view.configure(yscrollcommand=bar.set)
  body=ttk.Frame(view,padding=(4,4))
  item=view.create_window((0,0),window=body,anchor='nw')
- body.bind('<Configure>',lambda event:view.configure(scrollregion=view.bbox(item)))
- view.bind('<Configure>',lambda event:view.itemconfigure(item,width=event.width))
+ def update_scrollregion(event=None):
+  content_height=body.winfo_height()
+  viewport_height=view.winfo_height()
+  view.configure(scrollregion=(0,0,view.winfo_width(),max(content_height,viewport_height)))
+  if content_height<=viewport_height:view.yview_moveto(0)
+ def resize_body(event):
+  view.itemconfigure(item,width=event.width)
+  update_scrollregion()
+ body.bind('<Configure>',update_scrollregion)
+ view.bind('<Configure>',resize_body)
  page.build_scroll=view
  return body
 
@@ -715,7 +718,7 @@ def render_build_gear(gear):
     if priorities:build_label(details,'\n'.join(priorities[:3]),'Muted.TLabel')
 
 def render_build():
- global build_tabs,passive_list
+ global build_tabs,passive_list,passive_summary
  selected=build_tabs.index('current') if build_tabs is not None else 0
  for widget in build_content.winfo_children():widget.destroy()
  passive_list=None
@@ -740,7 +743,17 @@ def render_build():
   supports=skill.get('support_skills',[])
   for support in supports:build_label(details,gem_name(support['id'])+level_range(support))
   if not supports:build_label(details,tr('No support gems listed'),'Muted.TLabel')
- level_row=ttk.Frame(passives);level_row.pack(fill='x')
+ header=ttk.Frame(passives);header.pack(fill='x')
+ level_row=ttk.Frame(passives)
+ def toggle_level_controls():
+  if level_row.winfo_manager():
+   level_row.pack_forget()
+  else:
+   level_row.pack(fill='x',before=passive_list,pady=(2,4))
+   level_entry.focus_set()
+ ttk.Button(header,text='⋯',width=3,style='Regex.Tool.TButton',
+  command=toggle_level_controls).pack(side='right')
+ passive_summary=build_label(header,'','Heading.TLabel')
  ttk.Label(level_row,text=tr('Level')).pack(side='left')
  level_entry=tk.Entry(level_row,width=4,textvariable=build_level,justify='center',
   bg='#302720',fg='#f2e9db',insertbackground='#dfbf8c',selectbackground='#66513a',
@@ -748,7 +761,7 @@ def render_build():
   validate='key',validatecommand=(level_row.register(
    lambda value:not value or (len(value)<=3 and value.isascii() and value.isdecimal())), '%P'))
  level_entry.pack(side='left',padx=(6,3))
- ttk.Button(level_row,text=tr('Area estimate'),style='Tool.TButton',
+ ttk.Button(level_row,text=tr('Area estimate'),style='Regex.Tool.TButton',
   command=lambda:build_level.set('')).pack(side='left',padx=4)
  passive_list=ttk.Frame(passives);passive_list.pack(fill='x')
  update_build_passives()
