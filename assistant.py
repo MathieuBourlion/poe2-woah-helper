@@ -31,7 +31,11 @@ except tk.TclError:pass
 style=ttk.Style(); style.theme_use('clam'); style.configure('TFrame',background='#211c18'); style.configure('TLabel',background='#211c18',foreground='#f2e9db'); style.configure('TCheckbutton',background='#211c18',foreground='#f2e9db'); style.map('TCheckbutton',background=[('active','#40362c')]); style.configure('TButton',padding=5,background='#302720',foreground='#f2e9db',borderwidth=1); style.map('TButton',background=[('active','#59412c')]); style.configure('TCombobox',fieldbackground='#302720',background='#302720',foreground='#f2e9db',arrowcolor='#dfbf8c',selectbackground='#302720',selectforeground='#f2e9db'); style.map('TCombobox',fieldbackground=[('readonly','#302720')],foreground=[('readonly','#f2e9db')]); root.option_add('*TCombobox*Listbox.background','#302720'); root.option_add('*TCombobox*Listbox.foreground','#f2e9db'); root.option_add('*TCombobox*selectBackground','#302720'); root.option_add('*TCombobox*selectForeground','#f2e9db')
 style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padding=(10,6));style.map('Primary.TButton',background=[('active','#966b42')]);style.configure('TSeparator',background='#66513a');style.configure('Heading.TLabel',foreground='#dfbf8c',font=('Segoe UI',9,'bold'));style.configure('Muted.TLabel',foreground='#c0b1a0',font=('Segoe UI',9))
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
-style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
+style.configure('Horizontal.TScale',background='#806e58',troughcolor='#302720',
+ bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0,sliderlength=20)
+style.map('Horizontal.TScale',background=[('pressed','#a68e71'),('active','#a68e71')],
+ lightcolor=[('pressed','#a68e71'),('active','#a68e71')],
+ darkcolor=[('pressed','#a68e71'),('active','#a68e71')])
 style.configure('Overlay.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
 style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],
  background=[('pressed','#302720'),('active','#302720')],
