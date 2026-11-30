@@ -599,12 +599,14 @@ def update_build_passives(*_):
   entry_phases[step]=phase
  if not rows:build_label(passive_list,tr('No passives listed for this level'))
  if not rows:return
- cutoff=rows[max(0,affordable-2)][0]
+ last_affordable_step=rows[affordable-1][0] if affordable else 0
  groups=passive_groups(rows)
- start=next(i for i,(travel,target) in enumerate(groups) if (target or travel[-1])[0]>=cutoff)
- for travel,target in groups[min(start,max(0,len(groups)-3)):][:3]:
+ upcoming=next((i for i,(travel,target) in enumerate(groups)
+                if (target or travel[-1])[0]>last_affordable_step),len(groups))
+ previous=next((i for i in range(upcoming-1,-1,-1) if groups[i][1]),upcoming)
+ for travel,target in groups[previous:upcoming+2]:
   step=(target or travel[-1])[0]
-  lead=Counter(name for number,name in travel if number>=cutoff or step<cutoff)
+  lead=Counter(name for number,name in travel if number>last_affordable_step or step<=last_affordable_step)
   parts=[]
   for name,count in lead.items():
    short=name.replace('Area of Effect','AoE').replace('Damage','Dmg')
@@ -800,7 +802,7 @@ def toggle_mini_mode():
  render()
 
 options=tk.Toplevel(root)
-options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'{round(440*display_scale)}x{min(round(780*display_scale),root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
+options.withdraw(); options.title('Settings / Paramètres'); options.configure(bg='#211c18'); options.attributes('-topmost',True); options.geometry(f'{min(round(780*display_scale),root.winfo_screenwidth()-40)}x{min(round(570*display_scale),root.winfo_screenheight()-100)}'); options.minsize(340,260); options.protocol('WM_DELETE_WINDOW',options.withdraw)
 settings_canvas=tk.Canvas(options,bg='#211c18',highlightthickness=0);settings_scroll=ttk.Scrollbar(options,orient='vertical',command=settings_canvas.yview);settings_canvas.configure(yscrollcommand=settings_scroll.set);settings_scroll.pack(side='right',fill='y');settings_canvas.pack(side='left',fill='both',expand=True)
 settings=ttk.Frame(settings_canvas,padding=18);settings_window=settings_canvas.create_window((0,0),window= settings,anchor='nw')
 def clamp_settings_scroll():
@@ -816,7 +818,7 @@ def clamp_settings_scroll():
 def update_settings_scrollregion(event=None):
  settings_canvas.configure(scrollregion=settings_canvas.bbox('all'))
  clamp_settings_scroll()
-settings.bind('<Configure>',update_settings_scrollregion);settings_canvas.bind('<Configure>',lambda e:settings_canvas.itemconfigure(settings_window,width=e.width))
+settings.bind('<Configure>',update_settings_scrollregion)
 def reveal_setting_focus(event):
  widget=event.widget
  if widget.winfo_toplevel()!=options:return
@@ -829,7 +831,19 @@ localized.append((objective_title,'OBJECTIVES'))
 def local_label(parent,text,**kw):
  w=ttk.Label(parent,text=tr(text),**kw);localized.append((w,text));return w
 settings_header=ttk.Frame(settings);settings_header.pack(fill='x');local_label(settings_header,'Settings',font=('Georgia',19,'bold')).pack(side='left');done_button=ttk.Button(settings_header,text=tr('Done'),command=options.withdraw);done_button.pack(side='right');localized.append((done_button,'Done'));ttk.Separator(settings,orient='horizontal').pack(fill='x',pady=(10,4))
-def group(text):local_label(settings,text,style='Heading.TLabel').pack(anchor='w',pady=(14,5))
+settings_columns=ttk.Frame(settings);settings_columns.pack(fill='x')
+settings_left=ttk.Frame(settings_columns);settings_right=ttk.Frame(settings_columns)
+settings_columns.columnconfigure((0,1),weight=1,uniform='settings')
+def resize_settings(event):
+ settings_canvas.itemconfigure(settings_window,width=event.width)
+ if event.width>=36+20+2*max(settings_left.winfo_reqwidth(),settings_right.winfo_reqwidth()):
+  settings_left.grid(row=0,column=0,columnspan=1,sticky='new',padx=(0,10))
+  settings_right.grid(row=0,column=1,columnspan=1,sticky='new',padx=(10,0))
+ else:
+  settings_left.grid(row=0,column=0,columnspan=2,sticky='new',padx=0)
+  settings_right.grid(row=1,column=0,columnspan=2,sticky='new',padx=0)
+settings_canvas.bind('<Configure>',resize_settings)
+def group(parent,text):local_label(parent,text,style='Heading.TLabel').pack(anchor='w',pady=(14,5))
 def settings_toggle(parent,variable,command):
  canvas=tk.Canvas(parent,width=18,height=18,bg='#211c18',highlightthickness=0,bd=0,takefocus=1,cursor='hand2')
  def redraw(*_):
@@ -841,38 +855,38 @@ def settings_toggle(parent,variable,command):
  canvas.bind('<Button-1>',invoke);canvas.bind('<Return>',invoke);canvas.bind('<space>',invoke)
  canvas.invoke=invoke;variable.trace_add('write',redraw);redraw()
  return canvas
-def setting(text,description,variable,command):
- row=ttk.Frame(settings);row.pack(fill='x',pady=4);toggle=settings_toggle(row,variable,command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
-group('GUIDE')
-langrow=ttk.Frame(settings);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
-setting('Mini Mode','Show one unchecked objective at a time',mini_mode,toggle_mini_mode)
-setting('Hide optional objectives','Show only essential objectives',fast,render)
-group('AREA DETECTION')
-setting('Automatic detection','Follow areas from Client.txt',auto,render)
-ttk.Label(settings,textvariable=status,style='Muted.TLabel',wraplength=300).pack(anchor='w')
-setting('Prevent backward tracking','Keep your place when revisiting areas',backward,save)
-choose_button=ttk.Button(settings,text=tr('Choose Client.txt…'),command=choose);choose_button.pack(fill='x',pady=4);localized.append((choose_button,'Choose Client.txt…'))
-group('Build file (optional)')
-ttk.Label(settings,textvariable=build_selection,wraplength=300).pack(anchor='w')
-build_picker=ttk.Button(settings,command=lambda:choose_build(options));build_picker.pack(fill='x',pady=4)
+def setting(parent,text,description,variable,command):
+ row=ttk.Frame(parent);row.pack(fill='x',pady=4);toggle=settings_toggle(row,variable,command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
+group(settings_left,'GUIDE')
+langrow=ttk.Frame(settings_left);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
+setting(settings_left,'Mini Mode','Show one unchecked objective at a time',mini_mode,toggle_mini_mode)
+setting(settings_left,'Hide optional objectives','Show only essential objectives',fast,render)
+group(settings_left,'AREA DETECTION')
+setting(settings_left,'Automatic detection','Follow areas from Client.txt',auto,render)
+ttk.Label(settings_left,textvariable=status,style='Muted.TLabel',wraplength=300).pack(anchor='w')
+setting(settings_left,'Prevent backward tracking','Keep your place when revisiting areas',backward,save)
+choose_button=ttk.Button(settings_left,text=tr('Choose Client.txt…'),command=choose);choose_button.pack(fill='x',pady=4);localized.append((choose_button,'Choose Client.txt…'))
+group(settings_left,'Build file (optional)')
+ttk.Label(settings_left,textvariable=build_selection,wraplength=300).pack(anchor='w')
+build_picker=ttk.Button(settings_left,command=lambda:choose_build(options));build_picker.pack(fill='x',pady=4)
 localized.append((build_picker,'Choose .build file…'))
-build_remove=ttk.Button(settings,command=remove_build);build_remove.pack(fill='x',pady=4)
+build_remove=ttk.Button(settings_left,command=remove_build);build_remove.pack(fill='x',pady=4)
 localized.append((build_remove,'Remove build'))
 UI['Show this section in the main window']='Afficher cette section dans la fenêtre principale'
-group('TOOLS')
+group(settings_right,'TOOLS')
 for key,(_,title,_) in tool_sections.items():
- setting(title,'Show this section in the main window',tool_visibility[key],change_tool_visibility)
-group('WINDOW')
-setting('Fit window to content','Automatically adjust height up to the screen limit',fit_enabled,auto_size)
+ setting(settings_right,title,'Show this section in the main window',tool_visibility[key],change_tool_visibility)
+group(settings_right,'WINDOW')
+setting(settings_right,'Fit window to content','Automatically adjust height up to the screen limit',fit_enabled,auto_size)
 
 UI.update({'Reset campaign':'Réinitialiser la campagne','Clear all checked objectives and restart at Riverbank? Settings will be kept.':'Effacer toutes les cases cochées et recommencer à Riverbank ? Les réglages seront conservés.','Campaign reset — waiting for next area':'Campagne réinitialisée — en attente de la prochaine zone'})
-opacity=ttk.Frame(settings);opacity.pack(fill='x',pady=5);ol=ttk.Label(opacity,text=tr('Opacity'));ol.pack(side='left');localized.append((ol,'Opacity'));ttk.Scale(opacity,from_=0.55,to=1.0,value=float(state.get('opacity',0.94)),command=lambda v:(root.attributes('-alpha',float(v)),save())).pack(side='right',fill='x',expand=True)
+opacity=ttk.Frame(settings_right);opacity.pack(fill='x',pady=5);ol=ttk.Label(opacity,text=tr('Opacity'));ol.pack(side='left');localized.append((ol,'Opacity'));ttk.Scale(opacity,from_=0.55,to=1.0,value=float(state.get('opacity',0.94)),command=lambda v:(root.attributes('-alpha',float(v)),save())).pack(side='right',fill='x',expand=True)
 def change_font(delta):
  font_size.set(max(9,min(18,font_size.get()+delta)));render()
-fonts=ttk.Frame(settings);fonts.pack(fill='x',pady=5);fl=ttk.Label(fonts,text=tr('Text size'));fl.pack(side='left');localized.append((fl,'Text size'));ttk.Button(fonts,text='+',width=3,command=lambda:change_font(1)).pack(side='right');ttk.Label(fonts,textvariable=font_size,width=3,anchor='center').pack(side='right');ttk.Button(fonts,text='−',width=3,command=lambda:change_font(-1)).pack(side='right')
-group('CAMPAIGN')
-reset_button=ttk.Button(settings,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
-setup_button=ttk.Button(settings,text=tr('Setup / Welcome'),command=lambda:open_setup());setup_button.pack(fill='x',pady=4);localized.append((setup_button,'Setup / Welcome'))
+fonts=ttk.Frame(settings_right);fonts.pack(fill='x',pady=5);fl=ttk.Label(fonts,text=tr('Text size'));fl.pack(side='left');localized.append((fl,'Text size'));ttk.Button(fonts,text='+',width=3,command=lambda:change_font(1)).pack(side='right');ttk.Label(fonts,textvariable=font_size,width=3,anchor='center').pack(side='right');ttk.Button(fonts,text='−',width=3,command=lambda:change_font(-1)).pack(side='right')
+group(settings_right,'CAMPAIGN')
+reset_button=ttk.Button(settings_right,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
+setup_button=ttk.Button(settings_right,text=tr('Setup / Welcome'),command=lambda:open_setup());setup_button.pack(fill='x',pady=4);localized.append((setup_button,'Setup / Welcome'))
 if GUIDE_META:
  ttk.Label(settings,text=f"Guide {GUIDE_META.get('guide_version','')} · {GUIDE_META.get('game_version','')} · {GUIDE_META.get('reviewed_on','')}",style='Muted.TLabel',wraplength=340).pack(anchor='w',pady=(8,0))
  local_label(settings,'⚠ marks claims needing in-game confirmation.',style='Muted.TLabel',wraplength=340).pack(anchor='w')

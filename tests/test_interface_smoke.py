@@ -120,13 +120,25 @@ with tempfile.TemporaryDirectory() as temporary:
     assert [label.cget('text') for label in gear_details.winfo_children()] == ['Boots', '1. Movement Speed']
     passive_list = globals_['passive_list']
     app['build_level'].set('4')
-    first, second, third = passive_list.winfo_children()[2:]
-    assert [label.cget('text') for label in first.winfo_children()] == [
-        'Spell AoE ×2', 'Reverberation', 'Upcoming'
+    first, second = passive_list.winfo_children()[2:]
+    assert [label.cget('text') for label in first.winfo_children() if label.winfo_manager()] == [
+        'Reverberation', 'Upcoming'
     ]
     assert first.winfo_children()[1].cget('style') == 'Heading.TLabel'
     assert [label.cget('text') for label in second.winfo_children()][:2] == [
         'Plant Skill Dmg ×3', 'Return to Nature'
+    ]
+    app['build_level'].set('6')
+    assert [[label.cget('text') for label in row.winfo_children()]
+            for row in passive_list.winfo_children()[2:]] == [
+        ['passive1, Spell AoE ×2', 'Reverberation', 'Within budget'],
+        ['Plant Skill Dmg ×2', 'Return to Nature', 'Upcoming'],
+        ['Cast Speed', 'Erraticism', 'Upcoming'],
+    ]
+    app['build_level'].set('20')
+    last, = passive_list.winfo_children()[2:]
+    assert [label.cget('text') for label in last.winfo_children()] == [
+        'Cast Speed', 'Erraticism', 'Within budget'
     ]
     app['build_level'].set('10')
     reward_area, reward_task = next(
@@ -259,10 +271,15 @@ with tempfile.TemporaryDirectory() as temporary:
     app['open_setup']()
     assert app['open_setup'].__globals__['setup'].winfo_exists()
     app['open_setup'].__globals__['setup'].destroy()
-    app['options'].geometry('440x300')
     app['settings_button'].event_generate('<Button-1>', x=14, y=14)
     app['options'].update()
     assert app['options'].state() == 'normal'
+    assert app['settings_left'].winfo_y() == app['settings_right'].winfo_y()
+    assert app['settings_left'].winfo_x() < app['settings_right'].winfo_x()
+    app['options'].geometry('440x300')
+    app['options'].update()
+    assert app['settings_left'].winfo_x() == app['settings_right'].winfo_x()
+    assert app['settings_left'].winfo_y() < app['settings_right'].winfo_y()
     assert app['settings_canvas'].cget('scrollregion')
     app['settings_canvas'].yview_moveto(1)
     app['scroll_wheel'](SimpleNamespace(widget=app['settings_canvas'], delta=120000))
