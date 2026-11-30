@@ -15,8 +15,9 @@ with tempfile.TemporaryDirectory() as temporary:
     root = app['root']
     root.update_idletasks()
     regex_button, _, regex_content = app['tool_sections']['regex']
-    assert regex_content.winfo_ismapped()
-    assert regex_button.cget('text').startswith('▾ ')
+    assert not regex_content.winfo_ismapped()
+    assert regex_button.cget('text').startswith('▸ ')
+    regex_button.invoke()
     assert app['objective_title'].cget('text') == 'OBJECTIVES'
     assert not app['actlabel'].cget('text')
     assert app['previous'].cget('state') == 'disabled'
@@ -91,6 +92,14 @@ with tempfile.TemporaryDirectory() as temporary:
     assert json.loads(app['S'].read_text(encoding='utf-8'))['build_path'] == str(build_path)
     tabs = globals_['build_tabs']
     assert [tabs.tab(tab, 'text') for tab in tabs.tabs()] == ['Skills', 'Passives', 'Gear']
+    tab_buttons = build_content.winfo_children()[1].winfo_children()
+    tab_buttons[1].invoke()
+    root.update()
+    assert tabs.select() == tabs.tabs()[1]
+    assert tab_buttons[1].cget('fg') == '#dfbf8c'
+    passive_view = tabs.nametowidget(tabs.tabs()[1]).build_scroll
+    level_row = passive_view.winfo_children()[0].winfo_children()[0]
+    assert level_row.winfo_children()[1].cget('bg') == '#302720'
     skill_view = tabs.nametowidget(tabs.tabs()[0]).build_scroll
     skill_row = skill_view.winfo_children()[0].winfo_children()[0]
     details, skill_button = skill_row.winfo_children()
@@ -113,11 +122,11 @@ with tempfile.TemporaryDirectory() as temporary:
     app['build_level'].set('4')
     first, second, third = passive_list.winfo_children()[2:]
     assert [label.cget('text') for label in first.winfo_children()] == [
-        'Spell Area of Effect ×2', 'Reverberation', 'Upcoming'
+        'Spell AoE ×2', 'Reverberation', 'Upcoming'
     ]
     assert first.winfo_children()[1].cget('style') == 'Heading.TLabel'
     assert [label.cget('text') for label in second.winfo_children()][:2] == [
-        'Plant Skill Damage ×3', 'Return to Nature'
+        'Plant Skill Dmg ×3', 'Return to Nature'
     ]
     app['build_level'].set('10')
     reward_area, reward_task = next(
@@ -126,27 +135,27 @@ with tempfile.TemporaryDirectory() as temporary:
         if '+2 Weapon Set Passive Skill Points' in entry['text']
     )
     app['move'](reward_area - 1)
-    assert '9 points · 9 from levels + 0 from quests' in passive_list.winfo_children()[0].cget('text')
+    assert '9 pts (9 level + 0 quest)' in passive_list.winfo_children()[0].cget('text')
     app['move'](reward_area)
     key = f'{reward_area}:{reward_task}'
     assert not app['checks'].get(key)
-    assert '11 points · 9 from levels + 2 from quests' in passive_list.winfo_children()[0].cget('text')
+    assert '11 pts (9 level + 2 quest)' in passive_list.winfo_children()[0].cget('text')
     app['mark'](key, tk.BooleanVar(value=True))
-    assert '11 points · 9 from levels + 2 from quests' in passive_list.winfo_children()[0].cget('text')
+    assert '11 pts (9 level + 2 quest)' in passive_list.winfo_children()[0].cget('text')
     del app['checks'][key]
     app['build_level'].set('')
     caverns = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == 'Singing Caverns')
     app['move'](caverns, detected=True)
     assert passive_list.winfo_children()[0].cget('text') == (
-        'Estimated level 42 · 47 points · 41 from levels + 6 from quests'
+        'Est. Lv 42 · 47 pts (41 level + 6 quest)'
     )
     prison = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == 'Abandoned Prison')
     app['move'](prison, detected=True)
     baseline = passive_list.winfo_children()[0].cget('text')
-    assert baseline.startswith('Estimated level 44 · 49 points')
+    assert baseline.startswith('Est. Lv 44 · 49 pts')
     journey = next(i for i, zone in enumerate(app['GUIDE']) if zone['label'] == "Journey's End")
     app['move'](journey)
-    assert passive_list.winfo_children()[0].cget('text').startswith('Estimated level 48 · 55 points')
+    assert passive_list.winfo_children()[0].cget('text').startswith('Est. Lv 48 · 55 pts')
     app['move'](caverns)
     assert passive_list.winfo_children()[0].cget('text') == baseline
     app['move'](prison)

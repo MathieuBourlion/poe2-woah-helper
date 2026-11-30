@@ -42,14 +42,8 @@ style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderw
 style.configure('Regex.Tool.TButton',background='#302720',anchor='center',padding=(6,4))
 style.map('Regex.Tool.TButton',background=[('pressed','#514236'),('active','#40362c'),('focus','#40362c')])
 style.configure('Build.TNotebook',background='#211c18',bordercolor='#211c18',
- lightcolor='#211c18',darkcolor='#211c18',borderwidth=0,tabmargins=(0,4,0,4))
-style.configure('Build.TNotebook.Tab',background='#211c18',foreground='#c0b1a0',
- bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',
- padding=(12,5),font=('Segoe UI',9,'bold'),focuscolor='#dfbf8c')
-style.map('Build.TNotebook.Tab',
- background=[('selected','#40362c'),('active','#302720')],
- foreground=[('selected','#dfbf8c'),('active','#f2e9db')],
- bordercolor=[('selected','#66513a')],expand=[('selected',(0,0,0,0))])
+ lightcolor='#211c18',darkcolor='#211c18',borderwidth=0)
+style.layout('Build.TNotebook.Tab',[])
 style.configure('Horizontal.TScale',background='#806e58',troughcolor='#302720',
  bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0,sliderlength=20)
 style.map('Horizontal.TScale',background=[('pressed','#a68e71'),('active','#a68e71')],
@@ -473,11 +467,11 @@ UI.update({
  'Remove build':'Retirer le build', 'Skills':'Compétences', 'Passives':'Passifs',
  'Gear':'Équipement', 'No support gems listed':'Aucune gemme de soutien indiquée',
  'Area estimate':'Estimation par zone', 'Character level':'Niveau du personnage',
- 'Estimated level {level}':'Niveau estimé {level}', 'Level {level}':'Niveau {level}',
- '{budget} points · {earned} from levels + {points} from quests':
-  '{budget} points · {earned} des niveaux + {points} des quêtes',
- 'Assumes quest rewards through this area were collected.':
-  'Suppose que les récompenses de quête ont été obtenues jusqu’à cette zone.',
+ 'Est. Lv {level}':'Niv. estimé {level}', 'Lv {level}':'Niv. {level}',
+ '{budget} pts ({earned} level + {points} quest)':
+  '{budget} pts ({earned} niv. + {points} quêtes)',
+ 'Includes estimated quest points.':'Inclut les points de quête estimés.',
+ 'Level':'Niveau',
  'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
  'No passives listed for this level':'Aucun passif indiqué pour ce niveau',
  'Weapons':'Armes', 'Armour':'Armure', 'Jewellery':'Bijoux', 'Charms & Flasks':'Charmes et fioles',
@@ -524,6 +518,8 @@ build_tabs=None
 def build_label(parent,text,style='TLabel'):
  label=ttk.Label(parent,text=text,style=style,wraplength=270,justify='left')
  label.pack(fill='x',anchor='w',pady=1)
+ label.bind('<Configure>',lambda event:label.configure(wraplength=event.width)
+  if event.width!=int(label.cget('wraplength')) else None)
  return label
 
 def choose_build(parent):
@@ -566,10 +562,10 @@ def update_build_passives(*_):
  points=campaign_points(GUIDE,idx.get())
  earned=level-1
  budget=earned+points
- level_label=tr('Level {level}' if entered else 'Estimated level {level}').format(level=level)
- breakdown=tr('{budget} points · {earned} from levels + {points} from quests')
+ level_label=tr('Lv {level}' if entered else 'Est. Lv {level}').format(level=level)
+ breakdown=tr('{budget} pts ({earned} level + {points} quest)')
  build_label(passive_list,level_label+' · '+breakdown.format(budget=budget,earned=earned,points=points),'Heading.TLabel')
- build_label(passive_list,tr('Assumes quest rewards through this area were collected.'),'Muted.TLabel')
+ build_label(passive_list,tr('Includes estimated quest points.'),'Muted.TLabel')
  rows=[]
  entry_phases={}
  spent=0
@@ -593,12 +589,18 @@ def update_build_passives(*_):
  for travel,target in groups[min(start,max(0,len(groups)-3)):][:3]:
   step=(target or travel[-1])[0]
   lead=Counter(name for number,name in travel if number>=cutoff or step<cutoff)
-  prefix=', '.join(f'{name} ×{count}' if count>1 else name for name,count in lead.items())
+  parts=[]
+  for name,count in lead.items():
+   short=name.replace('Area of Effect','AoE').replace('Damage','Dmg')
+   parts.append(f'{short} ×{count}' if count>1 else short)
+  prefix=', '.join(parts)
   row=ttk.Frame(passive_list);row.pack(fill='x',pady=2)
-  ttk.Label(row,text=prefix or f'{step}.',wraplength=140,justify='left').pack(side='left',anchor='n',padx=(0,6))
+  lead_label=ttk.Label(row,text=prefix or f'{step}.')
   if target:
-   ttk.Label(row,text=target[1],style='Heading.TLabel',wraplength=116,justify='left').pack(side='left',anchor='n')
-  ttk.Label(row,text=tr(entry_phases[step]),style='Muted.TLabel',wraplength=90,justify='right').pack(side='right',anchor='n')
+   target_label=ttk.Label(row,text=target[1],style='Heading.TLabel')
+  ttk.Label(row,text=tr(entry_phases[step]),style='Muted.TLabel').pack(side='right',padx=(8,0))
+  if prefix or not target:lead_label.pack(side='left',padx=(0,6))
+  if target:target_label.pack(side='left')
 
 def build_page(title):
  page=ttk.Frame(build_tabs)
@@ -615,6 +617,22 @@ def build_page(title):
  view.bind('<Configure>',lambda event:view.itemconfigure(item,width=event.width))
  page.build_scroll=view
  return body
+
+def build_tab_bar(bar,notebook):
+ buttons=[]
+ for tab in notebook.tabs():
+  button=tk.Button(bar,text=notebook.tab(tab,'text'),command=lambda tab=tab:notebook.select(tab),
+   bg='#211c18',fg='#c0b1a0',activebackground='#302720',activeforeground='#f2e9db',
+   highlightbackground='#211c18',highlightcolor='#dfbf8c',highlightthickness=1,
+   relief='flat',bd=0,padx=11,pady=4,font=('Segoe UI',9,'bold'),cursor='hand2')
+  button.pack(side='left',padx=(0,2))
+  buttons.append((tab,button))
+ def mark_selected(event=None):
+  for tab,button in buttons:
+   selected=tab==notebook.select()
+   button.configure(bg='#40362c' if selected else '#211c18',fg='#dfbf8c' if selected else '#c0b1a0')
+ notebook.bind('<<NotebookTabChanged>>',mark_selected)
+ mark_selected()
 
 def level_range(entry):
  low,high=entry['level_interval']
@@ -684,12 +702,14 @@ def render_build():
   ttk.Button(build_content,text=tr('Choose .build file…'),command=lambda:choose_build(root)).pack(anchor='w')
   return
  build_label(build_content,build_data['name'],'Heading.TLabel')
+ tabs_bar=ttk.Frame(build_content);tabs_bar.pack(fill='x',pady=(4,4))
  build_tabs=ttk.Notebook(build_content,style='Build.TNotebook')
  build_tabs.pack(fill='x')
  skills=build_page('Skills')
  passives=build_page('Passives')
  gear=build_page('Gear')
  build_tabs.select(selected)
+ build_tab_bar(tabs_bar,build_tabs)
  for skill in build_data['skills']:
   title=gem_name(skill['id'])+level_range(skill)
   details=build_expander(skills,title)
@@ -697,12 +717,15 @@ def render_build():
   for support in supports:build_label(details,gem_name(support['id'])+level_range(support))
   if not supports:build_label(details,tr('No support gems listed'),'Muted.TLabel')
  level_row=ttk.Frame(passives);level_row.pack(fill='x')
- ttk.Label(level_row,text=tr('Character level')).pack(side='left')
- level_entry=ttk.Spinbox(level_row,from_=1,to=100,width=4,textvariable=build_level,
+ ttk.Label(level_row,text=tr('Level')).pack(side='left')
+ level_entry=tk.Entry(level_row,width=4,textvariable=build_level,justify='center',
+  bg='#302720',fg='#f2e9db',insertbackground='#dfbf8c',selectbackground='#66513a',
+  relief='flat',bd=4,highlightthickness=1,highlightbackground='#40362c',highlightcolor='#dfbf8c',
   validate='key',validatecommand=(level_row.register(
    lambda value:not value or (len(value)<=3 and value.isascii() and value.isdecimal())), '%P'))
- level_entry.pack(side='left',padx=4)
- ttk.Button(level_row,text=tr('Area estimate'),command=lambda:build_level.set('')).pack(side='left')
+ level_entry.pack(side='left',padx=(6,3))
+ ttk.Button(level_row,text=tr('Area estimate'),style='Tool.TButton',
+  command=lambda:build_level.set('')).pack(side='left',padx=4)
  passive_list=ttk.Frame(passives);passive_list.pack(fill='x')
  update_build_passives()
  render_build_gear(gear)
