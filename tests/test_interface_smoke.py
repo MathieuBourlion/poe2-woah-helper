@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['style'].lookup('Overlay.TCombobox', 'bordercolor', ('focus', 'readonly')) == '#211c18'
     assert app['previous'].cget('text') == '‹ ' + app['D'][0][0]
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
-    assert list(app['tool_sections']) == ['regex', 'build']
+    assert list(app['tool_sections']) == ['regex', 'build', 'other']
     build_button, _, build_content = app['tool_sections']['build']
     assert not build_content.winfo_manager()
     build_button.invoke()
@@ -127,7 +127,8 @@ with tempfile.TemporaryDirectory() as temporary:
         open_tab.assert_called_once_with('https://poe2.re/vendor')
     assert confirmation.cget('text') == ''
     assert not confirmation.winfo_ismapped()
-    divider = app['footer'].winfo_children()[-2]
+    footer_children = app['footer'].winfo_children()
+    divider = footer_children[footer_children.index(build_button.master) - 1]
     assert divider.winfo_class() == 'TSeparator'
     assert 0 <= divider.winfo_rooty() - (custom_button.winfo_rooty() + custom_button.winfo_height()) <= 8
     for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):

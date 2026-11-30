@@ -470,6 +470,27 @@ build_button=ttk.Button(build_panel,text='▸ '+tr('Build'),style='Tool.TButton'
 build_button.pack(fill='x')
 build_content=ttk.Frame(build_panel)
 tool_sections['build']=(build_button,'Build',build_content)
+UI.update({
+ 'Other tools':'Autres outils',
+ 'Item filter (sync to your account) ↗':'Filtre d’objets (synchroniser avec ton compte) ↗',
+ 'Crafting solver ↗':'Solveur de craft ↗',
+})
+ttk.Separator(footer,orient='horizontal').pack(fill='x')
+other_tools_panel=ttk.Frame(footer);other_tools_panel.pack(fill='x')
+other_tools_button=ttk.Button(other_tools_panel,text='▸ '+tr('Other tools'),style='Tool.TButton',
+ command=lambda:toggle_tool('other'))
+other_tools_button.pack(fill='x')
+other_tools_content=ttk.Frame(other_tools_panel)
+tool_sections['other']=(other_tools_button,'Other tools',other_tools_content)
+other_tool_links=[]
+for label,url in (
+ ('Item filter (sync to your account) ↗','https://poe2filter.com/presets'),
+ ('Crafting solver ↗','https://poecraftingsolver.com/'),
+):
+ link=ttk.Button(other_tools_content,text=tr(label),style='Regex.Tool.TButton',
+  command=lambda url=url:webbrowser.open_new_tab(url))
+ link.pack(anchor='w',pady=2)
+ other_tool_links.append((link,label))
 passive_list=None
 build_tabs=None
 
@@ -691,7 +712,7 @@ def reveal_setting_focus(event):
  if top<0 or bottom>height:
   total=settings.winfo_reqheight();offset=settings_canvas.canvasy(0)+(top if top<0 else bottom-height);settings_canvas.yview_moveto(max(0,offset)/max(1,total))
 options.bind('<FocusIn>',reveal_setting_focus,add='+')
-localized=[]
+localized=other_tool_links.copy()
 localized.append((objective_title,'OBJECTIVES'))
 def local_label(parent,text,**kw):
  w=ttk.Label(parent,text=tr(text),**kw);localized.append((w,text));return w
