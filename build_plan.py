@@ -1,0 +1,65 @@
+"""Read the JSON build plans used by the overlay."""
+import json
+import re
+from pathlib import Path
+
+
+def load_build(path):
+    plan = json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    if not isinstance(plan, dict) or not isinstance(plan.get('name'), str):
+        raise ValueError('Missing build name')
+    for key in ('skills', 'passives', 'inventory_slots'):
+        if not isinstance(plan.get(key), list):
+            raise ValueError(f'Missing {key}')
+    entries = [(entry, 'id') for entry in plan['skills'] + plan['passives']]
+    entries.extend((entry, 'inventory_id') for entry in plan['inventory_slots'])
+    for skill in plan['skills']:
+        if not isinstance(skill, dict) or not isinstance(skill.get('support_skills', []), list):
+            raise ValueError('Invalid skill')
+        entries.extend((entry, 'id') for entry in skill.get('support_skills', []))
+    for entry, id_key in entries:
+        if not isinstance(entry, dict):
+            raise ValueError('Invalid build entry')
+        levels = entry.get('level_interval')
+        if (not isinstance(levels, list) or len(levels) != 2
+                or any(type(level) is not int for level in levels)
+                or not 1 <= levels[0] <= levels[1] <= 100):
+            raise ValueError('Invalid level range')
+        if not isinstance(entry.get(id_key), str) or not entry[id_key]:
+            raise ValueError('Missing entry ID')
+        for field in ('additional_text', 'unique_name'):
+            if field in entry and not isinstance(entry[field], str):
+                raise ValueError(f'Invalid {field}')
+    return plan
+
+
+def build_text(text):
+    return re.sub(r'<[^<>]+>\{|\}', '', text).strip()
+
+
+def gem_name(identifier):
+    name = re.sub(r'^(?:Skill|Support)Gem', '', identifier.rsplit('/', 1)[-1])
+    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', name)
+
+
+def passive_rows(entries):
+    rows = []
+    previous_name = ''
+    for index, entry in enumerate(entries, 1):
+        note = build_text(entry.get('additional_text', ''))
+        step = re.search(r'Allocation Step #(\d+)', note)
+        node_name = previous_name or entry['id']
+        next_node = re.search(r'Next node:\s*([^\r\n]+)', note)
+        previous_name = next_node[1].strip() if next_node else ''
+        rows.append((int(step[1]) if step else index, node_name, entry))
+    return sorted(rows, key=lambda row: row[0])
+
+
+def campaign_points(guide, zone, checks):
+    points = 0
+    for index, area in enumerate(guide[:zone + 1]):
+        for task_index, task in enumerate(area['tasks']):
+            reward = re.search(r'\+(\d+) Weapon Set Passive Skill Points', task['text'])
+            if reward and (index < zone or checks.get(f'{index}:{task_index}')):
+                points += int(reward[1])
+    return points

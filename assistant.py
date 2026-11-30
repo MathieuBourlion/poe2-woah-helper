@@ -3,6 +3,7 @@ from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import json,re,os,math
 import webbrowser
+from build_plan import load_build, build_text, gem_name, passive_rows, campaign_points
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -14,6 +15,11 @@ try: state=json.loads(S.read_text(encoding='utf-8'))
 except Exception:
  try: state={"log":json.loads((P/"progress.json").read_text(encoding="utf-8")).get("log", "")}
  except Exception: state={}
+build_path=state.get('build_path','')
+build_data=None
+if build_path:
+ try:build_data=load_build(build_path)
+ except (OSError, ValueError, TypeError):pass
 DEFAULT_AUTO_DETECTION=True
 DEFAULT_PREVENT_BACKWARD_TRACKING=True
 DEFAULT_FIT_WINDOW_TO_CONTENT=True
@@ -115,6 +121,12 @@ def update_task_scrollbar(event=None):
 tasks.bind('<Configure>',update_task_scrollbar)
 def scroll_wheel(event):
  if isinstance(event.widget,str):return
+ widget=event.widget
+ while widget is not None:
+  if hasattr(widget,'build_scroll'):
+   widget.build_scroll.yview_scroll(-int(event.delta/120),'units')
+   return
+  widget=widget.master
  target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
  if target is canvas and tasks.winfo_reqheight()<=canvas.winfo_height():return
  target.yview_scroll(-int(event.delta/120),'units')
@@ -139,9 +151,9 @@ def switch_language(event=None):
  for w,original in localized:w.configure(text=tr(original))
  for button,title,content in tool_sections.values():
   button.configure(text=('▾ ' if content.winfo_manager() else '▸ ')+tr(title))
- render_tool_panel();render()
+ render_tool_panel();render_build();render()
 def save():
- try:S.write_text(json.dumps({'language':language.get(),'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
+ try:S.write_text(json.dumps({'language':language.get(),'build_path':build_path,'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log))},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
  i=idx.get(); combo.current(i); combo.selection_clear()
@@ -179,6 +191,7 @@ def render():
   if not is_navigation_cue:
    detail=tk.Label(content,text=tr(kind_text),bg='#211c18',fg=kind_color,font=('Segoe UI',max(8,font_size.get()-2),'bold'),anchor='w',padx=0,pady=0);detail.pack(anchor='w');detail.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
    label.bind('<Button-1>',lambda e,k=k,v=v:(v.set(not v.get()),mark(k,v)))
+ update_build_passives()
  done=sum(bool(checks.get(f'{i}:{j}')) for j in visible);progress.config(text=f'{done}'+tr(' of ')+f'{len(visible)}'+tr(' completed'));save();schedule_fit();root.after_idle(update_task_scrollbar)
 def mark(k,v):checks[k]=v.get();render()
 def move(i, detected=False):
@@ -416,6 +429,171 @@ button=ttk.Button(section,text='▾ '+tr('Regex tool'),style='Tool.TButton',comm
 content=ttk.Frame(section);content.pack(fill='x',padx=6,pady=6)
 tool_sections={'regex':(button,'Regex tool',content)}
 render_tool_panel()
+UI.update({
+ 'Build':'Build', 'Choose .build file…':'Choisir un fichier .build…',
+ 'Build file (optional)':'Fichier .build (facultatif)',
+ 'No build file selected':'Aucun fichier .build sélectionné',
+ 'Could not read this build file.':'Impossible de lire ce fichier .build.',
+ 'Remove build':'Retirer le build', 'Skills':'Compétences', 'Passives':'Passifs',
+ 'Gear':'Équipement', 'No support gems listed':'Aucune gemme de soutien indiquée',
+ 'Area estimate':'Estimation par zone', 'Character level':'Niveau du personnage',
+ 'Level {level} · +{points} campaign points · {budget} total':
+  'Niveau {level} · +{points} points de campagne · {budget} au total',
+ 'Includes rewards from earlier areas and checked rewards here.':
+  'Inclut les récompenses des zones précédentes et celles cochées ici.',
+ 'Within budget':'Dans le budget', 'Upcoming':'À venir', 'Ascendancy':'Ascendance',
+ 'No passives listed for this level':'Aucun passif indiqué pour ce niveau',
+})
+
+build_selection=tk.StringVar()
+build_level=tk.StringVar()
+build_panel=ttk.Frame(footer);build_panel.pack(fill='x')
+build_button=ttk.Button(build_panel,text='▸ '+tr('Build'),style='Tool.TButton',
+ command=lambda:toggle_tool('build'))
+build_button.pack(fill='x')
+build_content=ttk.Frame(build_panel)
+tool_sections['build']=(build_button,'Build',build_content)
+passive_list=None
+build_tabs=None
+
+def build_label(parent,text,style='TLabel'):
+ label=ttk.Label(parent,text=text,style=style,wraplength=270,justify='left')
+ label.pack(fill='x',anchor='w',pady=1)
+ return label
+
+def choose_build(parent):
+ global build_path,build_data
+ path=filedialog.askopenfilename(parent=parent,title=tr('Choose .build file…'),
+  filetypes=[('Build','*.build')])
+ if not path:return
+ try:plan=load_build(path)
+ except (OSError,ValueError):
+  messagebox.showerror(tr('Build'),tr('Could not read this build file.'),parent=parent)
+  return
+ build_path,build_data=path,plan
+ refresh_build_selection()
+
+def remove_build():
+ global build_path,build_data
+ build_path,build_data='',None
+ refresh_build_selection()
+
+def refresh_build_selection():
+ old_height=build_content.winfo_reqheight()
+ render_build();save()
+ if build_content.winfo_manager():
+  root.update_idletasks()
+  if manual.get() or locked.get():
+   height=root.winfo_height()+build_content.winfo_reqheight()-old_height
+   root.geometry(f'{root.winfo_width()}x{min(root.winfo_screenheight()-80,max(260,height))}')
+  else:schedule_fit()
+
+def update_build_passives(*_):
+ if passive_list is None:return
+ for widget in passive_list.winfo_children():widget.destroy()
+ level_hint=re.search(r'\d+',GUIDE[idx.get()].get('expected_level',''))
+ estimate=int(level_hint[0]) if level_hint else 1
+ level_text=build_level.get()
+ level=int(level_text) if level_text.isascii() and level_text.isdecimal() else estimate
+ level=max(1,min(100,level))
+ points=campaign_points(GUIDE,idx.get(),checks)
+ budget=level-1+points
+ build_label(passive_list,tr('Level {level} · +{points} campaign points · {budget} total')
+  .format(level=level,points=points,budget=budget),'Heading.TLabel')
+ build_label(passive_list,tr('Includes rewards from earlier areas and checked rewards here.'),'Muted.TLabel')
+ rows=[]
+ spent=0
+ affordable=0
+ for step,name,entry in passive_rows(build_data['passives']):
+  low,high=entry['level_interval']
+  if not low<=level<=high:continue
+  if entry['id'].startswith('Ascendancy'):
+   phase='Ascendancy'
+  else:
+   spent+=1
+   phase='Within budget' if spent<=budget else 'Upcoming'
+   if spent<=budget:affordable=len(rows)+1
+  rows.append((step,name,phase))
+ if not rows:build_label(passive_list,tr('No passives listed for this level'))
+ start=max(0,min(affordable-2,len(rows)-6))
+ for step,name,phase in rows[start:start+6]:
+  build_label(passive_list,f'{step}. {name}  ·  {tr(phase)}')
+
+def build_page(title):
+ page=ttk.Frame(build_tabs)
+ build_tabs.add(page,text=tr(title))
+ view=tk.Canvas(page,bg='#211c18',height=min(round(230*display_scale),root.winfo_screenheight()//3),
+  width=270,highlightthickness=0)
+ bar=ttk.Scrollbar(page,orient='vertical',command=view.yview)
+ bar.pack(side='right',fill='y')
+ view.pack(side='left',fill='both',expand=True)
+ view.configure(yscrollcommand=bar.set)
+ body=ttk.Frame(view,padding=(4,4))
+ item=view.create_window((0,0),window=body,anchor='nw')
+ body.bind('<Configure>',lambda event:view.configure(scrollregion=view.bbox(item)))
+ view.bind('<Configure>',lambda event:view.itemconfigure(item,width=event.width))
+ page.build_scroll=view
+ return body
+
+def level_range(entry):
+ low,high=entry['level_interval']
+ return f'  ·  {low}–{high}' if (low,high)!=(1,100) else ''
+
+def toggle_build_skill(button,details,title):
+ if details.winfo_manager():
+  details.pack_forget()
+  button.configure(text='▸ '+title)
+ else:
+  details.pack(fill='x',padx=(14,0))
+  button.configure(text='▾ '+title)
+
+def render_build():
+ global build_tabs,passive_list
+ selected=build_tabs.index('current') if build_tabs is not None else 0
+ for widget in build_content.winfo_children():widget.destroy()
+ passive_list=None
+ build_tabs=None
+ build_selection.set(Path(build_path).name if build_path else tr('No build file selected'))
+ if build_data is None:
+  build_label(build_content,tr('Could not read this build file.' if build_path else 'No build file selected'))
+  ttk.Button(build_content,text=tr('Choose .build file…'),command=lambda:choose_build(root)).pack(anchor='w')
+  return
+ build_label(build_content,build_data['name'],'Heading.TLabel')
+ build_tabs=ttk.Notebook(build_content)
+ build_tabs.pack(fill='x')
+ skills=build_page('Skills')
+ passives=build_page('Passives')
+ gear=build_page('Gear')
+ build_tabs.select(selected)
+ for skill in build_data['skills']:
+  row=ttk.Frame(skills);row.pack(fill='x')
+  title=gem_name(skill['id'])+level_range(skill)
+  details=ttk.Frame(row)
+  button=ttk.Button(row,text='▸ '+title,style='Tool.TButton')
+  button.configure(command=lambda b=button,d=details,t=title:toggle_build_skill(b,d,t))
+  button.pack(fill='x')
+  supports=skill.get('support_skills',[])
+  for support in supports:build_label(details,gem_name(support['id'])+level_range(support))
+  if not supports:build_label(details,tr('No support gems listed'),'Muted.TLabel')
+ level_row=ttk.Frame(passives);level_row.pack(fill='x')
+ ttk.Label(level_row,text=tr('Character level')).pack(side='left')
+ level_entry=ttk.Spinbox(level_row,from_=1,to=100,width=4,textvariable=build_level,
+  validate='key',validatecommand=(level_row.register(
+   lambda value:not value or (len(value)<=3 and value.isascii() and value.isdecimal())), '%P'))
+ level_entry.pack(side='left',padx=4)
+ ttk.Button(level_row,text=tr('Area estimate'),command=lambda:build_level.set('')).pack(side='left')
+ passive_list=ttk.Frame(passives);passive_list.pack(fill='x')
+ update_build_passives()
+ for entry in build_data['inventory_slots']:
+  lines=build_text(entry.get('additional_text','')).splitlines()
+  title=entry.get('unique_name') or (lines[0] if lines else entry['inventory_id'])
+  build_label(gear,title+level_range(entry),'Heading.TLabel')
+  priorities=[line.strip() for line in lines[1:] if re.match(r'^\s*\d+\.',line)]
+  if not priorities:priorities=[line.strip() for line in lines[1:] if line.strip()][:2]
+  if priorities:build_label(gear,'\n'.join(priorities[:3]),'Muted.TLabel')
+
+build_level.trace_add('write',update_build_passives)
+render_build()
 close_overlay=root.destroy
 # Windows global hotkey, no keyboard hook or game injection.
 if os.name=='nt':
@@ -520,6 +698,12 @@ setting('Automatic detection','Follow areas from Client.txt',auto,render)
 ttk.Label(settings,textvariable=status,style='Muted.TLabel',wraplength=300).pack(anchor='w')
 setting('Prevent backward tracking','Keep your place when revisiting areas',backward,save)
 choose_button=ttk.Button(settings,text=tr('Choose Client.txt…'),command=choose);choose_button.pack(fill='x',pady=4);localized.append((choose_button,'Choose Client.txt…'))
+group('Build file (optional)')
+ttk.Label(settings,textvariable=build_selection,wraplength=300).pack(anchor='w')
+build_picker=ttk.Button(settings,command=lambda:choose_build(options));build_picker.pack(fill='x',pady=4)
+localized.append((build_picker,'Choose .build file…'))
+build_remove=ttk.Button(settings,command=remove_build);build_remove.pack(fill='x',pady=4)
+localized.append((build_remove,'Remove build'))
 group('WINDOW')
 setting('Fit window to content','Automatically adjust height up to the screen limit',fit_enabled,auto_size)
 
@@ -688,6 +872,10 @@ def open_setup():
  help_button=ttk.Button(form,text=tr('Where is my game folder?'),command=toggle_help)
  help_button.pack(anchor='w',pady=(8,0));widgets.append((help_button,'Where is my game folder?'))
  divider=ttk.Separator(form,orient='horizontal');divider.pack(fill='x',pady=(14,10))
+ label(form,'Build file (optional)',420).pack(anchor='w')
+ build_picker=ttk.Button(form,text=tr('Choose .build file…'),command=lambda:choose_build(setup))
+ build_picker.pack(anchor='w',pady=4);widgets.append((build_picker,'Choose .build file…'))
+ ttk.Label(form,textvariable=build_selection,style='Muted.TLabel',wraplength=420).pack(anchor='w',pady=(0,8))
  final_actions=ttk.Frame(form);final_actions.pack(fill='x')
  for text,command,button_style in (('Continue with manual tracking',skip,'TButton'),('Finish setup',finish,'Primary.TButton')):
   w=ttk.Button(final_actions,text=tr(text),command=command,style=button_style);w.pack(side='left',fill='x',expand=True,padx=3);widgets.append((w,text))

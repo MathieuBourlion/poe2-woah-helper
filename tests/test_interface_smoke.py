@@ -1,5 +1,6 @@
 """Smoke-check the Tk interface with isolated progress and a temporary game log."""
 import os
+import json
 import runpy
 import tempfile
 import tkinter as tk
@@ -60,7 +61,54 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['style'].lookup('Overlay.TCombobox', 'bordercolor', ('focus', 'readonly')) == '#211c18'
     assert app['previous'].cget('text') == '‹ ' + app['D'][0][0]
     assert app['combo'].get().startswith('A1 · ' + app['D'][1][0])
-    assert set(app['tool_sections']) == {'regex'}
+    assert list(app['tool_sections']) == ['regex', 'build']
+    build_button, _, build_content = app['tool_sections']['build']
+    assert not build_content.winfo_manager()
+    build_button.invoke()
+    assert build_content.winfo_manager()
+    build_path = Path(temporary) / 'Sample.build'
+    build_path.write_text(json.dumps({
+        'name': 'Sample build',
+        'skills': [{'id': 'SkillGemEntangle', 'level_interval': [1, 100],
+                    'support_skills': [{'id': 'SupportGemHeft', 'level_interval': [1, 100]}]}],
+        'passives': [{'id': f'passive{i}', 'level_interval': [1, 100]} for i in range(1, 12)],
+        'inventory_slots': [{'inventory_id': 'Boots1', 'level_interval': [1, 100],
+                             'additional_text': 'Boots\nStat Priority\n1. Movement Speed'}],
+    }), encoding='utf-8')
+    with patch('tkinter.filedialog.askopenfilename', return_value=str(build_path)):
+        build_content.winfo_children()[1].invoke()
+    globals_ = app['render_build'].__globals__
+    assert globals_['build_data']['name'] == 'Sample build'
+    assert json.loads(app['S'].read_text(encoding='utf-8'))['build_path'] == str(build_path)
+    tabs = globals_['build_tabs']
+    assert [tabs.tab(tab, 'text') for tab in tabs.tabs()] == ['Skills', 'Passives', 'Gear']
+    skill_view = tabs.nametowidget(tabs.tabs()[0]).build_scroll
+    skill_row = skill_view.winfo_children()[0].winfo_children()[0]
+    details, skill_button = skill_row.winfo_children()
+    assert not details.winfo_manager()
+    skill_button.invoke()
+    assert details.winfo_children()[0].cget('text') == 'Heft'
+    assert details.winfo_manager()
+    passive_list = globals_['passive_list']
+    assert passive_list.winfo_children()[2].cget('text').startswith('1.')
+    app['build_level'].set('10')
+    assert len(passive_list.winfo_children()[2:]) == 6
+    assert passive_list.winfo_children()[2].cget('text').startswith('6.')
+    reward_area, reward_task = next(
+        (area, task) for area, zone in enumerate(app['GUIDE'])
+        for task, entry in enumerate(zone['tasks'])
+        if '+2 Weapon Set Passive Skill Points' in entry['text']
+    )
+    app['move'](reward_area)
+    assert '+0 campaign points' in passive_list.winfo_children()[0].cget('text')
+    key = f'{reward_area}:{reward_task}'
+    app['mark'](key, tk.BooleanVar(value=True))
+    assert '+2 campaign points' in passive_list.winfo_children()[0].cget('text')
+    del app['checks'][key]
+    app['move'](1)
+    build_button.invoke()
+    app['remove_build']()
+    assert not build_content.winfo_manager()
     original_width = root.winfo_width()
     app['toggle_tool']('regex')
     assert not regex_content.winfo_manager()
