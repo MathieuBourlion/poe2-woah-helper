@@ -318,8 +318,13 @@ def toggle_options():
 
 def copy_regex(pattern):
  root.clipboard_clear();root.clipboard_append(pattern);root.update()
+ content=tool_sections['regex'][2]
+ old_height=content.winfo_reqheight()
  regex_message.set(tr('Copied — paste it in the game.'))
+ regex_feedback.grid()
+ fit_tool_content(content,old_height)
 def render_tool_panel():
+ global regex_feedback
  if 'tool_sections' not in globals():return
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
@@ -328,7 +333,9 @@ def render_tool_panel():
    style='Regex.Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).grid(row=0,column=column,padx=(0,4))
  ttk.Button(tool_content,text=tr('Define custom')+' ↗',style='Regex.Tool.TButton',
   command=lambda:webbrowser.open_new_tab('https://poe2.re/vendor')).grid(row=1,column=0,columnspan=len(REGEX_PRESETS),sticky='w',pady=(4,0))
- ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').grid(row=2,column=0,columnspan=len(REGEX_PRESETS),sticky='w',pady=(4,0))
+ regex_feedback=ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left')
+ regex_feedback.grid(row=2,column=0,columnspan=len(REGEX_PRESETS),sticky='w',pady=(4,0))
+ if not regex_message.get():regex_feedback.grid_remove()
 def toggle_tool(key):
  button,title,content=tool_sections[key]
  opening=not content.winfo_manager()
@@ -447,6 +454,7 @@ UI.update({
 
 build_selection=tk.StringVar()
 build_level=tk.StringVar()
+ttk.Separator(footer,orient='horizontal').pack(fill='x')
 build_panel=ttk.Frame(footer);build_panel.pack(fill='x')
 build_button=ttk.Button(build_panel,text='▸ '+tr('Build'),style='Tool.TButton',
  command=lambda:toggle_tool('build'))
@@ -481,11 +489,15 @@ def remove_build():
 def refresh_build_selection():
  old_height=build_content.winfo_reqheight()
  render_build();save()
- if build_content.winfo_manager():
+ fit_tool_content(build_content,old_height)
+
+def fit_tool_content(content,old_height):
+ if content.winfo_manager():
   root.update_idletasks()
   if manual.get() or locked.get():
-   height=root.winfo_height()+build_content.winfo_reqheight()-old_height
+   height=root.winfo_height()+content.winfo_reqheight()-old_height
    root.geometry(f'{root.winfo_width()}x{min(root.winfo_screenheight()-80,max(260,height))}')
+   root.after_idle(save)
   else:schedule_fit()
 
 def update_build_passives(*_):

@@ -126,12 +126,17 @@ with tempfile.TemporaryDirectory() as temporary:
         custom_button.invoke()
         open_tab.assert_called_once_with('https://poe2.re/vendor')
     assert confirmation.cget('text') == ''
+    assert not confirmation.winfo_ismapped()
+    divider = app['footer'].winfo_children()[-2]
+    assert divider.winfo_class() == 'TSeparator'
+    assert 0 <= divider.winfo_rooty() - (custom_button.winfo_rooty() + custom_button.winfo_height()) <= 8
     for copy_button, pattern in zip(preset_buttons, (r'"\d+% i.+mov"', r'"\d.+m life"', '"o sp"')):
         assert copy_button.cget('image')
         assert str(copy_button.cget('compound')) == 'right'
         copy_button.invoke()
         assert root.clipboard_get() == pattern
         assert confirmation.cget('text') == 'Copied — paste it in the game.'
+        assert confirmation.winfo_ismapped()
 
     app['fit']()
     root.update()
