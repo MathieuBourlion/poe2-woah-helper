@@ -33,7 +33,26 @@ style.configure('Primary.TButton',background='#765332',foreground='#fff4e5',padd
 style.configure('Tool.TButton',background='#211c18',foreground='#f2e9db',borderwidth=0,relief='flat',anchor='w',padding=(2,6));style.map('Tool.TButton',background=[('pressed','#40362c'),('active','#302720'),('focus','#302720')])
 style.configure('Vertical.TScrollbar',background='#66513a',troughcolor='#211c18',arrowcolor='#dfbf8c',bordercolor='#211c18');style.map('Vertical.TScrollbar',background=[('active','#96774e')]);style.configure('Horizontal.TScale',background='#211c18',troughcolor='#66513a')
 style.configure('Overlay.TCombobox',bordercolor='#211c18',lightcolor='#211c18',darkcolor='#211c18',background='#211c18',selectbackground='#211c18',padding=(0,4))
-style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
+style.map('Overlay.TCombobox',fieldbackground=[('readonly','#211c18')],
+ background=[('pressed','#302720'),('active','#302720')],
+ bordercolor=[('focus','#dfbf8c'),('active','#66513a')])
+style.layout('Overlay.Vertical.TScrollbar',[
+ ('Vertical.Scrollbar.trough',{'sticky':'ns','children':[('Vertical.Scrollbar.thumb',{'sticky':'nswe'})]})
+])
+style.configure('Overlay.Vertical.TScrollbar',background='#806e58',troughcolor='#302720',
+ bordercolor='#302720',lightcolor='#806e58',darkcolor='#806e58',arrowsize=9,gripcount=0)
+style.map('Overlay.Vertical.TScrollbar',background=[('pressed','#a68e71'),('active','#a68e71')],
+ lightcolor=[('pressed','#a68e71'),('active','#a68e71')],
+ darkcolor=[('pressed','#a68e71'),('active','#a68e71')])
+style.configure('ComboboxPopdownFrame',bordercolor='#66513a')
+
+def style_dropdown(combo):
+ # Tk creates the popdown scrollbar separately from the combobox.
+ popdown=combo.tk.call('ttk::combobox::PopdownWindow',combo)
+ scrollbar=f'{popdown}.f.sb'
+ if combo.tk.call('winfo','exists',scrollbar):
+  combo.tk.call(scrollbar,'configure','-style','Overlay.Vertical.TScrollbar')
+
 style.configure('Objective.TCheckbutton',background='#211c18',indicatorsize=14,
  indicatormargin=(0,0,8,0),indicatorbackground='#211c18',indicatorforeground='#211c18',
  upperbordercolor='#a99c8e',lowerbordercolor='#a99c8e')
@@ -75,6 +94,7 @@ def update_task_scrollbar(event=None):
  else:scroll.pack_forget();canvas.yview_moveto(0)
 tasks.bind('<Configure>',lambda e:(canvas.configure(scrollregion=canvas.bbox('all')),update_task_scrollbar()))
 def scroll_wheel(event):
+ if isinstance(event.widget,str):return
  target=settings_canvas if event.widget.winfo_toplevel()==options else canvas
  target.yview_scroll(-int(event.delta/120),'units')
  if target is settings_canvas:
@@ -206,17 +226,17 @@ def schedule_fit():
  global fit_job
  if fit_job is not None:root.after_cancel(fit_job)
  fit_job=root.after(120,fit)
-def fit():
+def fit(extra_height=0):
  global fit_job
+ if fit_job is not None:root.after_cancel(fit_job)
  fit_job=None
  if not mini_mode.get() and (manual.get() or locked.get()):return
  root.update_idletasks()
- other_height=app_body.winfo_reqheight()-canvas.winfo_reqheight()
+ other_height=app_body.winfo_reqheight()-canvas.winfo_reqheight()+extra_height
  minimum_task_height=1 if mini_mode.get() else 65
  height=min(max(minimum_task_height,tasks.winfo_reqheight()),max(minimum_task_height,root.winfo_screenheight()-80-other_height))
- if int(canvas.cget('height'))!=height:
-  canvas.configure(height=height);root.update_idletasks()
- target=min(root.winfo_screenheight()-80,max(1 if mini_mode.get() else 260,app_body.winfo_reqheight()))
+ if int(canvas.cget('height'))!=height:canvas.configure(height=height)
+ target=min(root.winfo_screenheight()-80,max(1 if mini_mode.get() else 260,other_height+height))
  if abs(root.winfo_height()-target)>2:root.geometry(f'{max(320,root.winfo_width())}x{target}')
  root.after(100,save)
 def drag_start(e):
@@ -275,6 +295,7 @@ def render_tool_panel():
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
  preset=ttk.Combobox(tool_content,state='readonly',style='Overlay.TCombobox',values=[tr(name) for name, pattern in REGEX_PRESETS])
+ preset.configure(postcommand=lambda:style_dropdown(preset))
  preset.current(regex_selection)
  preset.pack(fill='x',pady=(0,8))
  preset.bind('<<ComboboxSelected>>',lambda event:select_regex(event.widget))
@@ -283,15 +304,20 @@ def render_tool_panel():
  ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left').pack(anchor='w',pady=(8,0))
 def toggle_tool(key):
  button,title,content=tool_sections[key]
- root.update_idletasks();before=footer.winfo_reqheight()
- if content.winfo_manager():content.pack_forget()
- else:content.pack(fill='x',padx=6,pady=6)
- button.configure(text=('▾ ' if content.winfo_manager() else '▸ ')+tr(title))
+ opening=not content.winfo_manager()
+ padding=6
  root.update_idletasks()
+ extra_height=content.winfo_reqheight()+2*padding
+ if not opening:extra_height=-extra_height
+ # Set the final window size before changing which footer widgets are visible.
  if manual.get() or locked.get():
-  height=min(root.winfo_screenheight()-80,max(260,root.winfo_height()+footer.winfo_reqheight()-before))
-  root.geometry(f'{root.winfo_width()}x{height}');save()
- else:schedule_fit()
+  height=min(root.winfo_screenheight()-80,max(260,root.winfo_height()+extra_height))
+  root.geometry(f'{root.winfo_width()}x{height}')
+  root.after_idle(save)
+ else:fit(extra_height)
+ if opening:content.pack(fill='x',padx=padding,pady=padding)
+ else:content.pack_forget()
+ button.configure(text=('▾ ' if opening else '▸ ')+tr(title))
 
 # Draw the title-bar controls instead of relying on platform emoji glyphs.  Windows
 # renders the lock, gear and close emoji with different colours and baselines.
@@ -341,12 +367,15 @@ close_button=icon_button(header,'close',lambda:close_overlay());close_button.pac
 settings_button=icon_button(header,'settings',toggle_options);settings_button.pack(side='right',padx=2)
 lock_button=icon_button(header,'unlock',toggle_lock);lock_button.pack(side='right',padx=(0,2))
 lock_status=tk.Label(header,bg='#694a2c',fg='#fff0c7',font=('Segoe UI',8,'bold'),relief='solid',bd=1)
-actlabel=ttk.Label(header,style='Muted.TLabel',anchor='w');actlabel.pack(side='left',fill='x',expand=True)
-for w in (header,actlabel):
+actlabel=ttk.Label(header,style='Muted.TLabel',anchor='w')
+combo=ttk.Combobox(header,state='readonly',style='Overlay.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)])
+combo.configure(postcommand=lambda:style_dropdown(combo))
+combo.pack(side='left',fill='x',expand=True,padx=(0,8))
+combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
+area_source=ttk.Label(f,style='Muted.TLabel',anchor='w')
+area_source.pack(fill='x',pady=(0,8))
+for w in (header,actlabel,area_source):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
-area_selector=ttk.Frame(f);area_selector.pack(fill='x',pady=(0,8))
-area_source=ttk.Label(area_selector,style='Muted.TLabel');area_source.pack(side='right',padx=(8,0))
-combo=ttk.Combobox(area_selector,state='readonly',style='Overlay.TCombobox',width=1,font=('Georgia',15),values=['A'+ACT[i]+' · '+d[0]+('  ·  '+GUIDE[i]['expected_level'] if GUIDE[i].get('expected_level') else '') for i,d in enumerate(D)]);combo.pack(fill='x',expand=True);combo.bind('<<ComboboxSelected>>',lambda e:move(combo.current()))
 root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right')
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6))
@@ -398,24 +427,26 @@ grip.bind('<Enter>',lambda e:grip.itemconfigure('marks',fill='#dfbf8c'))
 grip.bind('<Leave>',lambda e:grip.itemconfigure('marks',fill='#9f8a71'))
 grip.bind('<ButtonPress-1>',resize_start);grip.bind('<B1-Motion>',resize_move);grip.bind('<ButtonRelease-1>',lambda e:save())
 update_lock_controls()
-for w in (header,actlabel):w.bind('<ButtonRelease-1>',lambda e:save())
+for w in (header,actlabel,area_source):w.bind('<ButtonRelease-1>',lambda e:save())
 if manual.get():taskhost.pack_configure(fill='both',expand=True);canvas.pack_configure(fill='both',expand=True)
 def toggle_mini_mode():
  global full_geometry
  if mini_mode.get():
   full_geometry=root.geometry()
-  for widget in (area_selector,objective_header,footer,lock_button,lock_status):
+  for widget in (combo,area_source,objective_header,footer,lock_button,lock_status):
    widget.pack_forget()
   actlabel.configure(textvariable=mini_area)
+  actlabel.pack(side='left',fill='x',expand=True)
   grip.place_forget()
   taskhost.pack_configure(fill='x',expand=False)
   canvas.pack_configure(fill='x',expand=True)
  else:
-  area_selector.pack(before=taskhost,fill='x',pady=(0,8))
+  actlabel.pack_forget()
+  combo.pack(side='left',fill='x',expand=True,padx=(0,8))
+  area_source.pack(before=taskhost,fill='x',pady=(0,8))
   objective_header.pack(before=taskhost,fill='x')
   footer.pack(before=taskhost,side='bottom',fill='x')
-  lock_button.pack(before=actlabel,side='right',padx=(0,2))
-  actlabel.configure(textvariable='')
+  lock_button.pack(before=combo,side='right',padx=(0,2))
   update_lock_controls()
   root.geometry(full_geometry)
   full_geometry=None
@@ -447,7 +478,7 @@ def reveal_setting_focus(event):
  top=widget.winfo_rooty()-settings_canvas.winfo_rooty();bottom=top+widget.winfo_height();height=settings_canvas.winfo_height()
  if top<0 or bottom>height:
   total=settings.winfo_reqheight();offset=settings_canvas.canvasy(0)+(top if top<0 else bottom-height);settings_canvas.yview_moveto(max(0,offset)/max(1,total))
-options.bind_all('<FocusIn>',reveal_setting_focus,add='+')
+options.bind('<FocusIn>',reveal_setting_focus,add='+')
 localized=[]
 localized.append((objective_title,'OBJECTIVES'))
 def local_label(parent,text,**kw):

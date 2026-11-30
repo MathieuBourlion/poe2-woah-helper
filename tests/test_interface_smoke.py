@@ -20,6 +20,15 @@ with tempfile.TemporaryDirectory() as temporary:
     assert all(app[name].winfo_manager() == 'pack' for name in ('lock_button', 'settings_button', 'close_button'))
     assert app['combo'].get().startswith('A1 · ')
     assert 'Lvl 1' in app['combo'].get()
+    assert app['combo'].master == app['lock_button'].master
+    assert app['area_source'].winfo_rooty() >= app['header'].winfo_rooty() + app['header'].winfo_height()
+    root.tk.call('ttk::combobox::Post', app['combo'])
+    root.update()
+    dropdown_scrollbar = str(app['combo']) + '.popdown.f.sb'
+    assert root.tk.call(dropdown_scrollbar, 'cget', '-style') == 'Overlay.Vertical.TScrollbar'
+    assert root.tk.call('winfo', 'ismapped', dropdown_scrollbar)
+    assert app['style'].lookup('Overlay.TCombobox', 'background', ('pressed',)) == '#302720'
+    root.tk.call('ttk::combobox::Unpost', app['combo'])
     assert app['tasks'].winfo_children()
     assert app['tasks'].winfo_children()[0].winfo_children()[0].cget('style') == 'Objective.TCheckbutton'
     for kind in ('normal', 'optional', 'permanent', 'gem', 'cue', 'travel', 'first_character'):
@@ -46,9 +55,10 @@ with tempfile.TemporaryDirectory() as temporary:
     assert not regex_content.winfo_manager()
     original_width = root.winfo_width()
     app['toggle_tool']('regex')
-    root.update_idletasks()
+    root.update()
     assert regex_content.winfo_manager() == 'pack'
     assert root.winfo_width() == original_width
+    assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     preset, output, copy_button, _ = regex_content.winfo_children()
     assert list(preset['values']) == ['Boots with movement speed', 'Item with Life', 'Item with Spirit']
     assert preset.instate(['readonly'])
