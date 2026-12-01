@@ -961,6 +961,12 @@ opacity=ttk.Frame(settings_right);opacity.pack(fill='x',pady=5);ol=ttk.Label(opa
 def change_font(delta):
  font_size.set(max(9,min(18,font_size.get()+delta)));render()
 fonts=ttk.Frame(settings_right);fonts.pack(fill='x',pady=5);fl=ttk.Label(fonts,text=tr('Text size'));fl.pack(side='left');localized.append((fl,'Text size'));ttk.Button(fonts,text='+',width=3,command=lambda:change_font(1)).pack(side='right');ttk.Label(fonts,textvariable=font_size,width=3,anchor='center').pack(side='right');ttk.Button(fonts,text='−',width=3,command=lambda:change_font(-1)).pack(side='right')
+UI.update({'SHORTCUTS':'RACCOURCIS','Toggle Mini Mode':'Activer ou désactiver le mode mini','Previous area':'Zone précédente','Next area':'Zone suivante'})
+group(settings_right,'SHORTCUTS')
+for action,keys in (('Toggle Mini Mode','Ctrl+M'),('Previous area','Ctrl+←'),('Next area','Ctrl+→')):
+ row=ttk.Frame(settings_right);row.pack(fill='x',pady=3)
+ ttk.Label(row,text=keys,style='Muted.TLabel').pack(side='right',padx=(12,0))
+ local_label(row,action).pack(side='left')
 group(settings_right,'CAMPAIGN')
 reset_button=ttk.Button(settings_right,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
 setup_button=ttk.Button(settings_right,text=tr('Setup / Welcome'),command=lambda:open_setup());setup_button.pack(fill='x',pady=4);localized.append((setup_button,'Setup / Welcome'))
