@@ -988,6 +988,7 @@ if isinstance(saved_shortcuts,dict):
 
 shortcut_requests=SimpleQueue()
 shortcut_buttons={}
+unavailable_shortcuts=set()
 UI.update({
  'SHORTCUTS':'RACCOURCIS','Show / hide overlay':'Afficher / masquer la fenêtre',
  'Toggle Mini Mode':'Activer ou désactiver le mode mini','Previous area':'Zone précédente','Next area':'Zone suivante',
@@ -997,6 +998,8 @@ UI.update({
  'Utilisez F1 à F12, ou combinez une lettre, un chiffre ou une flèche avec Ctrl ou Alt. Vous pouvez ajouter Shift.',
  'This shortcut is already assigned to another action.':'Ce raccourci est déjà attribué à une autre action.',
  'Windows could not register {keys}. Try a different shortcut.':'Windows n’a pas pu enregistrer {keys}. Essayez un autre raccourci.',
+ '⚠ Windows could not register these shortcuts. Close other copies of the helper and reopen this one, or choose different keys.':
+ '⚠ Windows n’a pas pu enregistrer ces raccourcis. Fermez les autres fenêtres de l’assistant puis relancez celle-ci, ou choisissez d’autres touches.',
 })
 
 def edit_shortcut(name):
@@ -1025,6 +1028,8 @@ def finish_shortcut_edit(name,keys,registered):
  if registered:
   shortcut_keys[name]=keys
   shortcut_buttons[name].configure(text=keys)
+  unavailable_shortcuts.discard(name)
+  if not unavailable_shortcuts:shortcut_warning.grid_remove()
   save()
  else:
   messagebox.showerror(tr(SHORTCUTS[name][0]),tr('Windows could not register {keys}. Try a different shortcut.').format(keys=keys),parent=options)
@@ -1037,13 +1042,26 @@ def bind_local_shortcut(name,keys,remove=False):
  else:root.bind(sequence,lambda event:SHORTCUTS[name][2]())
 
 group(settings_right,'SHORTCUTS')
-for name,(action,_,_) in SHORTCUTS.items():
+shortcut_rows=ttk.Frame(settings_right)
+shortcut_rows.pack(fill='x')
+shortcut_rows.columnconfigure(0,weight=1)
+for row,(name,(action,_,_)) in enumerate(SHORTCUTS.items()):
  if name=='visibility' and os.name!='nt':continue
- row=ttk.Frame(settings_right);row.pack(fill='x',pady=3)
- button=ttk.Button(row,text=shortcut_keys[name],command=lambda name=name:edit_shortcut(name))
- button.pack(side='right',padx=(12,0))
+ local_label(shortcut_rows,action).grid(row=row,column=0,sticky='w',pady=3)
+ button=ttk.Button(shortcut_rows,text=shortcut_keys[name],command=lambda name=name:edit_shortcut(name))
+ button.grid(row=row,column=1,sticky='ew',padx=(12,0),pady=3)
  shortcut_buttons[name]=button
- local_label(row,action).pack(side='left')
+shortcut_warning=local_label(shortcut_rows,
+ '⚠ Windows could not register these shortcuts. Close other copies of the helper and reopen this one, or choose different keys.',
+ style='Muted.TLabel',wraplength=280)
+shortcut_warning.grid(row=len(SHORTCUTS),column=0,columnspan=2,sticky='w',pady=(4,0))
+shortcut_warning.grid_remove()
+
+def show_unavailable_shortcut(name):
+ unavailable_shortcuts.add(name)
+ shortcut_buttons[name].configure(text=shortcut_keys[name]+' ⚠')
+ shortcut_warning.grid()
+
 group(settings_right,'CAMPAIGN')
 reset_button=ttk.Button(settings_right,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
 setup_button=ttk.Button(settings_right,text=tr('Setup / Welcome'),command=lambda:open_setup());setup_button.pack(fill='x',pady=4);localized.append((setup_button,'Setup / Welcome'))
@@ -1262,7 +1280,7 @@ def start_windows_shortcuts():
   try:
    for name,parsed in initial.items():
     if not register(name,parsed):
-     pending.put(lambda name=name:shortcut_buttons[name].configure(text=initial[name][0]+' ⚠'))
+     pending.put(lambda name=name:show_unavailable_shortcut(name))
    message=wintypes.MSG()
    while not stop.is_set():
     while True:
