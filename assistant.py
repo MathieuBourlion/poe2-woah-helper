@@ -86,8 +86,7 @@ font_size=tk.IntVar(value=state.get('font_size',11)); backward=tk.BooleanVar(val
 REGEX_PRESETS=(
  ('Life/Spirit', '"ent sp|m li|spirit" "!sceptre"'),
  ('ES/Spirit', r'"\+.*energy shield|%.*energy shield|spirit"'),
- ('Life+Spirit', '"m li" "spirit" "!sceptre"'),
- ('ES+Spirit', r'"(\+|%).*energy shield" "spirit" "!sceptre"'),
+ ('Speed boots', r'"\d+% i.+mov"'),
 )
 mini_mode=tk.BooleanVar(value=False)
 tool_visibility={key:tk.BooleanVar(value=state.get('show_'+key,True)) for key in ('regex','build','other')}
@@ -142,7 +141,7 @@ root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
-UI.update({'Life/Spirit':'Vie/Esprit','ES/Spirit':'Bouclier d’énergie/Esprit','Life+Spirit':'Vie+Esprit','ES+Spirit':'Bouclier d’énergie+Esprit','Define custom':'Créer une regex'})
+UI.update({'Life/Spirit':'Vie/Esprit','ES/Spirit':'Bouclier d’énergie/Esprit','Speed boots':'Bottes rapides','Define custom':'Créer une regex'})
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time (Ctrl+M)':'Afficher un seul objectif non coché à la fois (Ctrl+M)','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
 UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False

@@ -33,7 +33,7 @@ English and French are available in the settings window.
 
 ### Regex tool
 
-Expand **Regex tool** below the guide, click a preset to copy it, and paste it into the in-game item search. **Life/Spirit** and **ES/Spirit** match either stat. **Life+Spirit** and **ES+Spirit** require both stats and exclude sceptres.
+Expand **Regex tool** below the guide, click **Life/Spirit**, **ES/Spirit**, or **Speed boots** to copy the preset, and paste it into the in-game item search.
 
 ## Building the EXE (maintainers)
 
