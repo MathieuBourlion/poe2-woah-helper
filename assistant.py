@@ -827,20 +827,6 @@ def render_build():
 build_level.trace_add('write',update_build_passives)
 render_build()
 close_overlay=root.destroy
-# Windows global hotkey, no keyboard hook or game injection.
-if os.name=='nt':
- from ctypes import wintypes
- if user32.RegisterHotKey(None,1,0x4000,0x77):
-  def hotkey():
-   msg=wintypes.MSG()
-   while user32.PeekMessageW(ctypes.byref(msg),None,0x0312,0x0312,1):
-    if root.state()=='withdrawn':root.deiconify()
-    else:root.withdraw()
-   root.after(100,hotkey)
-  root.after(100,hotkey)
-  def close_overlay():
-   user32.UnregisterHotKey(None,1)
-   root.destroy()
 root.protocol('WM_DELETE_WINDOW',close_overlay)
 root.attributes('-alpha',float(state.get('opacity',0.94)))
 grip=tk.Canvas(root,width=18,height=18,bg='#211c18',highlightthickness=0,cursor='size_nw_se' if os.name=='nt' else 'bottom_right_corner')
@@ -934,7 +920,7 @@ def setting(parent,text,description,variable,command):
  row=ttk.Frame(parent);row.pack(fill='x',pady=4);toggle=settings_toggle(row,variable,command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
 group(settings_left,'GUIDE')
 langrow=ttk.Frame(settings_left);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
-def toggle_mini_mode_shortcut(event):
+def toggle_mini_mode_shortcut(event=None):
  mini_mode.set(not mini_mode.get())
  toggle_mini_mode()
  return 'break'
@@ -1156,7 +1142,60 @@ def open_setup():
   if not detected:show_note('No installation found. Browse for the game folder.')
  setup.lift()
 
+def start_windows_shortcuts():
+ from ctypes import wintypes
+ from queue import Empty, SimpleQueue
+ from threading import Event, Thread
+
+ def toggle_visibility():
+  if root.state()=='withdrawn':root.deiconify()
+  else:root.withdraw()
+
+ control=0x0002
+ no_repeat=0x4000
+ wm_hotkey=0x0312
+ remove_message=1
+ shortcuts=(
+  (0,0x77,toggle_visibility),                  # F8
+  (control,ord('M'),toggle_mini_mode_shortcut),
+  (control,0x25,lambda:keyboard_move(-1)),     # Left arrow
+  (control,0x27,lambda:keyboard_move(1)),      # Right arrow
+ )
+ pending=SimpleQueue()
+ stop=Event()
+
+ def listen():
+  registered={}
+  try:
+   for shortcut_id,(modifiers,key,action) in enumerate(shortcuts,1):
+    if user32.RegisterHotKey(None,shortcut_id,modifiers|no_repeat,key):
+     registered[shortcut_id]=action
+   message=wintypes.MSG()
+   while not stop.is_set():
+    while user32.PeekMessageW(ctypes.byref(message),None,wm_hotkey,wm_hotkey,remove_message):
+     action=registered.get(message.wParam)
+     if action is not None:pending.put(action)
+    stop.wait(0.05)
+  finally:
+   for shortcut_id in registered:user32.UnregisterHotKey(None,shortcut_id)
+
+ def run_pending():
+  while True:
+   try:action=pending.get_nowait()
+   except Empty:break
+   action()
+  root.after(50,run_pending)
+
+ def stop_listener(event):
+  if event.widget is root:stop.set()
+
+ # Tk pumps its own Windows messages. Give hotkeys a separate message queue.
+ root.bind('<Destroy>',stop_listener,add='+')
+ Thread(target=listen,daemon=True).start()
+ root.after(50,run_pending)
+
 for w,original in localized:w.configure(text=tr(original))
 render();root.deiconify();root.lift();root.after(300,poll)
 if not state.get('setup_done',bool(log)):root.after(500,open_setup)
+if os.name=='nt':start_windows_shortcuts()
 root.mainloop()
