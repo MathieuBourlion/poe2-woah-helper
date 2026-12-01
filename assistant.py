@@ -142,7 +142,7 @@ root.bind_all('<MouseWheel>',scroll_wheel)
 language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
-UI.update({'Life/Spirit':'Vie/Esprit','ES/Spirit':'Bouclier d’énergie/Esprit','Speed boots':'Bottes rapides','Define custom':'Créer une regex'})
+UI.update({'Life/Spirit':'Vie/Esprit','ES/Spirit':'Bouclier/Esprit','Speed boots':'Bottes rapides','Define custom':'Créer une regex'})
 UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time (Ctrl+M)':'Afficher un seul objectif non coché à la fois (Ctrl+M)','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
 UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False
@@ -354,16 +354,14 @@ def render_tool_panel():
  if 'tool_sections' not in globals():return
  tool_content=tool_sections['regex'][2]
  for child in tool_content.winfo_children():child.destroy()
- columns=2
- for index, (name, pattern) in enumerate(REGEX_PRESETS):
-  row,column=divmod(index,columns)
+ columns=len(REGEX_PRESETS)
+ for column, (name, pattern) in enumerate(REGEX_PRESETS):
   ttk.Button(tool_content,text=tr(name),image=regex_copy_icon,compound='right',
-   style='Regex.Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).grid(row=row,column=column,sticky='w',padx=(0,4))
- custom_row=(len(REGEX_PRESETS)+columns-1)//columns
+   width=0,style='Regex.Tool.TButton',command=lambda pattern=pattern:copy_regex(pattern)).grid(row=0,column=column,sticky='w',padx=(0,4))
  ttk.Button(tool_content,text=tr('Define custom')+' ↗',style='Regex.Tool.TButton',
-  command=lambda:webbrowser.open_new_tab('https://poe2.re/vendor')).grid(row=custom_row,column=0,columnspan=columns,sticky='w',pady=(4,0))
+  command=lambda:webbrowser.open_new_tab('https://poe2.re/vendor')).grid(row=1,column=0,columnspan=columns,sticky='w',pady=(4,0))
  regex_feedback=ttk.Label(tool_content,textvariable=regex_message,style='Muted.TLabel',wraplength=280,justify='left')
- regex_feedback.grid(row=custom_row+1,column=0,columnspan=columns,sticky='w',pady=(4,0))
+ regex_feedback.grid(row=2,column=0,columnspan=columns,sticky='w',pady=(4,0))
  if not regex_message.get():regex_feedback.grid_remove()
 def toggle_tool(key):
  button,title,content=tool_sections[key]

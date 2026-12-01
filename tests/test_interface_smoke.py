@@ -224,6 +224,8 @@ with tempfile.TemporaryDirectory() as temporary:
     build_button.invoke()
     app['remove_build']()
     assert not build_content.winfo_manager()
+    root.geometry(f'400x{root.winfo_height()}')
+    root.update_idletasks()
     original_width = root.winfo_width()
     app['toggle_tool']('regex')
     assert not regex_content.winfo_manager()
@@ -235,7 +237,9 @@ with tempfile.TemporaryDirectory() as temporary:
     *preset_buttons, custom_button, confirmation = regex_content.winfo_children()
     assert [button.cget('text') for button in preset_buttons] == ['Life/Spirit', 'ES/Spirit', 'Speed boots']
     first, second, third = (button.winfo_y() for button in preset_buttons)
-    assert first == second < third < custom_button.winfo_y()
+    assert first == second == third < custom_button.winfo_y()
+    assert all(button.winfo_x() + button.winfo_reqwidth() <= regex_content.winfo_width()
+               for button in preset_buttons)
     assert custom_button.cget('text') == 'Define custom ↗'
     with patch('webbrowser.open_new_tab') as open_tab:
         custom_button.invoke()
@@ -313,8 +317,13 @@ with tempfile.TemporaryDirectory() as temporary:
     assert 'Outil regex' in regex_button.cget('text')
     *french_presets, custom_button, confirmation = regex_content.winfo_children()
     assert [button.cget('text') for button in french_presets] == [
-        'Vie/Esprit', 'Bouclier d’énergie/Esprit', 'Bottes rapides',
+        'Vie/Esprit', 'Bouclier/Esprit', 'Bottes rapides',
     ]
+    root.geometry(f'400x{root.winfo_height()}')
+    root.update_idletasks()
+    assert len({button.winfo_y() for button in french_presets}) == 1
+    assert all(button.winfo_x() + button.winfo_reqwidth() <= regex_content.winfo_width()
+               for button in french_presets)
     assert custom_button.cget('text') == 'Créer une regex ↗'
     french_presets[-1].invoke()
     assert root.clipboard_get() == r'"\d+% i.+mov"'
