@@ -1,10 +1,11 @@
 import tkinter as tk
-from tkinter import ttk,filedialog,messagebox
+from tkinter import ttk,filedialog,messagebox,simpledialog
 from pathlib import Path
 import json,re,os,math
 import webbrowser
 from build_plan import load_build, build_text, gem_name, passive_rows, passive_groups, zone_level, estimated_level, campaign_points
-from itertools import groupby
+from itertools import count,groupby
+from queue import Empty,SimpleQueue
 _guide=json.loads(Path(__file__).with_name('guide.json').read_text(encoding='utf-8'))
 GUIDE=_guide['zones'] if isinstance(_guide,dict) else _guide
 GUIDE_META=_guide.get('metadata',{}) if isinstance(_guide,dict) else {}
@@ -161,7 +162,7 @@ def switch_language(event=None):
  render_tool_panel();render_build();render()
 def save():
  visibility={'show_'+key:visible.get() for key,visible in tool_visibility.items()}
- try:S.write_text(json.dumps({'language':language.get(),'build_path':build_path,'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log)),**visibility},ensure_ascii=False),encoding='utf-8')
+ try:S.write_text(json.dumps({'language':language.get(),'build_path':build_path,'auto':auto.get(),'fast':fast.get(),'opacity':float(root.attributes('-alpha')),'idx':idx.get(),'checks':checks,'log':log,'frontier':frontier,'geometry':full_geometry or root.geometry(),'manual':manual.get(),'locked':locked.get(),'backward':backward.get(),'font_size':font_size.get(),'setup_done':state.get('setup_done',bool(log)),'shortcuts':shortcut_keys,**visibility},ensure_ascii=False),encoding='utf-8')
  except OSError:pass
 def render():
  i=idx.get(); combo.current(i); combo.selection_clear()
@@ -443,7 +444,6 @@ area_source.pack(fill='x',pady=(0,8))
 for w in (header,move_handle,actlabel,area_source):
  w.bind('<ButtonPress-1>',drag_start);w.bind('<B1-Motion>',drag_move)
  w.bind('<ButtonRelease-1>',lambda e:save())
-root.bind('<Control-Left>',lambda e:keyboard_move(-1));root.bind('<Control-Right>',lambda e:keyboard_move(1))
 objective_header=ttk.Frame(f);objective_header.pack(fill='x');objective_title=ttk.Label(objective_header,text=tr('OBJECTIVES'),font=('Segoe UI',9,'bold'));objective_title.pack(side='left');progress=ttk.Label(objective_header,style='Muted.TLabel');progress.pack(side='right')
 footer=ttk.Frame(f);footer.pack(side='bottom',fill='x');taskhost.pack(fill='x',pady=(0,6))
 ttk.Separator(footer,orient='horizontal').pack(fill='x')
@@ -924,8 +924,8 @@ def toggle_mini_mode_shortcut(event=None):
  mini_mode.set(not mini_mode.get())
  toggle_mini_mode()
  return 'break'
-root.bind('<Control-m>',toggle_mini_mode_shortcut)
-setting(settings_left,'Mini Mode','Show one unchecked objective at a time (Ctrl+M)',mini_mode,toggle_mini_mode)
+UI['Show one unchecked objective at a time']='Afficher un seul objectif non coché à la fois'
+setting(settings_left,'Mini Mode','Show one unchecked objective at a time',mini_mode,toggle_mini_mode)
 setting(settings_left,'Hide optional objectives','Show only essential objectives',fast,render)
 group(settings_left,'AREA DETECTION')
 setting(settings_left,'Automatic detection','Follow areas from Client.txt',auto,render)
@@ -950,11 +950,99 @@ opacity=ttk.Frame(settings_right);opacity.pack(fill='x',pady=5);ol=ttk.Label(opa
 def change_font(delta):
  font_size.set(max(9,min(18,font_size.get()+delta)));render()
 fonts=ttk.Frame(settings_right);fonts.pack(fill='x',pady=5);fl=ttk.Label(fonts,text=tr('Text size'));fl.pack(side='left');localized.append((fl,'Text size'));ttk.Button(fonts,text='+',width=3,command=lambda:change_font(1)).pack(side='right');ttk.Label(fonts,textvariable=font_size,width=3,anchor='center').pack(side='right');ttk.Button(fonts,text='−',width=3,command=lambda:change_font(-1)).pack(side='right')
-UI.update({'SHORTCUTS':'RACCOURCIS','Toggle Mini Mode':'Activer ou désactiver le mode mini','Previous area':'Zone précédente','Next area':'Zone suivante'})
+def toggle_overlay_visibility():
+ if root.state()=='withdrawn':root.deiconify()
+ else:root.withdraw()
+
+SHORTCUTS={
+ 'visibility':('Show / hide overlay','F8',toggle_overlay_visibility),
+ 'mini':('Toggle Mini Mode','Ctrl+M',toggle_mini_mode_shortcut),
+ 'previous':('Previous area','Ctrl+Left',lambda:keyboard_move(-1)),
+ 'next':('Next area','Ctrl+Right',lambda:keyboard_move(1)),
+}
+SHORTCUT_MODIFIERS={'Ctrl':(0x0002,'Control'),'Alt':(0x0001,'Alt'),'Shift':(0x0004,'Shift')}
+SHORTCUT_VIRTUAL_KEYS={'Left':0x25,'Up':0x26,'Right':0x27,'Down':0x28}
+SHORTCUT_VIRTUAL_KEYS.update({f'F{i}':0x6f+i for i in range(1,13)})
+SHORTCUT_VIRTUAL_KEYS.update({key:ord(key) for key in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'})
+
+def parse_shortcut(text):
+ if not isinstance(text,str):return None
+ *modifiers,key=(part.strip().title() for part in text.split('+'))
+ key=key.upper() if len(key)==1 else key
+ if key not in SHORTCUT_VIRTUAL_KEYS or len(set(modifiers))!=len(modifiers):return None
+ if any(modifier not in SHORTCUT_MODIFIERS for modifier in modifiers):return None
+ if not key.startswith('F') or len(key)==1:
+  if 'Ctrl' not in modifiers and 'Alt' not in modifiers:return None
+ ordered=[name for name in SHORTCUT_MODIFIERS if name in modifiers]
+ mask=sum(SHORTCUT_MODIFIERS[name][0] for name in ordered)
+ return '+'.join([*ordered,key]),mask,SHORTCUT_VIRTUAL_KEYS[key]
+
+shortcut_keys={name:default for name,(_,default,_) in SHORTCUTS.items()}
+saved_shortcuts=state.get('shortcuts')
+if isinstance(saved_shortcuts,dict):
+ for name in shortcut_keys:
+  parsed=parse_shortcut(saved_shortcuts.get(name))
+  if parsed:shortcut_keys[name]=parsed[0]
+ if len(set(shortcut_keys.values()))!=len(shortcut_keys):
+  shortcut_keys={name:default for name,(_,default,_) in SHORTCUTS.items()}
+
+shortcut_requests=SimpleQueue()
+shortcut_buttons={}
+UI.update({
+ 'SHORTCUTS':'RACCOURCIS','Show / hide overlay':'Afficher / masquer la fenêtre',
+ 'Toggle Mini Mode':'Activer ou désactiver le mode mini','Previous area':'Zone précédente','Next area':'Zone suivante',
+ 'Enter a shortcut such as Ctrl+Shift+M or F9. Use Left, Right, Up or Down for arrows. Leave blank for the default ({default}).':
+ 'Saisissez un raccourci comme Ctrl+Shift+M ou F9. Utilisez Left, Right, Up ou Down pour les flèches. Laissez vide pour rétablir le raccourci par défaut ({default}).',
+ 'Use F1–F12, or combine a letter, digit or arrow with Ctrl or Alt. Add Shift for an extra modifier.':
+ 'Utilisez F1 à F12, ou combinez une lettre, un chiffre ou une flèche avec Ctrl ou Alt. Vous pouvez ajouter Shift.',
+ 'This shortcut is already assigned to another action.':'Ce raccourci est déjà attribué à une autre action.',
+ 'Windows could not register {keys}. Try a different shortcut.':'Windows n’a pas pu enregistrer {keys}. Essayez un autre raccourci.',
+})
+
+def edit_shortcut(name):
+ title,default,_=SHORTCUTS[name]
+ prompt=tr('Enter a shortcut such as Ctrl+Shift+M or F9. Use Left, Right, Up or Down for arrows. Leave blank for the default ({default}).')
+ text=simpledialog.askstring(tr(title),prompt.format(default=default),initialvalue=shortcut_keys[name],parent=options)
+ if text is None:return
+ parsed=parse_shortcut(text.strip() or default)
+ if not parsed:
+  messagebox.showerror(tr(title),tr('Use F1–F12, or combine a letter, digit or arrow with Ctrl or Alt. Add Shift for an extra modifier.'),parent=options)
+  return
+ keys=parsed[0]
+ if any(other!=name and assigned==keys for other,assigned in shortcut_keys.items()):
+  messagebox.showerror(tr(title),tr('This shortcut is already assigned to another action.'),parent=options)
+  return
+ if os.name=='nt':
+  for button in shortcut_buttons.values():button.state(['disabled'])
+  shortcut_requests.put((name,parsed))
+ else:
+  bind_local_shortcut(name,shortcut_keys[name],remove=True)
+  bind_local_shortcut(name,keys)
+  finish_shortcut_edit(name,keys,True)
+
+def finish_shortcut_edit(name,keys,registered):
+ for button in shortcut_buttons.values():button.state(['!disabled'])
+ if registered:
+  shortcut_keys[name]=keys
+  shortcut_buttons[name].configure(text=keys)
+  save()
+ else:
+  messagebox.showerror(tr(SHORTCUTS[name][0]),tr('Windows could not register {keys}. Try a different shortcut.').format(keys=keys),parent=options)
+
+def bind_local_shortcut(name,keys,remove=False):
+ *modifiers,key=keys.split('+')
+ if len(key)==1 and key.isalpha():key=key.lower() if 'Shift' not in modifiers else key
+ sequence='<'+ '-'.join([*(SHORTCUT_MODIFIERS[m][1] for m in modifiers),key])+'>'
+ if remove:root.unbind(sequence)
+ else:root.bind(sequence,lambda event:SHORTCUTS[name][2]())
+
 group(settings_right,'SHORTCUTS')
-for action,keys in (('Toggle Mini Mode','Ctrl+M'),('Previous area','Ctrl+←'),('Next area','Ctrl+→')):
+for name,(action,_,_) in SHORTCUTS.items():
+ if name=='visibility' and os.name!='nt':continue
  row=ttk.Frame(settings_right);row.pack(fill='x',pady=3)
- ttk.Label(row,text=keys,style='Muted.TLabel').pack(side='right',padx=(12,0))
+ button=ttk.Button(row,text=shortcut_keys[name],command=lambda name=name:edit_shortcut(name))
+ button.pack(side='right',padx=(12,0))
+ shortcut_buttons[name]=button
  local_label(row,action).pack(side='left')
 group(settings_right,'CAMPAIGN')
 reset_button=ttk.Button(settings_right,text=tr('Reset campaign…'),command=reset_campaign);reset_button.pack(fill='x',pady=4);localized.append((reset_button,'Reset campaign…'))
@@ -1144,40 +1232,50 @@ def open_setup():
 
 def start_windows_shortcuts():
  from ctypes import wintypes
- from queue import Empty, SimpleQueue
  from threading import Event, Thread
 
- def toggle_visibility():
-  if root.state()=='withdrawn':root.deiconify()
-  else:root.withdraw()
-
- control=0x0002
  no_repeat=0x4000
  wm_hotkey=0x0312
  remove_message=1
- shortcuts=(
-  (0,0x77,toggle_visibility),                  # F8
-  (control,ord('M'),toggle_mini_mode_shortcut),
-  (control,0x25,lambda:keyboard_move(-1)),     # Left arrow
-  (control,0x27,lambda:keyboard_move(1)),      # Right arrow
- )
  pending=SimpleQueue()
  stop=Event()
+ initial={name:parse_shortcut(keys) for name,keys in shortcut_keys.items()}
 
  def listen():
   registered={}
+  actions={}
+  ids=count(1)
+
+  def register(name,parsed):
+   keys,modifiers,key=parsed
+   old_id,old_keys=registered.get(name,(None,None))
+   if keys==old_keys:return True
+   shortcut_id=next(ids)
+   if not user32.RegisterHotKey(None,shortcut_id,modifiers|no_repeat,key):return False
+   if old_id is not None:
+    user32.UnregisterHotKey(None,old_id)
+    del actions[old_id]
+   registered[name]=(shortcut_id,keys)
+   actions[shortcut_id]=SHORTCUTS[name][2]
+   return True
+
   try:
-   for shortcut_id,(modifiers,key,action) in enumerate(shortcuts,1):
-    if user32.RegisterHotKey(None,shortcut_id,modifiers|no_repeat,key):
-     registered[shortcut_id]=action
+   for name,parsed in initial.items():
+    if not register(name,parsed):
+     pending.put(lambda name=name:shortcut_buttons[name].configure(text=initial[name][0]+' ⚠'))
    message=wintypes.MSG()
    while not stop.is_set():
+    while True:
+     try:name,parsed=shortcut_requests.get_nowait()
+     except Empty:break
+     success=register(name,parsed)
+     pending.put(lambda name=name,keys=parsed[0],success=success:finish_shortcut_edit(name,keys,success))
     while user32.PeekMessageW(ctypes.byref(message),None,wm_hotkey,wm_hotkey,remove_message):
-     action=registered.get(message.wParam)
+     action=actions.get(message.wParam)
      if action is not None:pending.put(action)
     stop.wait(0.05)
   finally:
-   for shortcut_id in registered:user32.UnregisterHotKey(None,shortcut_id)
+   for shortcut_id in actions:user32.UnregisterHotKey(None,shortcut_id)
 
  def run_pending():
   while True:
@@ -1198,4 +1296,6 @@ for w,original in localized:w.configure(text=tr(original))
 render();root.deiconify();root.lift();root.after(300,poll)
 if not state.get('setup_done',bool(log)):root.after(500,open_setup)
 if os.name=='nt':start_windows_shortcuts()
+else:
+ for name in shortcut_buttons:bind_local_shortcut(name,shortcut_keys[name])
 root.mainloop()
