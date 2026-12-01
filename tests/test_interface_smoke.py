@@ -233,9 +233,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert root.winfo_width() == original_width
     assert regex_content.winfo_rooty() + regex_content.winfo_height() <= root.winfo_rooty() + root.winfo_height()
     *preset_buttons, custom_button, confirmation = regex_content.winfo_children()
-    assert [button.cget('text') for button in preset_buttons] == ['Life/Spirit', 'ES/Spirit']
-    assert len({button.winfo_y() for button in preset_buttons}) == 1
-    assert custom_button.winfo_y() > preset_buttons[0].winfo_y()
+    assert [button.cget('text') for button in preset_buttons] == ['Life/Spirit', 'ES/Spirit', 'Life+Spirit', 'ES+Spirit']
+    first, second, third, fourth = (button.winfo_y() for button in preset_buttons)
+    assert first == second < third == fourth < custom_button.winfo_y()
     assert custom_button.cget('text') == 'Define custom ↗'
     with patch('webbrowser.open_new_tab') as open_tab:
         custom_button.invoke()
@@ -248,6 +248,8 @@ with tempfile.TemporaryDirectory() as temporary:
     for copy_button, pattern in zip(preset_buttons, (
         '"ent sp|m li|spirit" "!sceptre"',
         r'"\+.*energy shield|%.*energy shield|spirit"',
+        '"m li" "spirit" "!sceptre"',
+        r'"(\+|%).*energy shield" "spirit" "!sceptre"',
     )):
         assert copy_button.cget('image')
         assert str(copy_button.cget('compound')) == 'right'
@@ -311,10 +313,12 @@ with tempfile.TemporaryDirectory() as temporary:
     assert app['objective_title'].cget('text') == 'OBJECTIFS'
     assert 'Outil regex' in regex_button.cget('text')
     *french_presets, custom_button, confirmation = regex_content.winfo_children()
-    assert [button.cget('text') for button in french_presets] == ['Vie/Esprit', 'Bouclier d’énergie/Esprit']
+    assert [button.cget('text') for button in french_presets] == [
+        'Vie/Esprit', 'Bouclier d’énergie/Esprit', 'Vie+Esprit', 'Bouclier d’énergie+Esprit',
+    ]
     assert custom_button.cget('text') == 'Créer une regex ↗'
     french_presets[-1].invoke()
-    assert root.clipboard_get() == r'"\+.*energy shield|%.*energy shield|spirit"'
+    assert root.clipboard_get() == r'"(\+|%).*energy shield" "spirit" "!sceptre"'
     assert confirmation.cget('text') == 'Copiée — colle-la dans le jeu.'
     app['language'].set('en')
     app['switch_language']()
