@@ -33,9 +33,7 @@ English and French are available in the settings window.
 
 ### Regex tool
 
-Expand **Regex tool** below the guide and click a preset name or its copy icon. Paste the copied text into the in-game item search to find boots with movement speed, items with Life, or items with Spirit.
-
-![Expanded Regex tool showing the movement speed, Life, and Spirit presets](docs/regex-tool.png)
+Expand **Regex tool** below the guide and click **Life/Spirit** or **ES/Spirit** to copy the preset. Paste it into the in-game item search.
 
 ## Building the EXE (maintainers)
 
