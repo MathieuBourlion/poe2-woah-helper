@@ -142,7 +142,7 @@ language=tk.StringVar(value=state.get('language','en'))
 UI={'Previous':'Précédent','Next':'Suivant','Next: ':'Suivant : ',' objectives':' objectifs','Select Client.txt':'Choisir Client.txt','Prevent backward tracking':'Empêcher le retour automatique','Lock window':'Verrouiller la fenêtre','Locked':'VERROUILLÉ','Automatic window size':'Taille automatique','Automatic detection':'Détection automatique','Hide optional objectives':'Masquer les objectifs facultatifs','Opacity':'Opacité','Text size':'Taille du texte','Detected area: ':'Zone détectée : ','Select Client.txt to enable detection':'Choisir Client.txt pour activer la détection','Log connected — waiting for area':'Journal connecté — en attente de zone','Cannot access log — check path':'Journal inaccessible — vérifier le chemin'}
 UI.update({'OBJECTIVES':'OBJECTIFS',' completed':' terminés',' of ':' sur ','Main objective':'Objectif principal','Optional':'Facultatif','Permanent reward':'Récompense permanente','Gem reward':'Récompense de gemme','Navigation cue':'Repère visuel','Travel / portal':'Trajet / portail','1st character':'1er personnage','CURRENT AREA':'ZONE ACTUELLE','Settings':'Paramètres','Done':'Terminé','GUIDE':'GUIDE','AREA DETECTION':'DÉTECTION DE ZONE','WINDOW':'FENÊTRE','CAMPAIGN':'CAMPAGNE','TOOLS':'OUTILS','Regex tool':'Outil regex','Boots with movement speed':'Bottes avec vitesse de déplacement','Copy regex':'Copier la regex','Copied — paste it in the game.':'Copiée — colle-la dans le jeu.','Language / Langue':'Language / Langue','Guide and interface language':'Langue du guide et de l’interface','Show only essential objectives':'Afficher seulement les objectifs essentiels','Follow areas from Client.txt':'Suivre les zones depuis Client.txt','Keep your place when revisiting areas':'Garder sa progression lors des retours','Adjust one point at a time':'Ajuster un point à la fois','Automatically adjust height up to the screen limit':'Ajuster la hauteur automatiquement dans la limite de l’écran','Choose Client.txt…':'Choisir Client.txt…','Reset campaign…':'Réinitialiser la campagne…','⚠ marks claims needing in-game confirmation.':'⚠ indique une information à vérifier en jeu.'})
 UI.update({'Speed boots':'Bottes rapides','Life':'Vie','Spirit':'Esprit','Define custom':'Créer une regex'})
-UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time':'Afficher un seul objectif non coché à la fois','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
+UI.update({'Mini Mode':'Mode mini','Show one unchecked objective at a time (Ctrl+M)':'Afficher un seul objectif non coché à la fois (Ctrl+M)','Area complete':'Zone terminée','Guide complete':'Guide terminé'})
 UI.update({'Detected':'Détecté','Manual':'Manuel','Endgame':'Fin de campagne'})
 area_detected=False
 last_detected_zone=None
@@ -931,7 +931,12 @@ def setting(parent,text,description,variable,command):
  row=ttk.Frame(parent);row.pack(fill='x',pady=4);toggle=settings_toggle(row,variable,command);toggle.pack(side='right',padx=(12,0));labels=ttk.Frame(row);labels.pack(side='left',fill='x',expand=True);title=local_label(labels,text);title.pack(anchor='w');note=local_label(labels,description,style='Muted.TLabel',wraplength=290);note.pack(anchor='w');title.bind('<Button-1>',lambda e:toggle.invoke());note.bind('<Button-1>',lambda e:toggle.invoke())
 group(settings_left,'GUIDE')
 langrow=ttk.Frame(settings_left);langrow.pack(fill='x',pady=4);langlabels=ttk.Frame(langrow);langlabels.pack(side='left');local_label(langlabels,'Language / Langue').pack(anchor='w');local_label(langlabels,'Guide and interface language',style='Muted.TLabel').pack(anchor='w');selector=ttk.Combobox(langrow,textvariable=language,values=('en','fr'),state='readonly',width=6);selector.pack(side='right');selector.bind('<<ComboboxSelected>>',switch_language)
-setting(settings_left,'Mini Mode','Show one unchecked objective at a time',mini_mode,toggle_mini_mode)
+def toggle_mini_mode_shortcut(event):
+ mini_mode.set(not mini_mode.get())
+ toggle_mini_mode()
+ return 'break'
+root.bind('<Control-m>',toggle_mini_mode_shortcut)
+setting(settings_left,'Mini Mode','Show one unchecked objective at a time (Ctrl+M)',mini_mode,toggle_mini_mode)
 setting(settings_left,'Hide optional objectives','Show only essential objectives',fast,render)
 group(settings_left,'AREA DETECTION')
 setting(settings_left,'Automatic detection','Follow areas from Client.txt',auto,render)
