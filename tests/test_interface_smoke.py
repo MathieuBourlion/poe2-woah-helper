@@ -10,6 +10,9 @@ from unittest.mock import patch
 
 with tempfile.TemporaryDirectory() as temporary:
     os.environ['APPDATA'] = temporary
+    settings = Path(temporary) / 'PoE2Assistant'
+    settings.mkdir()
+    (settings / 'progress_v24.json').write_text(json.dumps({'language': 'en'}), encoding='utf-8')
     tk.Tk.mainloop = lambda self: None
     app = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'assistant.py'))
     root = app['root']
